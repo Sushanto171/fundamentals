@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PostgreSQL & Prisma Mastery — Zero to Interview Ready</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060a;--s1:#070c12;--s2:#0b1118;--s3:#0f1620;--border:#16202e;
+  --pg:#336791;--pg2:#4a90c4;--pg3:#6ab4f5;
+  --prisma:#5a67d8;--prisma2:#818cf8;
+  --cyan:#06b6d4;--teal:#14b8a6;--green:#22c55e;
+  --red:#f87171;--yellow:#fbbf24;--orange:#fb923c;--pink:#f472b6;
+  --blue:#60a5fa;--violet:#a78bfa;
+  --text:#c8d6e8;--muted:#1e2d3d;--muted2:#4a6278;--white:#e2eef8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;overflow-x:hidden;min-height:100vh}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 45% at 10% 20%,rgba(51,103,145,.08) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 90% 80%,rgba(90,103,216,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 30% 30% at 50% 50%,rgba(6,182,212,.03) 0%,transparent 50%);
+}
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+aside{
+  width:280px;background:var(--s1);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;
+}
+aside::-webkit-scrollbar{width:3px}
+aside::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.side-hd{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--s1);z-index:2;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-ico{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;
+  color:#fff;font-family:'Syne',sans-serif;flex-shrink:0;
+  background:linear-gradient(135deg,var(--pg),var(--prisma));
+}
+.brand-nm{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--white);line-height:1.2}
+.brand-sub{font-size:8.5px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+
+.ng{padding:10px 0 4px}
+.ng-lbl{
+  font-size:8px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);padding:0 20px;margin-bottom:4px;
+  display:flex;align-items:center;gap:8px;
+}
+.ng-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.ni{
+  display:flex;align-items:center;gap:9px;padding:6px 20px;
+  cursor:pointer;font-size:10.5px;color:var(--muted2);
+  transition:all .14s;border-left:2px solid transparent;
+  font-family:'Space Mono',monospace;
+}
+.ni:hover{color:var(--text);background:rgba(255,255,255,.02)}
+.ni.on{color:var(--pg3);border-left-color:var(--pg3);background:rgba(51,103,145,.07);font-weight:700}
+.nn{font-size:8.5px;color:var(--muted);background:var(--s2);padding:1px 6px;border-radius:3px;flex-shrink:0}
+
+/* ── MAIN ── */
+.main{margin-left:280px;flex:1;position:relative;z-index:1}
+.topbar{
+  background:rgba(4,6,10,.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);height:52px;padding:0 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:99;
+}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-path{font-size:10px;color:var(--muted2);font-family:'Space Mono',monospace}
+.tb-path em{color:var(--pg3);font-style:normal}
+.badge{font-size:8px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;font-family:'Syne',sans-serif;font-weight:700}
+.b-pg{background:rgba(51,103,145,.12);color:var(--pg3);border:1px solid rgba(51,103,145,.25)}
+.b-prisma{background:rgba(90,103,216,.12);color:var(--prisma2);border:1px solid rgba(90,103,216,.25)}
+.b-adv{background:rgba(6,182,212,.1);color:var(--cyan);border:1px solid rgba(6,182,212,.2)}
+.b-perf{background:rgba(251,191,36,.1);color:var(--yellow);border:1px solid rgba(251,191,36,.2)}
+.b-int{background:rgba(20,184,166,.1);color:var(--teal);border:1px solid rgba(20,184,166,.2)}
+.tb-r{display:flex;align-items:center;gap:14px}
+.pt{font-size:10px;color:var(--muted2);font-family:'Space Mono',monospace}
+.pb{width:160px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--pg),var(--prisma2));border-radius:2px;transition:width .4s}
+
+.content{max-width:960px;margin:0 auto;padding:40px 32px 130px}
+.sec{display:none}
+.sec.on{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.eye{font-size:8.5px;letter-spacing:3.5px;text-transform:uppercase;color:var(--pg3);margin-bottom:9px;display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif}
+.eye::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(51,103,145,.35),transparent)}
+.stitle{font-family:'Syne',sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;color:var(--white);line-height:1.05;margin-bottom:10px}
+.sdesc{font-size:12px;color:var(--muted2);line-height:1.9;font-weight:400;max-width:680px;margin-bottom:32px}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:24px 26px;margin-bottom:18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(51,103,145,.4),rgba(90,103,216,.3),transparent)}
+.ct{font-size:13px;font-weight:700;color:var(--white);margin-bottom:13px;display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif}
+.cb{font-size:12px;color:#5a7a94;line-height:1.9}
+
+/* ── CODE ── */
+.chd{background:var(--s2);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted2);font-family:'Space Mono',monospace}
+.ftag{background:rgba(51,103,145,.1);border:1px solid rgba(51,103,145,.25);color:var(--pg3);font-size:9.5px;padding:2px 9px;border-radius:4px}
+.ptag{background:rgba(90,103,216,.1);border:1px solid rgba(90,103,216,.25);color:var(--prisma2);font-size:9.5px;padding:2px 9px;border-radius:4px}
+pre{background:#020408;border:1px solid var(--border);border-radius:10px;padding:18px;overflow-x:auto;font-family:'Space Mono',monospace;font-size:11.5px;line-height:1.95}
+.chd+pre{border-top:none;border-radius:0 0 10px 10px}
+
+.kw{color:#c792ea}.str{color:#9dd08a}.num{color:#f78c6c}
+.fn{color:#82aaff}.cmt{color:#1e3044;font-style:italic}
+.var{color:#89ddff}.cls{color:#ffd166}.prop{color:#ffcb6b}
+.bool{color:#f78c6c}.pg{color:var(--pg3)}.pr{color:var(--prisma2)}
+.type{color:var(--cyan)}.op{color:var(--teal)}.sym{color:var(--orange)}
+
+/* ── RUNNER (SQL playground) ── */
+.runner{background:var(--s2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:16px 0}
+.rhd{background:var(--s1);border-bottom:1px solid var(--border);padding:9px 15px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.rfn{font-size:10px;color:var(--muted2);margin-left:4px;font-family:'Space Mono',monospace}
+.red{width:100%;min-height:90px;background:#010306;border:none;outline:none;color:#9dd08a;font-family:'Space Mono',monospace;font-size:11.5px;padding:14px;resize:vertical;line-height:1.9}
+.rft{padding:9px 14px;display:flex;gap:8px;border-top:1px solid var(--border);background:var(--s1);align-items:center}
+.brun{background:var(--pg3);color:#000;border:none;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:6px 18px;border-radius:6px;cursor:pointer;transition:all .2s}
+.brun:hover{opacity:.85;transform:translateY(-1px)}
+.bclr{background:transparent;color:var(--muted2);border:1px solid var(--border);font-family:'Space Mono',monospace;font-size:10px;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .2s}
+.bclr:hover{color:var(--text)}
+.rout{background:#010204;min-height:50px;padding:12px 15px;font-size:11px;color:var(--muted2);border-top:1px solid var(--border);white-space:pre-wrap;line-height:1.75;font-family:'Space Mono',monospace}
+.ok{color:#22c55e}.err{color:#f87171}.warn{color:var(--yellow)}.inf{color:var(--cyan)}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+@media(max-width:780px){.g2,.g3,.g4{grid-template-columns:1fr}.main{margin-left:0}aside{transform:translateX(-100%)}}
+.mini{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:14px}
+.mt{font-size:11px;font-weight:700;margin-bottom:6px;font-family:'Syne',sans-serif;letter-spacing:.3px}
+.mb{font-size:11.5px;color:var(--muted2);line-height:1.65}
+
+.note{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#b28500;line-height:1.75;margin:13px 0}
+.tip{background:rgba(6,182,212,.05);border:1px solid rgba(6,182,212,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#0891b2;line-height:1.75;margin:13px 0}
+.danger{background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#dc2626;line-height:1.75;margin:13px 0}
+
+/* flow */
+.flw{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.fls{display:flex;gap:13px}
+.fll{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:40px}
+.flc{width:40px;height:40px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;z-index:1;font-family:'Syne',sans-serif}
+.flv{width:2px;flex:1;min-height:14px;background:var(--border);margin:3px 0}
+.flb{padding:7px 0 20px;flex:1}
+.flb h4{font-size:12.5px;font-weight:700;margin-bottom:4px;font-family:'Syne',sans-serif;color:var(--white)}
+.flb p{font-size:11.5px;color:var(--muted2);line-height:1.65}
+.flb p code{color:var(--pg3);font-size:11px}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11.5px}
+th{background:var(--s2);padding:10px 14px;text-align:left;color:var(--pg3);font-size:10.5px;letter-spacing:.8px;font-weight:700;font-family:'Syne',sans-serif;text-transform:uppercase}
+td{padding:9px 14px;border-top:1px solid var(--border);color:#5a7a94}
+td code{color:var(--pg3);font-size:10.5px}
+tr:hover td{background:rgba(255,255,255,.01)}
+
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.chk li{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#5a7a94;line-height:1.65}
+.chk li::before{content:'✓';color:var(--pg3);font-weight:700;flex-shrink:0;margin-top:1px}
+.chk li.w::before{content:'⚠';color:var(--yellow)}
+.chk li.x::before{content:'✗';color:var(--red)}
+
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.do{background:rgba(51,103,145,.05);border:1px solid rgba(51,103,145,.2);border-radius:10px;padding:15px}
+.dn{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.15);border-radius:10px;padding:15px}
+.do .dtt{color:var(--pg3);font-size:10.5px;font-weight:700;margin-bottom:9px;letter-spacing:1px;font-family:'Syne',sans-serif}
+.dn .dtt{color:var(--red);font-size:10.5px;font-weight:700;margin-bottom:9px;letter-spacing:1px;font-family:'Syne',sans-serif}
+.do pre,.dn pre{background:transparent;border:none;padding:0;font-size:11px;line-height:1.9}
+
+.arch{background:#020408;border:1px solid var(--border);border-radius:12px;padding:22px;margin:14px 0}
+.alayer{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:10px 15px;margin:5px 0;display:flex;align-items:center;gap:12px}
+.albl{color:var(--muted2);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;width:120px;flex-shrink:0;font-family:'Syne',sans-serif}
+.aitems{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:rgba(51,103,145,.1);border:1px solid rgba(51,103,145,.2);color:var(--pg3);padding:2px 10px;border-radius:4px;font-size:10px;font-family:'Syne',sans-serif}
+.chip.p{background:rgba(90,103,216,.1);border-color:rgba(90,103,216,.2);color:var(--prisma2)}
+.chip.c{background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.2);color:var(--cyan)}
+.chip.t{background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.2);color:var(--teal)}
+.chip.r{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.2);color:var(--red)}
+.chip.y{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.2);color:var(--yellow)}
+.chip.v{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.2);color:var(--violet)}
+.aarr{text-align:center;color:var(--muted);font-size:16px;margin:2px 0}
+
+.iq{background:rgba(6,182,212,.04);border:1px solid rgba(6,182,212,.15);border-radius:11px;padding:20px 22px;margin-bottom:15px}
+.iql{font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;font-weight:700;font-family:'Syne',sans-serif}
+.iqq{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:11px;font-family:'Syne',sans-serif;line-height:1.35}
+.iqa{font-size:12px;color:#5a7a94;line-height:1.85}
+.iqa code{color:var(--pg3);background:rgba(51,103,145,.1);padding:1px 7px;border-radius:3px;font-size:11px}
+.iqa strong{color:var(--white)}
+
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pro{background:rgba(51,103,145,.05);border:1px solid rgba(51,103,145,.2);border-radius:10px;padding:15px}
+.con{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.15);border-radius:10px;padding:15px}
+.pct{font-size:11px;font-weight:700;margin-bottom:9px;font-family:'Syne',sans-serif}
+.pro .pct{color:var(--pg3)}.con .pct{color:var(--red)}
+.pci{font-size:11.5px;color:#5a7a94;margin-bottom:5px;padding-left:14px;position:relative;line-height:1.55}
+.pci::before{content:'•';position:absolute;left:0}
+.pro .pci::before{color:var(--pg3)}.con .pci::before{color:var(--red)}
+
+.navrow{display:flex;gap:10px;margin-top:36px;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.bnav{background:var(--s1);border:1px solid var(--border);color:var(--muted2);font-family:'Space Mono',monospace;font-size:10.5px;padding:9px 18px;border-radius:8px;cursor:pointer;transition:all .2s}
+.bnav:hover{border-color:var(--pg3);color:var(--pg3)}
+.bpri{background:var(--pg3);color:#000;border:none;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:9px 22px;border-radius:8px;cursor:pointer;transition:all .2s}
+.bpri:hover{opacity:.88}
+
+/* Cheat sheet */
+.cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:780px){.cheat-grid{grid-template-columns:1fr}}
+.cheat-box{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:15px}
+.cheat-box h4{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:700;color:var(--pg3);letter-spacing:1.5px;margin-bottom:10px;text-transform:uppercase}
+.cheat-box pre{background:transparent;border:none;padding:0;font-size:10.5px;line-height:1.9}
+
+/* SQL result table */
+.sql-result{background:#010306;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:10px 0}
+.sql-result table{margin:0;font-size:11px}
+.sql-result th{background:#060c14;font-size:10px;padding:7px 12px}
+.sql-result td{padding:7px 12px;font-size:11px;color:#5a9abd}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside>
+  <div class="side-hd">
+    <div class="brand">
+      <div class="brand-ico">PG</div>
+      <div>
+        <div class="brand-nm">PostgreSQL & Prisma</div>
+        <div class="brand-sub">Zero → Interview Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">PostgreSQL Foundations</div>
+    <div class="ni on" onclick="go('pgwhat')"><span class="nn">01</span> What is PostgreSQL</div>
+    <div class="ni" onclick="go('datatypes')"><span class="nn">02</span> Data Types Deep Dive</div>
+    <div class="ni" onclick="go('constraints')"><span class="nn">03</span> Constraints & Integrity</div>
+    <div class="ni" onclick="go('joins')"><span class="nn">04</span> JOINs — All Types</div>
+    <div class="ni" onclick="go('aggregates')"><span class="nn">05</span> Aggregates & GROUP BY</div>
+    <div class="ni" onclick="go('subqueries')"><span class="nn">06</span> Subqueries & CTEs</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Advanced PostgreSQL</div>
+    <div class="ni" onclick="go('indexes')"><span class="nn">07</span> Indexes & Query Planning</div>
+    <div class="ni" onclick="go('transactions')"><span class="nn">08</span> Transactions & ACID</div>
+    <div class="ni" onclick="go('window')"><span class="nn">09</span> Window Functions</div>
+    <div class="ni" onclick="go('jsonb')"><span class="nn">10</span> JSONB & Arrays</div>
+    <div class="ni" onclick="go('performance')"><span class="nn">11</span> Performance & EXPLAIN</div>
+    <div class="ni" onclick="go('advanced')"><span class="nn">12</span> Views, Triggers & Functions</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Prisma ORM</div>
+    <div class="ni" onclick="go('prismawhat')"><span class="nn">13</span> What is Prisma & Why</div>
+    <div class="ni" onclick="go('schema')"><span class="nn">14</span> Schema & Data Modeling</div>
+    <div class="ni" onclick="go('migrations')"><span class="nn">15</span> Migrations</div>
+    <div class="ni" onclick="go('crud')"><span class="nn">16</span> CRUD Operations</div>
+    <div class="ni" onclick="go('relations')"><span class="nn">17</span> Relations & Nested Queries</div>
+    <div class="ni" onclick="go('prismaadv')"><span class="nn">18</span> Advanced Prisma Patterns</div>
+    <div class="ni" onclick="go('prismaopt')"><span class="nn">19</span> Prisma Performance</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Interview Prep</div>
+    <div class="ni" onclick="go('int1')"><span class="nn">20</span> Interview Q&amp;A — SQL</div>
+    <div class="ni" onclick="go('int2')"><span class="nn">21</span> Interview Q&amp;A — PostgreSQL</div>
+    <div class="ni" onclick="go('int3')"><span class="nn">22</span> Interview Q&amp;A — Prisma</div>
+    <div class="ni" onclick="go('int4')"><span class="nn">23</span> Interview Q&amp;A — Design</div>
+    <div class="ni" onclick="go('cheat')"><span class="nn">24</span> Cheat Sheet</div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-path">postgres+prisma / <em id="csec">pgwhat</em></div>
+      <div class="badge b-pg" id="cbadge">Foundations</div>
+    </div>
+    <div class="tb-r">
+      <div class="pt" id="ptxt">1 / 24</div>
+      <div class="pb"><div class="pf" id="pfill" style="width:4%"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ═══ 01 WHAT IS POSTGRESQL ═══ -->
+<div id="s-pgwhat" class="sec on">
+  <div class="eye">01 · PostgreSQL Foundations</div>
+  <div class="stitle">What is PostgreSQL?</div>
+  <div class="sdesc">PostgreSQL is the world's most advanced open-source relational database. It goes far beyond SQL standards with powerful features no other open-source DB matches.</div>
+
+  <div class="card">
+    <div class="ct">🐘 The One-Line Definition</div>
+    <div class="cb">PostgreSQL = <strong style="color:#fff">ACID-compliant</strong> + <strong style="color:var(--cyan)">MVCC concurrency</strong> + <strong style="color:var(--prisma2)">extensible type system</strong> + <strong style="color:var(--teal)">full SQL compliance</strong>. It is not just a database — it's a full object-relational system that can do things MySQL and SQLite can't.</div>
+    <div class="note" style="margin-top:12px">🏭 <strong>Analogy:</strong> MySQL is a reliable Honda Civic. PostgreSQL is a BMW — more features, more power, stricter standards, better for complex workloads. Both work, but PostgreSQL rewards you more as your app grows.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏆 PostgreSQL vs Other Databases</div>
+    <table>
+      <tr><th>Feature</th><th>PostgreSQL</th><th>MySQL</th><th>SQLite</th></tr>
+      <tr><td>ACID compliance</td><td><span style="color:var(--green)">✓ Full</span></td><td><span style="color:var(--green)">✓ InnoDB</span></td><td><span style="color:var(--yellow)">Partial</span></td></tr>
+      <tr><td>JSONB native</td><td><span style="color:var(--green)">✓ Indexed</span></td><td><span style="color:var(--yellow)">JSON only</span></td><td><span style="color:var(--red)">✗</span></td></tr>
+      <tr><td>Window Functions</td><td><span style="color:var(--green)">✓ Full</span></td><td><span style="color:var(--green)">✓ 8.0+</span></td><td><span style="color:var(--green)">✓</span></td></tr>
+      <tr><td>Custom Types</td><td><span style="color:var(--green)">✓ Full</span></td><td><span style="color:var(--red)">✗</span></td><td><span style="color:var(--red)">✗</span></td></tr>
+      <tr><td>Full Text Search</td><td><span style="color:var(--green)">✓ Built-in</span></td><td><span style="color:var(--yellow)">Basic</span></td><td><span style="color:var(--yellow)">Basic</span></td></tr>
+      <tr><td>Table Inheritance</td><td><span style="color:var(--green)">✓</span></td><td><span style="color:var(--red)">✗</span></td><td><span style="color:var(--red)">✗</span></td></tr>
+      <tr><td>Replication</td><td><span style="color:var(--green)">✓ Streaming + Logical</span></td><td><span style="color:var(--green)">✓</span></td><td><span style="color:var(--red)">✗</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚙️ How PostgreSQL Works Internally</div>
+    <div class="arch">
+      <div class="alayer"><div class="albl">Client Layer</div><div class="aitems"><div class="chip">psql CLI</div><div class="chip">pg driver</div><div class="chip">Prisma</div><div class="chip">pgAdmin</div></div></div>
+      <div class="aarr">↓ TCP / Unix socket</div>
+      <div class="alayer"><div class="albl">Connection</div><div class="aitems"><div class="chip">Postmaster</div><div class="chip">Backend Process per connection</div><div class="chip">Auth (pg_hba.conf)</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer"><div class="albl">Query Engine</div><div class="aitems"><div class="chip c">Parser</div><div class="chip c">Rewriter</div><div class="chip c">Planner/Optimizer</div><div class="chip c">Executor</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer"><div class="albl">Storage</div><div class="aitems"><div class="chip t">Heap (rows)</div><div class="chip t">WAL (write-ahead log)</div><div class="chip t">B-tree / GiST / GIN indexes</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer"><div class="albl">MVCC</div><div class="aitems"><div class="chip y">xmin/xmax per tuple</div><div class="chip y">Visibility rules</div><div class="chip y">VACUUM cleanup</div></div></div>
+    </div>
+    <div class="tip" style="margin-top:12px">💡 <strong>MVCC (Multi-Version Concurrency Control):</strong> PostgreSQL never overwrites rows in place. Each UPDATE creates a new row version. Old versions become invisible to new transactions and are cleaned up by VACUUM. This is why reads never block writes in PostgreSQL.</div>
+  </div>
+
+  <div class="navrow"><button class="bpri" onclick="go('datatypes')">Next: Data Types →</button></div>
+</div>
+
+<!-- ═══ 02 DATA TYPES ═══ -->
+<div id="s-datatypes" class="sec">
+  <div class="eye">02 · PostgreSQL Foundations</div>
+  <div class="stitle">Data Types Deep Dive</div>
+  <div class="sdesc">PostgreSQL has a rich type system. Choosing the right type is critical for performance, storage, and correctness.</div>
+
+  <div class="card">
+    <div class="ct">📊 Essential Data Types</div>
+    <table>
+      <tr><th>Type</th><th>Use When</th><th>Notes</th></tr>
+      <tr><td><code>BIGINT</code></td><td>IDs, counts, large numbers</td><td>8 bytes. Use for PKs over INT.</td></tr>
+      <tr><td><code>BIGSERIAL</code></td><td>Auto-increment PK</td><td>Alias for BIGINT + SEQUENCE</td></tr>
+      <tr><td><code>UUID</code></td><td>Distributed IDs</td><td>Use gen_random_uuid() (pgcrypto)</td></tr>
+      <tr><td><code>TEXT</code></td><td>Variable-length strings</td><td>Prefer over VARCHAR(n) — no performance diff</td></tr>
+      <tr><td><code>VARCHAR(n)</code></td><td>Length-constrained strings</td><td>Only use when you need the constraint</td></tr>
+      <tr><td><code>NUMERIC(p,s)</code></td><td>Money, financial data</td><td>Exact. Never use FLOAT for money!</td></tr>
+      <tr><td><code>FLOAT8 / DOUBLE</code></td><td>Scientific, approximate</td><td>NOT exact — rounding errors</td></tr>
+      <tr><td><code>BOOLEAN</code></td><td>True/false flags</td><td>TRUE, FALSE, NULL (3-valued logic)</td></tr>
+      <tr><td><code>TIMESTAMPTZ</code></td><td>All timestamps</td><td>Always use WITH TIME ZONE. Stores UTC.</td></tr>
+      <tr><td><code>DATE</code></td><td>Calendar dates only</td><td>No time component</td></tr>
+      <tr><td><code>INTERVAL</code></td><td>Time durations</td><td>INTERVAL '2 hours 30 minutes'</td></tr>
+      <tr><td><code>JSONB</code></td><td>Semi-structured data</td><td>Binary, indexable — always prefer over JSON</td></tr>
+      <tr><td><code>TEXT[]</code></td><td>Arrays of strings</td><td>Any type can be an array</td></tr>
+      <tr><td><code>ENUM</code></td><td>Fixed set of values</td><td>CREATE TYPE status AS ENUM(...)</td></tr>
+      <tr><td><code>BYTEA</code></td><td>Binary data, files</td><td>Small blobs only; use object storage for large</td></tr>
+      <tr><td><code>TSVECTOR</code></td><td>Full-text search</td><td>Use with GIN index + to_tsvector()</td></tr>
+      <tr><td><code>CIDR / INET</code></td><td>IP addresses</td><td>Native network address types</td></tr>
+    </table>
+    <div class="danger" style="margin-top:12px">⚠️ <strong>Never use FLOAT for money.</strong> Use <code>NUMERIC(12,2)</code>. Float has rounding errors: 0.1 + 0.2 ≠ 0.3 in floating point arithmetic.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔑 UUID vs BIGSERIAL vs ULID</div>
+    <div class="g3">
+      <div class="mini"><div class="mt" style="color:var(--pg3)">BIGSERIAL</div><div class="mb">Sequential, compact (8 bytes), fast index inserts. Reveals row count. Not safe for public APIs.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--cyan)">UUID v4</div><div class="mb">Random, globally unique (16 bytes), safe for public APIs. Random inserts cause B-tree page splits — slower at scale.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--teal)">UUIDv7 / ULID</div><div class="mb">Time-ordered UUID. Globally unique AND sequential. Best of both worlds. Use in new projects.</div></div>
+    </div>
+    <div class="tip">💡 For most apps: use <code style="color:var(--pg3)">gen_random_uuid()</code> (UUIDv4) or UUIDv7 from an extension. BIGSERIAL is fine for internal-only IDs where sequential numbers don't matter.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('pgwhat')">← Back</button><button class="bpri" onclick="go('constraints')">Next: Constraints →</button></div>
+</div>
+
+<!-- ═══ 03 CONSTRAINTS ═══ -->
+<div id="s-constraints" class="sec">
+  <div class="eye">03 · PostgreSQL Foundations</div>
+  <div class="stitle">Constraints &amp; Data Integrity</div>
+  <div class="sdesc">Constraints are your database's immune system. They prevent bad data at the storage level — far more reliable than application-level validation alone.</div>
+
+  <div class="card">
+    <div class="ct">🔒 All Constraint Types</div>
+    <div class="chd"><span>constraint examples</span><span class="ftag">SQL</span></div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="cls">orders</span> (
+  <span class="cmt">-- PRIMARY KEY: unique + not null + clustered index</span>
+  <span class="var">id</span>          <span class="type">BIGSERIAL</span>    <span class="kw">PRIMARY KEY</span>,
+
+  <span class="cmt">-- NOT NULL</span>
+  <span class="var">user_id</span>     <span class="type">BIGINT</span>       <span class="kw">NOT NULL</span>,
+
+  <span class="cmt">-- FOREIGN KEY with action</span>
+  <span class="var">product_id</span>  <span class="type">BIGINT</span>       <span class="kw">NOT NULL</span>
+    <span class="kw">REFERENCES</span> <span class="cls">products</span>(<span class="var">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+
+  <span class="cmt">-- UNIQUE</span>
+  <span class="var">order_ref</span>   <span class="type">TEXT</span>         <span class="kw">UNIQUE NOT NULL</span>,
+
+  <span class="cmt">-- CHECK constraint</span>
+  <span class="var">quantity</span>    <span class="type">INTEGER</span>      <span class="kw">CHECK</span> (<span class="var">quantity</span> > <span class="num">0</span>),
+  <span class="var">total</span>       <span class="type">NUMERIC</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (<span class="var">total</span> >= <span class="num">0</span>),
+
+  <span class="cmt">-- DEFAULT value</span>
+  <span class="var">status</span>      <span class="type">TEXT</span>         <span class="kw">NOT NULL DEFAULT</span> <span class="str">'pending'</span>,
+  <span class="var">created_at</span>  <span class="type">TIMESTAMPTZ</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="fn">NOW</span>(),
+
+  <span class="cmt">-- ENUM type</span>
+  <span class="var">payment</span>     <span class="type">payment_method</span> <span class="kw">NOT NULL</span>,
+
+  <span class="cmt">-- Table-level composite UNIQUE</span>
+  <span class="kw">CONSTRAINT</span> <span class="var">uq_user_order</span> <span class="kw">UNIQUE</span>(<span class="var">user_id</span>, <span class="var">order_ref</span>)
+);
+
+<span class="cmt">-- FOREIGN KEY actions:</span>
+<span class="cmt">-- ON DELETE CASCADE   → delete child rows</span>
+<span class="cmt">-- ON DELETE SET NULL  → null out FK column</span>
+<span class="cmt">-- ON DELETE RESTRICT  → prevent delete (default)</span>
+<span class="cmt">-- ON DELETE NO ACTION → like restrict but deferred</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🎯 Normalization — 1NF to 3NF</div>
+    <div class="flw">
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--pg3);color:var(--pg3)">1</div><div class="flv"></div></div><div class="flb"><h4>1NF — Atomic values</h4><p>Every cell has one value. No repeating groups. No arrays in cells. Each row uniquely identified by PK.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--cyan);color:var(--cyan)">2</div><div class="flv"></div></div><div class="flb"><h4>2NF — No partial dependencies</h4><p>Every non-key column depends on the WHOLE primary key. Applies when PK is composite. Split into separate tables.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--teal);color:var(--teal)">3</div></div><div class="flb"><h4>3NF — No transitive dependencies</h4><p>No non-key column depends on another non-key column. If <code>city → zip_code</code>, move city+zip to a separate table.</p></div></div>
+    </div>
+    <div class="note">💡 <strong>Denormalization is sometimes intentional:</strong> For read-heavy tables, storing derived/redundant data avoids joins and improves query speed. Always normalize first, then denormalize with profiling data.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('datatypes')">← Back</button><button class="bpri" onclick="go('joins')">Next: JOINs →</button></div>
+</div>
+
+<!-- ═══ 04 JOINS ═══ -->
+<div id="s-joins" class="sec">
+  <div class="eye">04 · PostgreSQL Foundations</div>
+  <div class="stitle">JOINs — All Types</div>
+  <div class="sdesc">JOINs are the most tested SQL concept in interviews. Know every type, when to use them, and the execution mechanics.</div>
+
+  <div class="card">
+    <div class="ct">🔗 All JOIN Types Visualized</div>
+    <div class="g2">
+      <div class="mini"><div class="mt" style="color:var(--pg3)">INNER JOIN</div><div class="mb">Rows with matching keys in BOTH tables. Most common. Excludes unmatched rows from either side.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--cyan)">LEFT JOIN</div><div class="mb">All rows from LEFT table + matching from RIGHT. Unmatched right = NULL. Most useful for "find missing" queries.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--teal)">RIGHT JOIN</div><div class="mb">All rows from RIGHT + matching from LEFT. Rarely used — just flip to LEFT JOIN for readability.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--violet)">FULL OUTER JOIN</div><div class="mb">All rows from BOTH tables. NULL on whichever side has no match. Used for merge/diff operations.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--yellow)">CROSS JOIN</div><div class="mb">Cartesian product — every row × every row. N × M rows. Rarely intentional; used for combinations.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--orange)">SELF JOIN</div><div class="mb">Join a table to itself. Org charts (employee → manager), friend networks. Use different aliases.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">💻 JOINs in Practice — Interactive</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">joins-demo.js — simulated SQL engine</span></div>
+      <textarea class="red" id="ed-j">// Simulated SQL JOIN engine in JavaScript
+const users = [
+  { id: 1, name: 'Alice', dept_id: 10 },
+  { id: 2, name: 'Bob',   dept_id: 20 },
+  { id: 3, name: 'Carol', dept_id: null }, // no dept
+  { id: 4, name: 'Dave',  dept_id: 99 },   // dept doesn't exist
+];
+const depts = [
+  { id: 10, name: 'Engineering' },
+  { id: 20, name: 'Marketing' },
+  { id: 30, name: 'Finance' },  // no employees
+];
+
+// INNER JOIN — only matched
+const inner = users.flatMap(u =>
+  depts.filter(d => d.id === u.dept_id).map(d => ({
+    user: u.name, dept: d.name
+  }))
+);
+console.log('INNER JOIN:');
+inner.forEach(r => console.log(`  ${r.user} → ${r.dept}`));
+
+// LEFT JOIN — all users, null dept if no match
+const left = users.map(u => {
+  const d = depts.find(d => d.id === u.dept_id);
+  return { user: u.name, dept: d ? d.name : 'NULL' };
+});
+console.log('\nLEFT JOIN:');
+left.forEach(r => console.log(`  ${r.user} → ${r.dept}`));
+
+// FULL OUTER JOIN — all from both
+const matchedDeptIds = new Set(users.map(u => u.dept_id).filter(Boolean));
+const unmatched = depts.filter(d => !matchedDeptIds.has(d.id))
+                       .map(d => ({ user: 'NULL', dept: d.name }));
+console.log('\nFULL OUTER JOIN (unmatched depts):');
+[...left, ...unmatched].forEach(r => console.log(`  ${r.user} → ${r.dept}`));</textarea>
+      <div class="rft"><button class="brun" onclick="run('j')">▶ Run</button><button class="bclr" onclick="clr('j')">Clear</button></div>
+      <div class="rout" id="out-j">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📝 Real SQL JOIN Patterns</div>
+    <div class="chd"><span>common JOIN patterns</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Find users with NO orders (anti-join)</span>
+<span class="kw">SELECT</span> <span class="var">u</span>.*
+<span class="kw">FROM</span> <span class="cls">users</span> <span class="var">u</span>
+<span class="kw">LEFT JOIN</span> <span class="cls">orders</span> <span class="var">o</span> <span class="kw">ON</span> <span class="var">u</span>.<span class="var">id</span> = <span class="var">o</span>.<span class="var">user_id</span>
+<span class="kw">WHERE</span> <span class="var">o</span>.<span class="var">id</span> <span class="kw">IS NULL</span>;  <span class="cmt">-- key: filter on NULL</span>
+
+<span class="cmt">-- 3-table join with aggregation</span>
+<span class="kw">SELECT</span>
+  <span class="var">u</span>.<span class="var">name</span>,
+  <span class="fn">COUNT</span>(<span class="var">o</span>.<span class="var">id</span>)                  <span class="kw">AS</span> <span class="var">order_count</span>,
+  <span class="fn">SUM</span>(<span class="var">oi</span>.<span class="var">quantity</span> * <span class="var">p</span>.<span class="var">price</span>)  <span class="kw">AS</span> <span class="var">total_spent</span>
+<span class="kw">FROM</span> <span class="cls">users</span> <span class="var">u</span>
+<span class="kw">LEFT JOIN</span> <span class="cls">orders</span> <span class="var">o</span>      <span class="kw">ON</span> <span class="var">u</span>.<span class="var">id</span>  = <span class="var">o</span>.<span class="var">user_id</span>
+<span class="kw">LEFT JOIN</span> <span class="cls">order_items</span> <span class="var">oi</span> <span class="kw">ON</span> <span class="var">o</span>.<span class="var">id</span>  = <span class="var">oi</span>.<span class="var">order_id</span>
+<span class="kw">LEFT JOIN</span> <span class="cls">products</span> <span class="var">p</span>     <span class="kw">ON</span> <span class="var">oi</span>.<span class="var">product_id</span> = <span class="var">p</span>.<span class="var">id</span>
+<span class="kw">GROUP BY</span> <span class="var">u</span>.<span class="var">id</span>, <span class="var">u</span>.<span class="var">name</span>
+<span class="kw">ORDER BY</span> <span class="var">total_spent</span> <span class="kw">DESC NULLS LAST</span>;</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('constraints')">← Back</button><button class="bpri" onclick="go('aggregates')">Next: Aggregates →</button></div>
+</div>
+
+<!-- ═══ 05 AGGREGATES ═══ -->
+<div id="s-aggregates" class="sec">
+  <div class="eye">05 · PostgreSQL Foundations</div>
+  <div class="stitle">Aggregates &amp; GROUP BY</div>
+  <div class="sdesc">Aggregation is how you summarize data. Master GROUP BY, HAVING, and the full set of aggregate functions.</div>
+
+  <div class="card">
+    <div class="ct">📊 Aggregate Functions</div>
+    <table>
+      <tr><th>Function</th><th>Returns</th><th>Notes</th></tr>
+      <tr><td><code>COUNT(*)</code></td><td>All rows including NULLs</td><td>Use COUNT(*) not COUNT(col) unless you want non-null count</td></tr>
+      <tr><td><code>COUNT(col)</code></td><td>Non-NULL rows</td><td>Counts only rows where col IS NOT NULL</td></tr>
+      <tr><td><code>COUNT(DISTINCT col)</code></td><td>Unique non-NULL values</td><td>How many unique values</td></tr>
+      <tr><td><code>SUM(col)</code></td><td>Total sum</td><td>NULL if all values are NULL</td></tr>
+      <tr><td><code>AVG(col)</code></td><td>Mean value</td><td>Ignores NULLs</td></tr>
+      <tr><td><code>MIN / MAX</code></td><td>Smallest / largest</td><td>Works on text, dates too</td></tr>
+      <tr><td><code>ARRAY_AGG(col)</code></td><td>Array of values</td><td>Collect group values into array</td></tr>
+      <tr><td><code>STRING_AGG(col,sep)</code></td><td>Concatenated string</td><td>Like GROUP_CONCAT in MySQL</td></tr>
+      <tr><td><code>BOOL_AND / BOOL_OR</code></td><td>Boolean aggregate</td><td>True if all / any are true</td></tr>
+      <tr><td><code>PERCENTILE_CONT(0.5)</code></td><td>Median value</td><td>Ordered-set aggregate</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔑 GROUP BY &amp; HAVING Rules</div>
+    <div class="chd"><span>GROUP BY patterns</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Basic: aggregate per group</span>
+<span class="kw">SELECT</span> <span class="var">dept_id</span>, <span class="fn">COUNT</span>(*), <span class="fn">AVG</span>(<span class="var">salary</span>)
+<span class="kw">FROM</span> <span class="cls">employees</span>
+<span class="kw">GROUP BY</span> <span class="var">dept_id</span>;
+
+<span class="cmt">-- HAVING: filter on aggregated result (not WHERE!)</span>
+<span class="kw">SELECT</span> <span class="var">dept_id</span>, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> <span class="var">headcount</span>
+<span class="kw">FROM</span> <span class="cls">employees</span>
+<span class="kw">WHERE</span> <span class="var">active</span> = <span class="bool">true</span>        <span class="cmt">-- filter rows BEFORE grouping</span>
+<span class="kw">GROUP BY</span> <span class="var">dept_id</span>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) >= <span class="num">5</span>       <span class="cmt">-- filter AFTER grouping</span>
+<span class="kw">ORDER BY</span> <span class="var">headcount</span> <span class="kw">DESC</span>;
+
+<span class="cmt">-- ROLLUP: subtotals + grand total</span>
+<span class="kw">SELECT</span> <span class="var">region</span>, <span class="var">product</span>, <span class="fn">SUM</span>(<span class="var">sales</span>)
+<span class="kw">FROM</span> <span class="cls">sales_data</span>
+<span class="kw">GROUP BY ROLLUP</span>(<span class="var">region</span>, <span class="var">product</span>);
+
+<span class="cmt">-- FILTER clause: conditional aggregation</span>
+<span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'completed'</span>) <span class="kw">AS</span> <span class="var">completed</span>,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'pending'</span>)   <span class="kw">AS</span> <span class="var">pending</span>,
+  <span class="fn">SUM</span>(<span class="var">total</span>) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'completed'</span>) <span class="kw">AS</span> <span class="var">revenue</span>
+<span class="kw">FROM</span> <span class="cls">orders</span>;</pre>
+    <div class="tip">💡 <strong>WHERE vs HAVING:</strong> WHERE filters individual rows before grouping. HAVING filters aggregated groups after grouping. You cannot use aggregate functions in WHERE.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('joins')">← Back</button><button class="bpri" onclick="go('subqueries')">Next: Subqueries &amp; CTEs →</button></div>
+</div>
+
+<!-- ═══ 06 SUBQUERIES & CTEs ═══ -->
+<div id="s-subqueries" class="sec">
+  <div class="eye">06 · PostgreSQL Foundations</div>
+  <div class="stitle">Subqueries &amp; CTEs</div>
+  <div class="sdesc">CTEs (Common Table Expressions) and subqueries let you break complex queries into readable, composable pieces. Master both.</div>
+
+  <div class="card">
+    <div class="ct">🧩 Subquery Types</div>
+    <div class="chd"><span>subquery patterns</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- 1. Scalar subquery (returns one value)</span>
+<span class="kw">SELECT</span> <span class="var">name</span>, <span class="var">salary</span>,
+  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(<span class="var">salary</span>) <span class="kw">FROM</span> <span class="cls">employees</span>) <span class="kw">AS</span> <span class="var">avg_salary</span>
+<span class="kw">FROM</span> <span class="cls">employees</span>;
+
+<span class="cmt">-- 2. Correlated subquery (references outer row)</span>
+<span class="kw">SELECT</span> <span class="var">e</span>.*
+<span class="kw">FROM</span> <span class="cls">employees</span> <span class="var">e</span>
+<span class="kw">WHERE</span> <span class="var">salary</span> > (<span class="kw">SELECT</span> <span class="fn">AVG</span>(<span class="var">salary</span>)
+                <span class="kw">FROM</span> <span class="cls">employees</span>
+                <span class="kw">WHERE</span> <span class="var">dept_id</span> = <span class="var">e</span>.<span class="var">dept_id</span>); <span class="cmt">-- ← outer ref</span>
+
+<span class="cmt">-- 3. EXISTS (correlated, short-circuits)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="cls">users</span> <span class="var">u</span>
+<span class="kw">WHERE EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="cls">orders</span>
+              <span class="kw">WHERE</span> <span class="var">user_id</span> = <span class="var">u</span>.<span class="var">id</span>);
+
+<span class="cmt">-- 4. IN with subquery</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="cls">products</span>
+<span class="kw">WHERE</span> <span class="var">id</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> <span class="var">product_id</span> <span class="kw">FROM</span> <span class="cls">order_items</span>
+              <span class="kw">WHERE</span> <span class="var">quantity</span> > <span class="num">100</span>);</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏗️ CTEs — WITH Clause</div>
+    <div class="chd"><span>CTE patterns</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Basic CTE: named temporary result</span>
+<span class="kw">WITH</span> <span class="cls">top_customers</span> <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> <span class="var">user_id</span>, <span class="fn">SUM</span>(<span class="var">total</span>) <span class="kw">AS</span> <span class="var">lifetime_value</span>
+  <span class="kw">FROM</span> <span class="cls">orders</span>
+  <span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'completed'</span>
+  <span class="kw">GROUP BY</span> <span class="var">user_id</span>
+  <span class="kw">HAVING</span> <span class="fn">SUM</span>(<span class="var">total</span>) > <span class="num">1000</span>
+)
+<span class="kw">SELECT</span> <span class="var">u</span>.<span class="var">name</span>, <span class="var">tc</span>.<span class="var">lifetime_value</span>
+<span class="kw">FROM</span> <span class="cls">top_customers</span> <span class="var">tc</span>
+<span class="kw">JOIN</span> <span class="cls">users</span> <span class="var">u</span> <span class="kw">ON</span> <span class="var">u</span>.<span class="var">id</span> = <span class="var">tc</span>.<span class="var">user_id</span>
+<span class="kw">ORDER BY</span> <span class="var">lifetime_value</span> <span class="kw">DESC</span>;
+
+<span class="cmt">-- Multiple CTEs (chained)</span>
+<span class="kw">WITH</span>
+  <span class="cls">monthly_sales</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, <span class="var">created_at</span>) <span class="kw">AS</span> <span class="var">month</span>,
+           <span class="fn">SUM</span>(<span class="var">total</span>) <span class="kw">AS</span> <span class="var">revenue</span>
+    <span class="kw">FROM</span> <span class="cls">orders</span> <span class="kw">GROUP BY</span> <span class="num">1</span>
+  ),
+  <span class="cls">with_growth</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="var">month</span>, <span class="var">revenue</span>,
+           <span class="fn">LAG</span>(<span class="var">revenue</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">month</span>) <span class="kw">AS</span> <span class="var">prev_revenue</span>
+    <span class="kw">FROM</span> <span class="cls">monthly_sales</span>
+  )
+<span class="kw">SELECT</span> <span class="var">month</span>, <span class="var">revenue</span>,
+  <span class="fn">ROUND</span>((<span class="var">revenue</span> - <span class="var">prev_revenue</span>) / <span class="var">prev_revenue</span> * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> <span class="var">growth_pct</span>
+<span class="kw">FROM</span> <span class="cls">with_growth</span>;
+
+<span class="cmt">-- Recursive CTE: org chart / tree traversal</span>
+<span class="kw">WITH RECURSIVE</span> <span class="cls">org_chart</span> <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> <span class="var">id</span>, <span class="var">name</span>, <span class="var">manager_id</span>, <span class="num">0</span> <span class="kw">AS</span> <span class="var">depth</span>
+  <span class="kw">FROM</span> <span class="cls">employees</span> <span class="kw">WHERE</span> <span class="var">manager_id</span> <span class="kw">IS NULL</span>  <span class="cmt">-- anchor</span>
+  <span class="kw">UNION ALL</span>
+  <span class="kw">SELECT</span> <span class="var">e</span>.<span class="var">id</span>, <span class="var">e</span>.<span class="var">name</span>, <span class="var">e</span>.<span class="var">manager_id</span>, <span class="var">oc</span>.<span class="var">depth</span> + <span class="num">1</span>
+  <span class="kw">FROM</span> <span class="cls">employees</span> <span class="var">e</span>
+  <span class="kw">JOIN</span> <span class="cls">org_chart</span> <span class="var">oc</span> <span class="kw">ON</span> <span class="var">e</span>.<span class="var">manager_id</span> = <span class="var">oc</span>.<span class="var">id</span>  <span class="cmt">-- recurse</span>
+)
+<span class="kw">SELECT</span> <span class="fn">REPEAT</span>(<span class="str">'  '</span>, <span class="var">depth</span>) || <span class="var">name</span> <span class="kw">AS</span> <span class="var">hierarchy</span>
+<span class="kw">FROM</span> <span class="cls">org_chart</span>;</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('aggregates')">← Back</button><button class="bpri" onclick="go('indexes')">Next: Indexes →</button></div>
+</div>
+
+<!-- ═══ 07 INDEXES ═══ -->
+<div id="s-indexes" class="sec">
+  <div class="eye">07 · Advanced PostgreSQL</div>
+  <div class="stitle">Indexes &amp; Query Planning</div>
+  <div class="sdesc">Indexes are the single most impactful performance tool. The wrong index strategy can make queries 1000x slower or faster.</div>
+
+  <div class="card">
+    <div class="ct">🗂️ Index Types in PostgreSQL</div>
+    <table>
+      <tr><th>Type</th><th>Best For</th><th>Notes</th></tr>
+      <tr><td><code>B-Tree</code></td><td>Equality, ranges, ORDER BY</td><td>Default. Works for =, &lt;, &gt;, BETWEEN, LIKE 'foo%'</td></tr>
+      <tr><td><code>Hash</code></td><td>Equality only</td><td>Faster for = but no range scans, no sorting</td></tr>
+      <tr><td><code>GIN</code></td><td>JSONB, arrays, full-text</td><td>Great for @>, ??, tsvector. Slow to build.</td></tr>
+      <tr><td><code>GiST</code></td><td>Geometric, range types, FTS</td><td>PostGIS uses GiST. Lossy — rechecks rows.</td></tr>
+      <tr><td><code>BRIN</code></td><td>Very large, naturally ordered tables</td><td>Tiny index, good for append-only logs/time-series</td></tr>
+      <tr><td><code>Partial</code></td><td>Subset of rows</td><td>WHERE clause on index — smaller, faster</td></tr>
+      <tr><td><code>Composite</code></td><td>Multi-column queries</td><td>Column ORDER matters — leftmost prefix rule</td></tr>
+      <tr><td><code>Expression</code></td><td>Computed expressions</td><td>Index on LOWER(email) for case-insensitive lookup</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔧 Index Creation Patterns</div>
+    <div class="chd"><span>index examples</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Basic B-tree (default)</span>
+<span class="kw">CREATE INDEX</span> <span class="var">idx_orders_user</span> <span class="kw">ON</span> <span class="cls">orders</span>(<span class="var">user_id</span>);
+
+<span class="cmt">-- Composite (order matters! user_id first)</span>
+<span class="kw">CREATE INDEX</span> <span class="var">idx_orders_user_status</span>
+  <span class="kw">ON</span> <span class="cls">orders</span>(<span class="var">user_id</span>, <span class="var">status</span>, <span class="var">created_at</span> <span class="kw">DESC</span>);
+
+<span class="cmt">-- Partial: only index pending orders</span>
+<span class="kw">CREATE INDEX</span> <span class="var">idx_orders_pending</span>
+  <span class="kw">ON</span> <span class="cls">orders</span>(<span class="var">created_at</span>)
+  <span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'pending'</span>;
+
+<span class="cmt">-- Expression: case-insensitive email lookup</span>
+<span class="kw">CREATE UNIQUE INDEX</span> <span class="var">idx_users_email_lower</span>
+  <span class="kw">ON</span> <span class="cls">users</span>(<span class="fn">LOWER</span>(<span class="var">email</span>));
+
+<span class="cmt">-- GIN: JSONB containment (@> operator)</span>
+<span class="kw">CREATE INDEX</span> <span class="var">idx_products_meta</span>
+  <span class="kw">ON</span> <span class="cls">products</span> <span class="kw">USING GIN</span>(<span class="var">metadata</span>);
+
+<span class="cmt">-- Concurrent: don't lock table (prod use)</span>
+<span class="kw">CREATE INDEX CONCURRENTLY</span> <span class="var">idx_logs_ts</span>
+  <span class="kw">ON</span> <span class="cls">logs</span>(<span class="var">created_at</span>);</pre>
+    <div class="danger" style="margin-top:12px">⚠️ <strong>Index pitfalls:</strong> Over-indexing slows INSERT/UPDATE/DELETE. LIKE '%foo%' does NOT use B-tree index (leading wildcard). NULL values ARE indexed in PostgreSQL (unlike some DBs). Low-cardinality columns (boolean, status with 3 values) rarely benefit from indexes.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔍 Reading EXPLAIN ANALYZE</div>
+    <div class="chd"><span>EXPLAIN ANALYZE output</span><span class="ftag">SQL</span></div>
+    <pre><span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, <span class="kw">BUFFERS</span>, <span class="kw">FORMAT</span> <span class="type">TEXT</span>) <span class="kw">SELECT</span> ...;
+
+<span class="cmt">-- What to look for:
+-- Seq Scan  → full table scan (needs index?)
+-- Index Scan → using index (good)
+-- Index Only Scan → only reads index (best)
+-- Hash Join → good for large sets
+-- Nested Loop → good for small sets
+-- Merge Join → good for sorted data
+
+-- Cost: (startup..total)
+--   Seq Scan on orders (cost=0.00..4532.00 rows=99423 width=32)
+--              ↑ first row         ↑ all rows
+-- actual time=0.021..28.4 rows=99423 loops=1
+-- Buffers: shared hit=2233 read=1        ← cache hits vs disk</span>
+
+<span class="cmt">-- Tip: high "rows" estimate vs actual = bad stats
+-- Fix: ANALYZE table_name; (updates pg_statistics)</span></pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('subqueries')">← Back</button><button class="bpri" onclick="go('transactions')">Next: Transactions →</button></div>
+</div>
+
+<!-- ═══ 08 TRANSACTIONS ═══ -->
+<div id="s-transactions" class="sec">
+  <div class="eye">08 · Advanced PostgreSQL</div>
+  <div class="stitle">Transactions &amp; ACID</div>
+  <div class="sdesc">Transactions are the foundation of data integrity. Every interview asks about ACID, isolation levels, and deadlocks.</div>
+
+  <div class="card">
+    <div class="ct">⚗️ ACID Properties</div>
+    <div class="g2">
+      <div class="mini"><div class="mt" style="color:var(--pg3)">A — Atomicity</div><div class="mb">All operations in a transaction succeed or ALL fail. No partial writes. Guaranteed by WAL (Write-Ahead Log).</div></div>
+      <div class="mini"><div class="mt" style="color:var(--cyan)">C — Consistency</div><div class="mb">Data moves from one valid state to another. Constraints, triggers, and rules are enforced. No business rule violations.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--teal)">I — Isolation</div><div class="mb">Concurrent transactions don't see each other's uncommitted changes. Controlled by isolation levels. Most complex ACID property.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--violet)">D — Durability</div><div class="mb">Committed transactions survive crashes. WAL is flushed to disk before COMMIT returns. Replicated in HA setups.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔒 Isolation Levels &amp; Read Phenomena</div>
+    <table>
+      <tr><th>Level</th><th>Dirty Read</th><th>Non-Repeatable</th><th>Phantom</th><th>Use When</th></tr>
+      <tr><td style="color:var(--red)">Read Uncommitted</td><td style="color:var(--green)">Possible</td><td style="color:var(--green)">Possible</td><td style="color:var(--green)">Possible</td><td>Not available in PG (treated as Read Committed)</td></tr>
+      <tr><td style="color:var(--yellow)">Read Committed (default)</td><td style="color:var(--green)">✗</td><td style="color:var(--green)">Possible</td><td style="color:var(--green)">Possible</td><td>Most OLTP operations</td></tr>
+      <tr><td style="color:var(--cyan)">Repeatable Read</td><td style="color:var(--green)">✗</td><td style="color:var(--green)">✗</td><td style="color:var(--green)">✗ in PG</td><td>Reports that read multiple times</td></tr>
+      <tr><td style="color:var(--pg3)">Serializable</td><td style="color:var(--green)">✗</td><td style="color:var(--green)">✗</td><td style="color:var(--green)">✗</td><td>Financial transactions, critical consistency</td></tr>
+    </table>
+    <div class="tip">💡 PostgreSQL's default is <strong>Read Committed</strong>. Each statement in a transaction sees a fresh snapshot. For most apps this is perfect. Use <strong>Serializable</strong> for bank transfers and inventory deductions.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">💻 Transactions in Practice</div>
+    <div class="chd"><span>transaction patterns</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Basic transaction</span>
+<span class="kw">BEGIN</span>;
+  <span class="kw">UPDATE</span> <span class="cls">accounts</span> <span class="kw">SET</span> <span class="var">balance</span> = <span class="var">balance</span> - <span class="num">100</span>
+    <span class="kw">WHERE</span> <span class="var">id</span> = <span class="num">1</span>;
+  <span class="kw">UPDATE</span> <span class="cls">accounts</span> <span class="kw">SET</span> <span class="var">balance</span> = <span class="var">balance</span> + <span class="num">100</span>
+    <span class="kw">WHERE</span> <span class="var">id</span> = <span class="num">2</span>;
+<span class="kw">COMMIT</span>;  <span class="cmt">-- or ROLLBACK on error</span>
+
+<span class="cmt">-- Savepoints: partial rollback</span>
+<span class="kw">BEGIN</span>;
+  <span class="kw">INSERT INTO</span> <span class="cls">orders</span> (...) <span class="kw">VALUES</span> (...);
+  <span class="kw">SAVEPOINT</span> <span class="var">after_order</span>;
+  <span class="kw">INSERT INTO</span> <span class="cls">notifications</span> (...); <span class="cmt">-- might fail</span>
+  <span class="cmt">-- if notification fails:</span>
+  <span class="kw">ROLLBACK TO</span> <span class="var">after_order</span>;
+  <span class="cmt">-- order still committed, notification skipped</span>
+<span class="kw">COMMIT</span>;
+
+<span class="cmt">-- Advisory locks (app-level distributed lock)</span>
+<span class="kw">SELECT</span> <span class="fn">pg_advisory_xact_lock</span>(<span class="num">12345</span>); <span class="cmt">-- blocks other sessions</span>
+<span class="cmt">-- auto-released on transaction end</span>
+
+<span class="cmt">-- Explicit row locking</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="cls">inventory</span>
+  <span class="kw">WHERE</span> <span class="var">product_id</span> = <span class="num">1</span>
+  <span class="kw">FOR UPDATE</span>;  <span class="cmt">-- lock row until COMMIT</span></pre>
+    <div class="danger" style="margin-top:12px">⚠️ <strong>Deadlocks:</strong> Two transactions waiting for each other's locks. PostgreSQL detects and kills one. Prevent by always acquiring locks in the same order across transactions.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('indexes')">← Back</button><button class="bpri" onclick="go('window')">Next: Window Functions →</button></div>
+</div>
+
+<!-- ═══ 09 WINDOW FUNCTIONS ═══ -->
+<div id="s-window" class="sec">
+  <div class="eye">09 · Advanced PostgreSQL</div>
+  <div class="stitle">Window Functions</div>
+  <div class="sdesc">Window functions perform calculations across rows related to the current row WITHOUT collapsing them into groups. One of SQL's most powerful features.</div>
+
+  <div class="card">
+    <div class="ct">🪟 Window Function Syntax</div>
+    <div class="chd"><span>window function anatomy</span><span class="ftag">SQL</span></div>
+    <pre><span class="fn">function_name</span>() <span class="kw">OVER</span> (
+  <span class="kw">PARTITION BY</span> <span class="var">col1</span>    <span class="cmt">-- reset per group</span>
+  <span class="kw">ORDER BY</span> <span class="var">col2</span>        <span class="cmt">-- row order within window</span>
+  <span class="kw">ROWS BETWEEN</span> <span class="type">UNBOUNDED PRECEDING</span> <span class="kw">AND</span> <span class="type">CURRENT ROW</span>
+)
+<span class="cmt">-- Frame options:
+-- ROWS  BETWEEN N PRECEDING AND N FOLLOWING
+-- RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+-- GROUPS BETWEEN ...  (PG 11+)</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚡ All Window Functions</div>
+    <div class="chd"><span>window functions reference</span><span class="ftag">SQL</span></div>
+    <pre><span class="kw">SELECT</span>
+  <span class="var">dept</span>, <span class="var">name</span>, <span class="var">salary</span>,
+
+  <span class="cmt">-- RANKING FUNCTIONS</span>
+  <span class="fn">ROW_NUMBER</span>()  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">salary</span> <span class="kw">DESC</span>) <span class="kw">AS</span> <span class="var">row_num</span>,
+  <span class="fn">RANK</span>()        <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">salary</span> <span class="kw">DESC</span>) <span class="kw">AS</span> <span class="var">rank</span>,
+  <span class="fn">DENSE_RANK</span>()  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">salary</span> <span class="kw">DESC</span>) <span class="kw">AS</span> <span class="var">dense_rank</span>,
+  <span class="fn">NTILE</span>(<span class="num">4</span>)      <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">salary</span>)                         <span class="kw">AS</span> <span class="var">quartile</span>,
+  <span class="fn">PERCENT_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">salary</span>)                        <span class="kw">AS</span> <span class="var">pct_rank</span>,
+
+  <span class="cmt">-- LAG / LEAD: look at neighboring rows</span>
+  <span class="fn">LAG</span>(<span class="var">salary</span>, <span class="num">1</span>) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">hire_date</span>) <span class="kw">AS</span> <span class="var">prev_salary</span>,
+  <span class="fn">LEAD</span>(<span class="var">salary</span>, <span class="num">1</span>) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">hire_date</span>) <span class="kw">AS</span> <span class="var">next_salary</span>,
+
+  <span class="cmt">-- FIRST_VALUE / LAST_VALUE</span>
+  <span class="fn">FIRST_VALUE</span>(<span class="var">salary</span>) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span> <span class="kw">ORDER BY</span> <span class="var">salary</span> <span class="kw">DESC</span>) <span class="kw">AS</span> <span class="var">top_salary</span>,
+
+  <span class="cmt">-- Running aggregates</span>
+  <span class="fn">SUM</span>(<span class="var">salary</span>) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="var">dept</span>) <span class="kw">AS</span> <span class="var">dept_total</span>,
+  <span class="fn">SUM</span>(<span class="var">salary</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">hire_date</span>
+    <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> <span class="var">running_total</span>,
+  <span class="fn">AVG</span>(<span class="var">salary</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">hire_date</span>
+    <span class="kw">ROWS BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> <span class="var">moving_avg_3</span>
+
+<span class="kw">FROM</span> <span class="cls">employees</span>;</pre>
+    <div class="tip">💡 <strong>RANK vs DENSE_RANK vs ROW_NUMBER:</strong> If two rows tie at position 2: RANK gives 2,2,4; DENSE_RANK gives 2,2,3; ROW_NUMBER gives 2,3,4 (arbitrary tiebreak).</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('transactions')">← Back</button><button class="bpri" onclick="go('jsonb')">Next: JSONB →</button></div>
+</div>
+
+<!-- ═══ 10 JSONB ═══ -->
+<div id="s-jsonb" class="sec">
+  <div class="eye">10 · Advanced PostgreSQL</div>
+  <div class="stitle">JSONB &amp; Arrays</div>
+  <div class="sdesc">PostgreSQL's JSONB type gives you NoSQL flexibility inside a relational database. Index it, query it, join it — all with SQL.</div>
+
+  <div class="card">
+    <div class="ct">📦 JSON vs JSONB</div>
+    <div class="g2">
+      <div class="mini"><div class="mt" style="color:var(--yellow)">JSON</div><div class="mb">Stored as text. Preserves whitespace and key order. Validates JSON syntax only. Slower to query — must parse every time.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--pg3)">JSONB (always use this)</div><div class="mb">Stored as binary. Removes whitespace, sorts keys. Supports GIN indexing. Much faster queries. Only drawback: slightly slower INSERT.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔧 JSONB Operations</div>
+    <div class="chd"><span>JSONB operators</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Schema setup</span>
+<span class="kw">CREATE TABLE</span> <span class="cls">products</span> (
+  <span class="var">id</span>       <span class="type">BIGSERIAL</span> <span class="kw">PRIMARY KEY</span>,
+  <span class="var">metadata</span> <span class="type">JSONB</span> <span class="kw">NOT NULL DEFAULT</span> <span class="str">'{}'</span>
+);
+<span class="kw">CREATE INDEX</span> <span class="var">idx_products_meta</span> <span class="kw">ON</span> <span class="cls">products</span> <span class="kw">USING GIN</span>(<span class="var">metadata</span>);
+
+<span class="cmt">-- Operators</span>
+<span class="cmt">-- ->  returns JSONB value</span>
+<span class="kw">SELECT</span> <span class="var">metadata</span> -> <span class="str">'tags'</span>         <span class="kw">FROM</span> <span class="cls">products</span>;
+
+<span class="cmt">-- ->> returns TEXT value</span>
+<span class="kw">SELECT</span> <span class="var">metadata</span> ->> <span class="str">'color'</span>      <span class="kw">FROM</span> <span class="cls">products</span>;
+
+<span class="cmt">-- #>> deep path</span>
+<span class="kw">SELECT</span> <span class="var">metadata</span> #>> <span class="str">'{specs,weight}'</span> <span class="kw">FROM</span> <span class="cls">products</span>;
+
+<span class="cmt">-- @> containment (uses GIN index!)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="cls">products</span>
+  <span class="kw">WHERE</span> <span class="var">metadata</span> @> <span class="str">'{"color": "blue"}'</span>;
+
+<span class="cmt">-- ? key exists</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="cls">products</span> <span class="kw">WHERE</span> <span class="var">metadata</span> ? <span class="str">'tags'</span>;
+
+<span class="cmt">-- ?| any key exists, ?& all keys exist</span>
+<span class="kw">WHERE</span> <span class="var">metadata</span> ?| <span class="kw">ARRAY</span>[<span class="str">'size'</span>, <span class="str">'weight'</span>]
+<span class="kw">WHERE</span> <span class="var">metadata</span> ?& <span class="kw">ARRAY</span>[<span class="str">'color'</span>, <span class="str">'size'</span>]
+
+<span class="cmt">-- || merge / concatenate JSONB</span>
+<span class="kw">UPDATE</span> <span class="cls">products</span>
+  <span class="kw">SET</span> <span class="var">metadata</span> = <span class="var">metadata</span> || <span class="str">'{"on_sale": true}'</span>
+  <span class="kw">WHERE</span> <span class="var">id</span> = <span class="num">1</span>;
+
+<span class="cmt">-- jsonb_set: update specific path</span>
+<span class="kw">UPDATE</span> <span class="cls">products</span>
+  <span class="kw">SET</span> <span class="var">metadata</span> = <span class="fn">jsonb_set</span>(<span class="var">metadata</span>, <span class="str">'{price}'</span>, <span class="str">'29.99'</span>);</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('window')">← Back</button><button class="bpri" onclick="go('performance')">Next: Performance →</button></div>
+</div>
+
+<!-- ═══ 11 PERFORMANCE ═══ -->
+<div id="s-performance" class="sec">
+  <div class="eye">11 · Advanced PostgreSQL</div>
+  <div class="stitle">Performance &amp; EXPLAIN</div>
+  <div class="sdesc">Diagnosing and fixing slow queries. The tools and patterns used in production to find bottlenecks.</div>
+
+  <div class="card">
+    <div class="ct">⚡ Performance Toolkit</div>
+    <div class="chd"><span>performance queries</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Find slowest queries (pg_stat_statements required)</span>
+<span class="kw">SELECT</span> <span class="var">query</span>,
+  <span class="fn">ROUND</span>(<span class="var">mean_exec_time</span>::<span class="type">numeric</span>, <span class="num">2</span>) <span class="kw">AS</span> <span class="var">avg_ms</span>,
+  <span class="var">calls</span>,
+  <span class="fn">ROUND</span>(<span class="var">total_exec_time</span>::<span class="type">numeric</span>, <span class="num">2</span>) <span class="kw">AS</span> <span class="var">total_ms</span>
+<span class="kw">FROM</span> <span class="var">pg_stat_statements</span>
+<span class="kw">ORDER BY</span> <span class="var">mean_exec_time</span> <span class="kw">DESC LIMIT</span> <span class="num">10</span>;
+
+<span class="cmt">-- Find unused indexes (waste of storage + write speed)</span>
+<span class="kw">SELECT</span> <span class="var">schemaname</span>, <span class="var">tablename</span>, <span class="var">indexname</span>, <span class="var">idx_scan</span>
+<span class="kw">FROM</span> <span class="var">pg_stat_user_indexes</span>
+<span class="kw">WHERE</span> <span class="var">idx_scan</span> = <span class="num">0</span>
+<span class="kw">ORDER BY</span> <span class="var">pg_relation_size</span>(<span class="var">indexrelid</span>) <span class="kw">DESC</span>;
+
+<span class="cmt">-- Table bloat (dead tuples needing VACUUM)</span>
+<span class="kw">SELECT</span> <span class="var">relname</span>, <span class="var">n_dead_tup</span>, <span class="var">n_live_tup</span>,
+  <span class="fn">ROUND</span>(<span class="var">n_dead_tup</span>::<span class="type">numeric</span> / <span class="fn">NULLIF</span>(<span class="var">n_live_tup</span>,<span class="num">0</span>) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> <span class="var">dead_pct</span>
+<span class="kw">FROM</span> <span class="var">pg_stat_user_tables</span>
+<span class="kw">ORDER BY</span> <span class="var">n_dead_tup</span> <span class="kw">DESC</span>;
+
+<span class="cmt">-- Active connections + blocking queries</span>
+<span class="kw">SELECT</span> <span class="var">pid</span>, <span class="var">now</span>() - <span class="var">pg_stat_activity</span>.<span class="var">query_start</span> <span class="kw">AS</span> <span class="var">duration</span>,
+  <span class="var">query</span>, <span class="var">state</span>
+<span class="kw">FROM</span> <span class="var">pg_stat_activity</span>
+<span class="kw">WHERE</span> <span class="var">state</span> != <span class="str">'idle'</span> <span class="kw">AND</span> <span class="fn">duration</span> > <span class="type">interval</span> <span class="str">'5 seconds'</span>
+<span class="kw">ORDER BY</span> <span class="var">duration</span> <span class="kw">DESC</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🎯 Query Optimization Rules</div>
+    <div class="chk">
+      <li><strong style="color:#fff">Index foreign keys</strong> — PG doesn't auto-index FK columns unlike MySQL</li>
+      <li><strong style="color:#fff">Use EXPLAIN ANALYZE</strong> — never guess, always measure</li>
+      <li><strong style="color:#fff">SELECT only needed columns</strong> — avoid SELECT *, enables index-only scans</li>
+      <li><strong style="color:#fff">Use LIMIT with ORDER BY</strong> — for pagination, add index on sort column</li>
+      <li><strong style="color:#fff">Batch large UPDATEs/DELETEs</strong> — large writes create heavy locks and WAL</li>
+      <li class="w"><strong style="color:#fff">VACUUM regularly</strong> — removes dead tuples, prevents table bloat</li>
+      <li class="w"><strong style="color:#fff">Tune work_mem</strong> — default 4MB often causes disk sorts. Set to 64MB+ per session for heavy queries.</li>
+      <li class="x"><strong style="color:#fff">Avoid N+1 queries</strong> — one query per loop item in ORM layers is a production killer</li>
+      <li class="x"><strong style="color:#fff">Don't wrap indexed columns in functions</strong> — WHERE UPPER(name) = 'X' bypasses index on name</li>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('jsonb')">← Back</button><button class="bpri" onclick="go('advanced')">Next: Views &amp; Triggers →</button></div>
+</div>
+
+<!-- ═══ 12 VIEWS TRIGGERS FUNCTIONS ═══ -->
+<div id="s-advanced" class="sec">
+  <div class="eye">12 · Advanced PostgreSQL</div>
+  <div class="stitle">Views, Triggers &amp; Functions</div>
+  <div class="sdesc">Server-side logic, reusable query abstractions, and event-driven automation in PostgreSQL.</div>
+
+  <div class="card">
+    <div class="ct">👁️ Views &amp; Materialized Views</div>
+    <div class="chd"><span>views</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Regular view: virtual table, runs query each time</span>
+<span class="kw">CREATE VIEW</span> <span class="cls">active_users</span> <span class="kw">AS</span>
+  <span class="kw">SELECT</span> <span class="var">id</span>, <span class="var">name</span>, <span class="var">email</span>
+  <span class="kw">FROM</span> <span class="cls">users</span>
+  <span class="kw">WHERE</span> <span class="var">deleted_at</span> <span class="kw">IS NULL</span>;
+
+<span class="cmt">-- Materialized view: stored result, must refresh</span>
+<span class="kw">CREATE MATERIALIZED VIEW</span> <span class="cls">sales_summary</span> <span class="kw">AS</span>
+  <span class="kw">SELECT</span> <span class="fn">DATE_TRUNC</span>(<span class="str">'day'</span>, <span class="var">created_at</span>) <span class="kw">AS</span> <span class="var">day</span>,
+         <span class="fn">SUM</span>(<span class="var">total</span>) <span class="kw">AS</span> <span class="var">revenue</span>, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> <span class="var">orders</span>
+  <span class="kw">FROM</span> <span class="cls">orders</span>
+  <span class="kw">GROUP BY</span> <span class="num">1</span>
+<span class="kw">WITH DATA</span>;
+<span class="kw">CREATE UNIQUE INDEX ON</span> <span class="cls">sales_summary</span>(<span class="var">day</span>);
+
+<span class="cmt">-- Refresh (CONCURRENTLY doesn't lock)</span>
+<span class="kw">REFRESH MATERIALIZED VIEW CONCURRENTLY</span> <span class="cls">sales_summary</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚡ Functions &amp; Triggers</div>
+    <div class="chd"><span>trigger for updated_at</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- Reusable trigger function for updated_at</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">set_updated_at</span>()
+<span class="kw">RETURNS TRIGGER AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="type">NEW</span>.<span class="var">updated_at</span> = <span class="fn">NOW</span>();
+  <span class="kw">RETURN NEW</span>;
+<span class="kw">END</span>;
+$$ <span class="kw">LANGUAGE</span> <span class="var">plpgsql</span>;
+
+<span class="cmt">-- Apply to any table</span>
+<span class="kw">CREATE TRIGGER</span> <span class="var">trigger_set_updated_at</span>
+<span class="kw">BEFORE UPDATE ON</span> <span class="cls">users</span>
+<span class="kw">FOR EACH ROW EXECUTE FUNCTION</span> <span class="fn">set_updated_at</span>();
+
+<span class="cmt">-- Audit log trigger</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">audit_log</span>()
+<span class="kw">RETURNS TRIGGER AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">INSERT INTO</span> <span class="cls">audit_logs</span>
+    (<span class="var">table_name</span>, <span class="var">operation</span>, <span class="var">old_data</span>, <span class="var">new_data</span>, <span class="var">changed_at</span>)
+  <span class="kw">VALUES</span> (
+    <span class="fn">TG_TABLE_NAME</span>, <span class="fn">TG_OP</span>,
+    <span class="fn">row_to_json</span>(<span class="type">OLD</span>), <span class="fn">row_to_json</span>(<span class="type">NEW</span>),
+    <span class="fn">NOW</span>()
+  );
+  <span class="kw">RETURN NEW</span>;
+<span class="kw">END</span>;
+$$ <span class="kw">LANGUAGE</span> <span class="var">plpgsql</span>;</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('performance')">← Back</button><button class="bpri" onclick="go('prismawhat')">Next: Prisma →</button></div>
+</div>
+
+<!-- ═══ 13 PRISMA WHAT ═══ -->
+<div id="s-prismawhat" class="sec">
+  <div class="eye">13 · Prisma ORM</div>
+  <div class="stitle">What is Prisma &amp; Why Use It</div>
+  <div class="sdesc">Prisma is a next-generation TypeScript ORM that gives you type-safe database access, auto-generated client, and first-class migration tooling.</div>
+
+  <div class="card">
+    <div class="ct">🔷 Prisma Architecture</div>
+    <div class="arch">
+      <div class="alayer"><div class="albl">Your App</div><div class="aitems"><div class="chip p">TypeScript / JavaScript</div><div class="chip p">type-safe queries</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer"><div class="albl">Prisma Client</div><div class="aitems"><div class="chip p">Auto-generated</div><div class="chip p">prisma.user.findMany()</div><div class="chip p">Fully typed</div></div></div>
+      <div class="aarr">↓ Prisma Query Engine</div>
+      <div class="alayer"><div class="albl">Query Engine</div><div class="aitems"><div class="chip c">Rust binary</div><div class="chip c">SQL generation</div><div class="chip c">Connection pool</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer"><div class="albl">Database</div><div class="aitems"><div class="chip">PostgreSQL</div><div class="chip">MySQL</div><div class="chip">SQLite</div><div class="chip">MongoDB</div><div class="chip">CockroachDB</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📦 Prisma vs Other ORMs</div>
+    <table>
+      <tr><th>Feature</th><th>Prisma</th><th>TypeORM</th><th>Sequelize</th><th>Knex (QB)</th></tr>
+      <tr><td>Type safety</td><td style="color:var(--green)">✓ Full (codegen)</td><td style="color:var(--yellow)">Partial</td><td style="color:var(--red)">Poor</td><td style="color:var(--yellow)">Manual</td></tr>
+      <tr><td>Migrations</td><td style="color:var(--green)">✓ Built-in</td><td style="color:var(--green)">✓</td><td style="color:var(--green)">✓</td><td style="color:var(--yellow)">Manual</td></tr>
+      <tr><td>Schema-first</td><td style="color:var(--green)">✓ (.prisma)</td><td style="color:var(--red)">Code-first</td><td style="color:var(--red)">Code-first</td><td style="color:var(--red)">SQL-first</td></tr>
+      <tr><td>Raw SQL escape</td><td style="color:var(--green)">$queryRaw</td><td style="color:var(--green)">✓</td><td style="color:var(--green)">✓</td><td style="color:var(--green)">Native</td></tr>
+      <tr><td>N+1 protection</td><td style="color:var(--green)">✓ Dataloader</td><td style="color:var(--red)">Manual</td><td style="color:var(--red)">Manual</td><td style="color:var(--red)">Manual</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">🚀 Setup in 60 Seconds</div>
+    <div class="chd"><span>installation</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt"># Install</span>
+$ npm install prisma @prisma/client
+$ npx prisma init --datasource-provider postgresql
+
+<span class="cmt"># .env</span>
+<span class="prop">DATABASE_URL</span>=<span class="str">"postgresql://user:pass@localhost:5432/mydb"</span>
+
+<span class="cmt"># Generate client after schema changes</span>
+$ npx prisma generate
+
+<span class="cmt"># Push schema to DB (dev only)</span>
+$ npx prisma db push
+
+<span class="cmt"># Create + run migrations (production)</span>
+$ npx prisma migrate dev --name init
+$ npx prisma migrate deploy
+
+<span class="cmt"># Explore data</span>
+$ npx prisma studio</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('advanced')">← Back</button><button class="bpri" onclick="go('schema')">Next: Schema Design →</button></div>
+</div>
+
+<!-- ═══ 14 SCHEMA ═══ -->
+<div id="s-schema" class="sec">
+  <div class="eye">14 · Prisma ORM</div>
+  <div class="stitle">Schema &amp; Data Modeling</div>
+  <div class="sdesc">The Prisma schema is the single source of truth for your database structure. Learn every feature of the schema language.</div>
+
+  <div class="card">
+    <div class="ct">📋 Complete Schema Example</div>
+    <div class="chd"><span>schema.prisma</span><span class="ptag">prisma</span></div>
+    <pre><span class="var">datasource</span> <span class="var">db</span> {
+  <span class="prop">provider</span> = <span class="str">"postgresql"</span>
+  <span class="prop">url</span>      = <span class="fn">env</span>(<span class="str">"DATABASE_URL"</span>)
+}
+
+<span class="var">generator</span> <span class="var">client</span> {
+  <span class="prop">provider</span> = <span class="str">"prisma-client-js"</span>
+}
+
+<span class="cmt">// Enum type</span>
+<span class="kw">enum</span> <span class="cls">UserRole</span> {
+  <span class="type">USER</span>
+  <span class="type">ADMIN</span>
+  <span class="type">MODERATOR</span>
+}
+
+<span class="kw">enum</span> <span class="cls">OrderStatus</span> {
+  <span class="type">PENDING</span>
+  <span class="type">PAID</span>
+  <span class="type">SHIPPED</span>
+  <span class="type">CANCELLED</span>
+}
+
+<span class="kw">model</span> <span class="cls">User</span> {
+  <span class="var">id</span>        <span class="type">String</span>    <span class="fn">@id</span> <span class="fn">@default</span>(<span class="fn">cuid</span>())
+  <span class="var">email</span>     <span class="type">String</span>    <span class="fn">@unique</span>
+  <span class="var">name</span>      <span class="type">String</span>?
+  <span class="var">role</span>      <span class="cls">UserRole</span>  <span class="fn">@default</span>(<span class="type">USER</span>)
+  <span class="var">createdAt</span> <span class="type">DateTime</span>  <span class="fn">@default</span>(<span class="fn">now</span>())
+  <span class="var">updatedAt</span> <span class="type">DateTime</span>  <span class="fn">@updatedAt</span>
+  <span class="var">deletedAt</span> <span class="type">DateTime</span>? <span class="cmt">// soft delete</span>
+
+  <span class="cmt">// Relations</span>
+  <span class="var">orders</span>    <span class="cls">Order</span>[]
+  <span class="var">profile</span>   <span class="cls">Profile</span>?
+
+  <span class="fn">@@map</span>(<span class="str">"users"</span>)      <span class="cmt">// maps to "users" table</span>
+  <span class="fn">@@index</span>([<span class="var">email</span>, <span class="var">deletedAt</span>])
+}
+
+<span class="kw">model</span> <span class="cls">Profile</span> {
+  <span class="var">id</span>     <span class="type">Int</span>    <span class="fn">@id</span> <span class="fn">@default</span>(<span class="fn">autoincrement</span>())
+  <span class="var">bio</span>    <span class="type">String</span>?
+  <span class="var">userId</span> <span class="type">String</span> <span class="fn">@unique</span>  <span class="cmt">// 1-to-1</span>
+  <span class="var">user</span>   <span class="cls">User</span>   <span class="fn">@relation</span>(<span class="prop">fields</span>: [<span class="var">userId</span>], <span class="prop">references</span>: [<span class="var">id</span>])
+}
+
+<span class="kw">model</span> <span class="cls">Order</span> {
+  <span class="var">id</span>        <span class="type">Int</span>          <span class="fn">@id</span> <span class="fn">@default</span>(<span class="fn">autoincrement</span>())
+  <span class="var">status</span>    <span class="cls">OrderStatus</span>  <span class="fn">@default</span>(<span class="type">PENDING</span>)
+  <span class="var">total</span>     <span class="type">Decimal</span>      <span class="fn">@db.Decimal</span>(<span class="num">12</span>, <span class="num">2</span>)
+  <span class="var">userId</span>    <span class="type">String</span>
+  <span class="var">user</span>      <span class="cls">User</span>         <span class="fn">@relation</span>(<span class="prop">fields</span>: [<span class="var">userId</span>], <span class="prop">references</span>: [<span class="var">id</span>])
+  <span class="var">items</span>     <span class="cls">OrderItem</span>[]
+  <span class="var">createdAt</span> <span class="type">DateTime</span>     <span class="fn">@default</span>(<span class="fn">now</span>())
+
+  <span class="fn">@@index</span>([<span class="var">userId</span>, <span class="var">status</span>])
+}
+
+<span class="kw">model</span> <span class="cls">Product</span> {
+  <span class="var">id</span>    <span class="type">Int</span>         <span class="fn">@id</span> <span class="fn">@default</span>(<span class="fn">autoincrement</span>())
+  <span class="var">name</span>  <span class="type">String</span>
+  <span class="var">price</span> <span class="type">Decimal</span>     <span class="fn">@db.Decimal</span>(<span class="num">10</span>, <span class="num">2</span>)
+  <span class="var">items</span> <span class="cls">OrderItem</span>[]
+}
+
+<span class="kw">model</span> <span class="cls">OrderItem</span> {
+  <span class="var">id</span>        <span class="type">Int</span>     <span class="fn">@id</span> <span class="fn">@default</span>(<span class="fn">autoincrement</span>())
+  <span class="var">quantity</span>  <span class="type">Int</span>
+  <span class="var">orderId</span>   <span class="type">Int</span>
+  <span class="var">productId</span> <span class="type">Int</span>
+  <span class="var">order</span>     <span class="cls">Order</span>   <span class="fn">@relation</span>(<span class="prop">fields</span>: [<span class="var">orderId</span>],   <span class="prop">references</span>: [<span class="var">id</span>], <span class="prop">onDelete</span>: <span class="type">Cascade</span>)
+  <span class="var">product</span>   <span class="cls">Product</span> <span class="fn">@relation</span>(<span class="prop">fields</span>: [<span class="var">productId</span>], <span class="prop">references</span>: [<span class="var">id</span>])
+
+  <span class="fn">@@unique</span>([<span class="var">orderId</span>, <span class="var">productId</span>])  <span class="cmt">// composite unique</span>
+}</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('prismawhat')">← Back</button><button class="bpri" onclick="go('migrations')">Next: Migrations →</button></div>
+</div>
+
+<!-- ═══ 15 MIGRATIONS ═══ -->
+<div id="s-migrations" class="sec">
+  <div class="eye">15 · Prisma ORM</div>
+  <div class="stitle">Migrations</div>
+  <div class="sdesc">Migrations are versioned, reproducible changes to your database schema. Prisma Migrate manages this automatically.</div>
+
+  <div class="card">
+    <div class="ct">🔄 Migration Workflow</div>
+    <div class="flw">
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--pg3);color:var(--pg3)">1</div><div class="flv"></div></div><div class="flb"><h4>Edit schema.prisma</h4><p>Add new model, field, or change a type. This is your source of truth.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--cyan);color:var(--cyan)">2</div><div class="flv"></div></div><div class="flb"><h4>prisma migrate dev</h4><p>Generates SQL migration file, applies to dev DB, regenerates Prisma Client. All in one command.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--teal);color:var(--teal)">3</div><div class="flv"></div></div><div class="flb"><h4>Review migration SQL</h4><p>Always check <code>prisma/migrations/*/migration.sql</code>. Verify it's doing what you expect.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--prisma2);color:var(--prisma2)">4</div><div class="flv"></div></div><div class="flb"><h4>Commit to git</h4><p>Migration files go into version control alongside code. Never edit existing migration files.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--yellow);color:var(--yellow)">5</div></div><div class="flb"><h4>prisma migrate deploy</h4><p>In CI/CD, runs all pending migrations against production DB. Safe, idempotent.</p></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚠️ Migration Gotchas</div>
+    <div class="dd">
+      <div class="dn">
+        <div class="dtt">❌ DANGEROUS</div>
+        <pre><span class="cmt">-- Renaming a column generates DROP + ADD</span>
+<span class="cmt">-- → DATA LOSS unless done manually!</span>
+
+<span class="cmt">-- Changing NOT NULL on large table</span>
+<span class="cmt">-- → full table rewrite = long lock</span>
+
+<span class="cmt">-- Adding index without CONCURRENTLY</span>
+<span class="cmt">-- → locks table, downtime</span>
+
+<span class="cmt">-- Dropping a column still used in app</span></pre>
+      </div>
+      <div class="do">
+        <div class="dtt">✅ SAFE APPROACH</div>
+        <pre><span class="cmt">-- Rename: add new col, backfill, drop old</span>
+<span class="cmt">-- (3-step blue-green migration)</span>
+
+<span class="cmt">-- NOT NULL: add nullable first, backfill,</span>
+<span class="cmt">-- then add constraint</span>
+
+<span class="cmt">-- Use prisma migrate dev --create-only</span>
+<span class="cmt">-- to get SQL, edit manually, then apply</span>
+
+<span class="cmt">-- Add index: edit migration.sql to use</span>
+<span class="cmt">-- CREATE INDEX CONCURRENTLY</span></pre>
+      </div>
+    </div>
+    <div class="chd"><span>custom migration SQL</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// In migration SQL file — add CONCURRENTLY manually:</span>
+
+<span class="cmt">-- CreateIndex</span>
+<span class="kw">CREATE INDEX CONCURRENTLY</span> <span class="str">"idx_orders_user_id"</span>
+  <span class="kw">ON</span> <span class="str">"orders"</span>(<span class="str">"user_id"</span>);
+
+<span class="cmt">// Then tell Prisma you handled it:</span>
+$ npx prisma migrate resolve --applied <span class="str">"20240101_add_index"</span></pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('schema')">← Back</button><button class="bpri" onclick="go('crud')">Next: CRUD →</button></div>
+</div>
+
+<!-- ═══ 16 CRUD ═══ -->
+<div id="s-crud" class="sec">
+  <div class="eye">16 · Prisma ORM</div>
+  <div class="stitle">CRUD Operations</div>
+  <div class="sdesc">Complete reference for Prisma Client's query methods — find, create, update, delete, and everything in between.</div>
+
+  <div class="card">
+    <div class="ct">📖 Read Operations</div>
+    <div class="chd"><span>prisma read</span><span class="ptag">prisma</span></div>
+    <pre><span class="kw">const</span> { <span class="cls">PrismaClient</span> } = <span class="fn">require</span>(<span class="str">'@prisma/client'</span>);
+<span class="kw">const</span> <span class="var">prisma</span> = <span class="kw">new</span> <span class="cls">PrismaClient</span>();
+
+<span class="cmt">// findUnique — by unique field, returns T | null</span>
+<span class="kw">const</span> <span class="var">user</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">findUnique</span>({
+  <span class="prop">where</span>: { <span class="prop">email</span>: <span class="str">'alice@example.com'</span> },
+  <span class="prop">select</span>: { <span class="prop">id</span>: <span class="bool">true</span>, <span class="prop">name</span>: <span class="bool">true</span>, <span class="prop">email</span>: <span class="bool">true</span> }, <span class="cmt">// explicit fields</span>
+});
+
+<span class="cmt">// findFirst — first match, returns T | null</span>
+<span class="kw">const</span> <span class="var">order</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>.<span class="fn">findFirst</span>({
+  <span class="prop">where</span>: { <span class="prop">userId</span>: <span class="str">'abc'</span>, <span class="prop">status</span>: <span class="str">'PENDING'</span> },
+  <span class="prop">orderBy</span>: { <span class="prop">createdAt</span>: <span class="str">'desc'</span> },
+});
+
+<span class="cmt">// findMany — with filtering, pagination, sorting</span>
+<span class="kw">const</span> <span class="var">orders</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>.<span class="fn">findMany</span>({
+  <span class="prop">where</span>: {
+    <span class="prop">status</span>: { <span class="prop">in</span>: [<span class="str">'PENDING'</span>, <span class="str">'PAID'</span>] },
+    <span class="prop">total</span>: { <span class="prop">gte</span>: <span class="num">100</span> },
+    <span class="prop">createdAt</span>: { <span class="prop">gte</span>: <span class="kw">new</span> <span class="fn">Date</span>(<span class="str">'2024-01-01'</span>) },
+    <span class="prop">user</span>: { <span class="prop">email</span>: { <span class="prop">contains</span>: <span class="str">'@company.com'</span> } }, <span class="cmt">// filter across relation</span>
+  },
+  <span class="prop">orderBy</span>: { <span class="prop">createdAt</span>: <span class="str">'desc'</span> },
+  <span class="prop">skip</span>: (<span class="var">page</span> - <span class="num">1</span>) * <span class="var">limit</span>,
+  <span class="prop">take</span>: <span class="var">limit</span>,
+  <span class="prop">include</span>: { <span class="prop">user</span>: { <span class="prop">select</span>: { <span class="prop">name</span>: <span class="bool">true</span> } }, <span class="prop">items</span>: <span class="bool">true</span> },
+});
+
+<span class="cmt">// count, aggregate</span>
+<span class="kw">const</span> <span class="var">total</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>.<span class="fn">count</span>({ <span class="prop">where</span>: { <span class="prop">userId</span>: <span class="str">'abc'</span> } });
+<span class="kw">const</span> <span class="var">stats</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>.<span class="fn">aggregate</span>({
+  <span class="prop">_sum</span>: { <span class="prop">total</span>: <span class="bool">true</span> },
+  <span class="prop">_avg</span>: { <span class="prop">total</span>: <span class="bool">true</span> },
+  <span class="prop">_count</span>: { <span class="prop">id</span>: <span class="bool">true</span> },
+  <span class="prop">where</span>: { <span class="prop">status</span>: <span class="str">'PAID'</span> },
+});</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">✏️ Write Operations</div>
+    <div class="chd"><span>prisma write</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// create</span>
+<span class="kw">const</span> <span class="var">user</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">create</span>({
+  <span class="prop">data</span>: { <span class="prop">email</span>: <span class="str">'new@user.com'</span>, <span class="prop">name</span>: <span class="str">'Alice'</span> },
+});
+
+<span class="cmt">// createMany (no return by default)</span>
+<span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">product</span>.<span class="fn">createMany</span>({
+  <span class="prop">data</span>: [{ <span class="prop">name</span>: <span class="str">'A'</span>, <span class="prop">price</span>: <span class="num">10</span> }, { <span class="prop">name</span>: <span class="str">'B'</span>, <span class="prop">price</span>: <span class="num">20</span> }],
+  <span class="prop">skipDuplicates</span>: <span class="bool">true</span>,
+});
+
+<span class="cmt">// update</span>
+<span class="kw">const</span> <span class="var">updated</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">update</span>({
+  <span class="prop">where</span>: { <span class="prop">id</span>: <span class="str">'abc'</span> },
+  <span class="prop">data</span>: {
+    <span class="prop">name</span>: <span class="str">'New Name'</span>,
+    <span class="prop">score</span>: { <span class="prop">increment</span>: <span class="num">1</span> }, <span class="cmt">// atomic increment</span>
+  },
+});
+
+<span class="cmt">// upsert: insert OR update</span>
+<span class="kw">const</span> <span class="var">upserted</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">upsert</span>({
+  <span class="prop">where</span>: { <span class="prop">email</span>: <span class="str">'user@example.com'</span> },
+  <span class="prop">update</span>: { <span class="prop">name</span>: <span class="str">'Updated'</span> },
+  <span class="prop">create</span>: { <span class="prop">email</span>: <span class="str">'user@example.com'</span>, <span class="prop">name</span>: <span class="str">'New User'</span> },
+});
+
+<span class="cmt">// delete + deleteMany</span>
+<span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">delete</span>({ <span class="prop">where</span>: { <span class="prop">id</span>: <span class="str">'abc'</span> } });
+<span class="kw">const</span> { <span class="var">count</span> } = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>.<span class="fn">deleteMany</span>({
+  <span class="prop">where</span>: { <span class="prop">createdAt</span>: { <span class="prop">lt</span>: <span class="kw">new</span> <span class="fn">Date</span>(<span class="str">'2020-01-01'</span>) } },
+});</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('migrations')">← Back</button><button class="bpri" onclick="go('relations')">Next: Relations →</button></div>
+</div>
+
+<!-- ═══ 17 RELATIONS ═══ -->
+<div id="s-relations" class="sec">
+  <div class="eye">17 · Prisma ORM</div>
+  <div class="stitle">Relations &amp; Nested Queries</div>
+  <div class="sdesc">Prisma's relation API is its killer feature — nested creates, connects, and deep includes with full type safety.</div>
+
+  <div class="card">
+    <div class="ct">🔗 Relation Types in Prisma</div>
+    <div class="g3">
+      <div class="mini"><div class="mt" style="color:var(--pg3)">One-to-One</div><div class="mb">User ↔ Profile. FK on one side + @unique constraint. Use @relation on both models.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--cyan)">One-to-Many</div><div class="mb">User → Orders[]. FK (userId) on the "many" side. Most common relation type.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--prisma2)">Many-to-Many</div><div class="mb">Products ↔ Categories. Prisma auto-creates join table, or explicit model for extra fields.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🪆 Nested Writes</div>
+    <div class="chd"><span>nested create/connect</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// Create user + profile + orders in one query</span>
+<span class="kw">const</span> <span class="var">user</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">create</span>({
+  <span class="prop">data</span>: {
+    <span class="prop">email</span>: <span class="str">'alice@example.com'</span>,
+    <span class="prop">profile</span>: {
+      <span class="prop">create</span>: { <span class="prop">bio</span>: <span class="str">'Software engineer'</span> },  <span class="cmt">// create related</span>
+    },
+    <span class="prop">orders</span>: {
+      <span class="prop">create</span>: [
+        {
+          <span class="prop">status</span>: <span class="str">'PENDING'</span>,
+          <span class="prop">total</span>: <span class="num">99.99</span>,
+          <span class="prop">items</span>: {
+            <span class="prop">create</span>: [
+              { <span class="prop">quantity</span>: <span class="num">2</span>, <span class="prop">product</span>: { <span class="prop">connect</span>: { <span class="prop">id</span>: <span class="num">1</span> } } }  <span class="cmt">// connect existing</span>
+            ]
+          }
+        }
+      ]
+    }
+  },
+  <span class="prop">include</span>: { <span class="prop">profile</span>: <span class="bool">true</span>, <span class="prop">orders</span>: { <span class="prop">include</span>: { <span class="prop">items</span>: <span class="bool">true</span> } } }
+});
+
+<span class="cmt">// Update relation: connect / disconnect / set</span>
+<span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">post</span>.<span class="fn">update</span>({
+  <span class="prop">where</span>: { <span class="prop">id</span>: <span class="num">1</span> },
+  <span class="prop">data</span>: {
+    <span class="prop">categories</span>: {
+      <span class="prop">connect</span>:    [{ <span class="prop">id</span>: <span class="num">5</span> }],    <span class="cmt">// add relation</span>
+      <span class="prop">disconnect</span>: [{ <span class="prop">id</span>: <span class="num">3</span> }],    <span class="cmt">// remove relation</span>
+      <span class="prop">set</span>:        [{ <span class="prop">id</span>: <span class="num">5</span> }, { <span class="prop">id</span>: <span class="num">6</span> }], <span class="cmt">// replace all</span>
+    }
+  }
+});</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('crud')">← Back</button><button class="bpri" onclick="go('prismaadv')">Next: Advanced Prisma →</button></div>
+</div>
+
+<!-- ═══ 18 PRISMA ADVANCED ═══ -->
+<div id="s-prismaadv" class="sec">
+  <div class="eye">18 · Prisma ORM</div>
+  <div class="stitle">Advanced Prisma Patterns</div>
+  <div class="sdesc">Transactions, raw SQL, middleware, soft deletes, and other production patterns every Prisma user must know.</div>
+
+  <div class="card">
+    <div class="ct">🔀 Prisma Transactions</div>
+    <div class="chd"><span>prisma transactions</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// 1. Sequential (simple, atomic)</span>
+<span class="kw">const</span> [<span class="var">debit</span>, <span class="var">credit</span>] = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">$transaction</span>([
+  <span class="var">prisma</span>.<span class="fn">account</span>.<span class="fn">update</span>({
+    <span class="prop">where</span>: { <span class="prop">id</span>: <span class="num">1</span> },
+    <span class="prop">data</span>: { <span class="prop">balance</span>: { <span class="prop">decrement</span>: <span class="num">100</span> } },
+  }),
+  <span class="var">prisma</span>.<span class="fn">account</span>.<span class="fn">update</span>({
+    <span class="prop">where</span>: { <span class="prop">id</span>: <span class="num">2</span> },
+    <span class="prop">data</span>: { <span class="prop">balance</span>: { <span class="prop">increment</span>: <span class="num">100</span> } },
+  }),
+]);
+
+<span class="cmt">// 2. Interactive (complex logic, if/else branches)</span>
+<span class="kw">const</span> <span class="var">order</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">$transaction</span>(<span class="kw">async</span> (<span class="var">tx</span>) => {
+  <span class="cmt">// Use tx (not prisma) inside — same transaction</span>
+  <span class="kw">const</span> <span class="var">inventory</span> = <span class="kw">await</span> <span class="var">tx</span>.<span class="fn">inventory</span>.<span class="fn">findUnique</span>({
+    <span class="prop">where</span>: { <span class="prop">productId</span>: <span class="num">1</span> },
+  });
+  <span class="kw">if</span> (<span class="var">inventory</span>.<span class="prop">stock</span> < <span class="num">1</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Out of stock'</span>);
+  <span class="kw">await</span> <span class="var">tx</span>.<span class="fn">inventory</span>.<span class="fn">update</span>({
+    <span class="prop">where</span>: { <span class="prop">productId</span>: <span class="num">1</span> },
+    <span class="prop">data</span>: { <span class="prop">stock</span>: { <span class="prop">decrement</span>: <span class="num">1</span> } },
+  });
+  <span class="kw">return</span> <span class="var">tx</span>.<span class="fn">order</span>.<span class="fn">create</span>({ <span class="prop">data</span>: { ... } });
+});
+
+<span class="cmt">// 3. Raw SQL (when ORM can't express it)</span>
+<span class="kw">const</span> <span class="var">result</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">$queryRaw</span><span class="str">`
+  SELECT user_id, COUNT(*) as orders, SUM(total) as revenue
+  FROM orders
+  WHERE created_at >= ${startDate}
+  GROUP BY user_id
+  HAVING SUM(total) > ${minRevenue}
+  ORDER BY revenue DESC
+  LIMIT ${limit}
+`</span>;  <span class="cmt">// ← tagged template: auto-parameterized, safe from SQL injection</span>
+
+<span class="cmt">// $executeRaw for INSERT/UPDATE/DELETE</span>
+<span class="kw">const</span> <span class="var">count</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">$executeRaw</span><span class="str">`
+  UPDATE products SET price = price * 1.1 WHERE category_id = ${catId}
+`</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🧩 Prisma Middleware (Soft Delete Pattern)</div>
+    <div class="chd"><span>middleware + soft delete</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// Prisma middleware: intercept all queries</span>
+<span class="var">prisma</span>.<span class="fn">$use</span>(<span class="kw">async</span> (<span class="var">params</span>, <span class="var">next</span>) => {
+  <span class="cmt">// Soft delete: intercept delete operations</span>
+  <span class="kw">const</span> <span class="var">softDeleteModels</span> = [<span class="str">'User'</span>, <span class="str">'Post'</span>];
+  <span class="kw">if</span> (<span class="var">softDeleteModels</span>.<span class="fn">includes</span>(<span class="var">params</span>.<span class="prop">model</span>)) {
+    <span class="kw">if</span> (<span class="var">params</span>.<span class="prop">action</span> === <span class="str">'delete'</span>) {
+      <span class="var">params</span>.<span class="prop">action</span> = <span class="str">'update'</span>;
+      <span class="var">params</span>.<span class="prop">args</span>.<span class="prop">data</span> = { <span class="prop">deletedAt</span>: <span class="kw">new</span> <span class="fn">Date</span>() };
+    }
+    <span class="kw">if</span> (<span class="var">params</span>.<span class="prop">action</span> === <span class="str">'findMany'</span>) {
+      <span class="var">params</span>.<span class="prop">args</span>.<span class="prop">where</span> = {
+        ...<span class="var">params</span>.<span class="prop">args</span>.<span class="prop">where</span>,
+        <span class="prop">deletedAt</span>: <span class="kw">null</span>,  <span class="cmt">// auto-exclude soft deleted</span>
+      };
+    }
+  }
+  <span class="kw">return</span> <span class="fn">next</span>(<span class="var">params</span>);
+});</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('relations')">← Back</button><button class="bpri" onclick="go('prismaopt')">Next: Prisma Performance →</button></div>
+</div>
+
+<!-- ═══ 19 PRISMA PERFORMANCE ═══ -->
+<div id="s-prismaopt" class="sec">
+  <div class="eye">19 · Prisma ORM</div>
+  <div class="stitle">Prisma Performance</div>
+  <div class="sdesc">Common performance pitfalls in Prisma and how to fix them. N+1 queries and connection pooling are the two biggest issues.</div>
+
+  <div class="card">
+    <div class="ct">⚡ N+1 Problem — The Silent Killer</div>
+    <div class="dd">
+      <div class="dn">
+        <div class="dtt">❌ N+1 QUERIES (100 users = 101 queries!)</div>
+        <pre><span class="kw">const</span> <span class="var">users</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">findMany</span>();
+
+<span class="cmt">// Each user fires a separate query!</span>
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">user</span> <span class="kw">of</span> <span class="var">users</span>) {
+  <span class="kw">const</span> <span class="var">orders</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">order</span>
+    .<span class="fn">findMany</span>({
+      <span class="prop">where</span>: { <span class="prop">userId</span>: <span class="var">user</span>.<span class="prop">id</span> }
+    });
+  <span class="cmt">// 1 + N queries total</span>
+}</pre>
+      </div>
+      <div class="do">
+        <div class="dtt">✅ SINGLE QUERY with include</div>
+        <pre><span class="cmt">// 1 query with JOIN</span>
+<span class="kw">const</span> <span class="var">users</span> = <span class="kw">await</span> <span class="var">prisma</span>.<span class="fn">user</span>.<span class="fn">findMany</span>({
+  <span class="prop">include</span>: {
+    <span class="prop">orders</span>: {
+      <span class="prop">where</span>: { <span class="prop">status</span>: <span class="str">'PAID'</span> },
+      <span class="prop">select</span>: { <span class="prop">id</span>: <span class="bool">true</span>, <span class="prop">total</span>: <span class="bool">true</span> }
+    }
+  }
+});
+<span class="cmt">// Data already loaded on users!</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔌 Connection Pooling</div>
+    <div class="chd"><span>prisma connection pool</span><span class="ptag">prisma</span></div>
+    <pre><span class="cmt">// Singleton pattern (critical in production!)
+// Without this: every request creates a new PrismaClient
+// = connection pool exhaustion in seconds</span>
+
+<span class="cmt">// lib/prisma.ts</span>
+<span class="kw">import</span> { <span class="cls">PrismaClient</span> } <span class="kw">from</span> <span class="str">'@prisma/client'</span>;
+
+<span class="kw">const</span> <span class="var">globalForPrisma</span> = <span class="var">globalThis</span> <span class="kw">as</span> { <span class="prop">prisma</span>?: <span class="cls">PrismaClient</span> };
+
+<span class="kw">export const</span> <span class="var">prisma</span> = <span class="var">globalForPrisma</span>.<span class="prop">prisma</span> ?? <span class="kw">new</span> <span class="cls">PrismaClient</span>({
+  <span class="prop">log</span>: <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">NODE_ENV</span> === <span class="str">'development'</span>
+    ? [<span class="str">'query'</span>, <span class="str">'error'</span>, <span class="str">'warn'</span>]
+    : [<span class="str">'error'</span>],
+});
+
+<span class="kw">if</span> (<span class="var">process</span>.<span class="prop">env</span>.<span class="prop">NODE_ENV</span> !== <span class="str">'production'</span>)
+  <span class="var">globalForPrisma</span>.<span class="prop">prisma</span> = <span class="var">prisma</span>;
+
+<span class="cmt">// Pool size via DATABASE_URL params:</span>
+<span class="cmt">// postgresql://user:pass@host/db?connection_limit=10&pool_timeout=20</span>
+<span class="cmt">// Or use PgBouncer / Prisma Accelerate for serverless</span></pre>
+    <div class="danger" style="margin-top:12px">⚠️ In <strong>serverless environments</strong> (Vercel, Lambda), every function invocation may create a new PrismaClient. Use <strong>Prisma Accelerate</strong> or <strong>PgBouncer</strong> to pool connections at the proxy level, not the app level.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📋 Prisma Performance Checklist</div>
+    <div class="chk">
+      <li>Use <code style="color:var(--pg3)">select</code> instead of <code style="color:var(--pg3)">include</code> when you don't need all fields</li>
+      <li>Always use a singleton PrismaClient — never instantiate in request handlers</li>
+      <li>Add indexes on FK columns and frequently filtered fields (<code>@@index</code> in schema)</li>
+      <li>Use <code style="color:var(--pg3)">$queryRaw</code> for complex aggregations that ORM can't optimize</li>
+      <li>Use <code style="color:var(--pg3)">findMany</code> with <code>take</code> — never retrieve unbounded rows</li>
+      <li class="w">Enable query logging in dev: <code style="color:var(--pg3)">log: ['query']</code> to catch N+1 and slow queries</li>
+      <li class="x">Never call <code style="color:var(--pg3)">prisma.user.findMany()</code> with no where/take in production</li>
+      <li class="x">Avoid deeply nested includes more than 3 levels — may generate inefficient SQL</li>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('prismaadv')">← Back</button><button class="bpri" onclick="go('int1')">Next: Interview Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 20 INTERVIEW SQL ═══ -->
+<div id="s-int1" class="sec">
+  <div class="eye">20 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — SQL</div>
+  <div class="sdesc">Core SQL questions every backend developer must answer fluently. These come up in nearly every interview.</div>
+
+  <div class="iq">
+    <div class="iql">SQL Question 01</div>
+    <div class="iqq">What is the difference between WHERE and HAVING?</div>
+    <div class="iqa"><code>WHERE</code> filters individual rows <strong>before</strong> grouping occurs. It cannot reference aggregate functions. <code>HAVING</code> filters <strong>after</strong> grouping and can use aggregate functions like COUNT(), SUM(). Mental model: WHERE works on raw rows, HAVING works on grouped results. You can use both: WHERE pre-filters rows to reduce work, HAVING post-filters the aggregated groups.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">SQL Question 02</div>
+    <div class="iqq">What is a LEFT JOIN and when would you use it over INNER JOIN?</div>
+    <div class="iqa">An <code>INNER JOIN</code> returns only rows with matches in both tables. A <code>LEFT JOIN</code> returns all rows from the left table, with NULLs for unmatched right-table columns. Use LEFT JOIN when: (1) finding records with NO related records (WHERE right.id IS NULL — anti-join pattern), (2) optional relationships where the related record may not exist, (3) reporting that must show all base records even with empty aggregates.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">SQL Question 03</div>
+    <div class="iqq">Write a query to find the second highest salary in a table.</div>
+    <div class="iqa">Multiple approaches: (1) <code>SELECT MAX(salary) FROM employees WHERE salary &lt; (SELECT MAX(salary) FROM employees)</code>. (2) Using DENSE_RANK: <code>SELECT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) as rnk FROM employees) t WHERE rnk = 2</code>. Prefer the window function approach — it's more flexible (change 2 to N for Nth highest) and handles ties correctly with DENSE_RANK vs RANK.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">SQL Question 04</div>
+    <div class="iqq">What is the difference between RANK(), DENSE_RANK(), and ROW_NUMBER()?</div>
+    <div class="iqa">Given scores: 100, 90, 90, 80. <strong>ROW_NUMBER()</strong> gives 1,2,3,4 — unique, arbitrary tiebreak. <strong>RANK()</strong> gives 1,2,2,4 — ties get same rank, next rank skips (gap). <strong>DENSE_RANK()</strong> gives 1,2,2,3 — ties get same rank, next rank is sequential (no gap). Use ROW_NUMBER for pagination, RANK for competitions where gaps matter, DENSE_RANK for leaderboards without gaps.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">SQL Question 05</div>
+    <div class="iqq">What is a CTE and when is it better than a subquery?</div>
+    <div class="iqa">A CTE (Common Table Expression) is a named temporary result defined with <code>WITH ... AS (...)</code>. Advantages over subqueries: (1) <strong>Readability</strong> — name complex logic, reference multiple times; (2) <strong>Recursive CTEs</strong> — impossible with subqueries (tree traversal, org charts); (3) <strong>Debugging</strong> — test each CTE independently. Performance-wise, modern PostgreSQL typically inlines CTEs (optimizer can still optimize), though <code>WITH ... AS MATERIALIZED</code> forces caching.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('prismaopt')">← Back</button><button class="bpri" onclick="go('int2')">Next: PostgreSQL Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 21 INTERVIEW POSTGRESQL ═══ -->
+<div id="s-int2" class="sec">
+  <div class="eye">21 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — PostgreSQL</div>
+  <div class="sdesc">PostgreSQL-specific questions about internals, indexing, transactions, and performance tuning.</div>
+
+  <div class="iq">
+    <div class="iql">PostgreSQL Question 01</div>
+    <div class="iqq">What is MVCC and how does PostgreSQL implement it?</div>
+    <div class="iqa">MVCC (Multi-Version Concurrency Control) allows readers and writers to not block each other. PostgreSQL stores each row with <code>xmin</code> (transaction that created it) and <code>xmax</code> (transaction that deleted it). When a row is updated, the old version is kept and a new version is written. A transaction only sees rows where xmin &lt;= its transaction ID &lt; xmax. Dead versions are reclaimed by <strong>VACUUM</strong>. This means reads never block writes and vice versa, unlike lock-based systems.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">PostgreSQL Question 02</div>
+    <div class="iqq">What is the WAL (Write-Ahead Log) and why is it important?</div>
+    <div class="iqa">The WAL is a sequential log of every change made to the database, written BEFORE the actual data pages are modified. This guarantees <strong>Durability</strong> (D in ACID): if the system crashes mid-write, PostgreSQL can replay WAL to recover. WAL also powers: (1) <strong>Replication</strong> — streaming WAL to standbys; (2) <strong>Point-in-time recovery</strong> (PITR); (3) <strong>Logical replication</strong> for CDC (Change Data Capture). WAL is flushed to disk on COMMIT, so commits are durable even before data pages are written.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">PostgreSQL Question 03</div>
+    <div class="iqq">What is VACUUM and when does it run?</div>
+    <div class="iqa">VACUUM reclaims disk space occupied by dead tuples (old row versions from MVCC updates/deletes). <strong>Autovacuum</strong> runs automatically when dead tuple ratio exceeds a threshold. <strong>VACUUM FULL</strong> rewrites the entire table (exclusive lock — avoid in production). <strong>VACUUM ANALYZE</strong> also updates planner statistics. Neglecting VACUUM causes: table bloat (wasted disk space), index bloat, and eventually transaction ID wraparound which causes database shutdown. Monitor with <code>pg_stat_user_tables.n_dead_tup</code>.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">PostgreSQL Question 04</div>
+    <div class="iqq">When does PostgreSQL choose a Seq Scan over an Index Scan?</div>
+    <div class="iqa">The query planner chooses based on cost estimates. A <strong>Seq Scan</strong> wins when: (1) the query returns a large percentage of rows (>5-10%) — reading all pages sequentially is cheaper than random I/O for index lookups; (2) the table is very small — fitting in a few pages; (3) statistics are stale — planner underestimates selectivity. Fix stale stats with <code>ANALYZE</code>. You can also increase <code>random_page_cost</code> from 4.0 to 1.1 on SSDs to make index scans more attractive.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">PostgreSQL Question 05</div>
+    <div class="iqq">What is the difference between a regular and a partial index?</div>
+    <div class="iqa">A regular index covers all rows. A <strong>partial index</strong> has a WHERE clause and only covers rows matching that condition: <code>CREATE INDEX ON orders (created_at) WHERE status = 'PENDING'</code>. Benefits: (1) much smaller index size — less memory, faster builds; (2) queries matching the WHERE clause get faster lookups; (3) useful for sparse data (e.g., 99% of orders are COMPLETED, only 1% PENDING). The partial index is only used by queries that include the index's WHERE condition.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int1')">← Back</button><button class="bpri" onclick="go('int3')">Next: Prisma Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 22 INTERVIEW PRISMA ═══ -->
+<div id="s-int3" class="sec">
+  <div class="eye">22 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — Prisma</div>
+  <div class="sdesc">Prisma-specific questions about schema design, migrations, transactions, and common pitfalls.</div>
+
+  <div class="iq">
+    <div class="iql">Prisma Question 01</div>
+    <div class="iqq">How does Prisma handle database migrations in production?</div>
+    <div class="iqa">In production, use <code>prisma migrate deploy</code> (NOT <code>migrate dev</code>). It applies only pending migrations in order, never creates new ones. Migration history is tracked in the <code>_prisma_migrations</code> table. The workflow: develop migrations with <code>migrate dev</code> → commit migration SQL files → CI/CD runs <code>migrate deploy</code>. Never edit existing migration files — always create new ones. For risky schema changes (renaming columns, adding NOT NULL to large tables), use custom migration SQL with <code>--create-only</code>.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Prisma Question 02</div>
+    <div class="iqq">What is the N+1 problem in Prisma and how do you solve it?</div>
+    <div class="iqa">N+1 occurs when you fetch N records then make an additional query for each one's relations: fetch 100 users (1 query) then fetch each user's orders (100 queries) = 101 queries. Prisma's solution: use <code>include</code> or <code>select</code> with nested relations to fetch everything in one query. Prisma uses <strong>relation load strategies</strong> — by default it uses a JOIN for includes. For many-to-many with large datasets, use <code>relationLoadStrategy: 'query'</code> which uses separate optimized queries instead of JOINs.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Prisma Question 03</div>
+    <div class="iqq">What are the two types of Prisma transactions and when do you use each?</div>
+    <div class="iqa"><strong>Sequential transactions</strong> (<code>prisma.$transaction([...operations])</code>) take an array of Prisma operations and run them all in one database transaction. Simple and readable. <strong>Interactive transactions</strong> (<code>prisma.$transaction(async (tx) => {...})</code>) give you a transaction client to run arbitrary logic — conditionals, loops, reads that inform writes. Use sequential when operations are independent. Use interactive when later operations depend on results of earlier ones (e.g., check stock before deducting). Interactive transactions hold a connection longer, so keep them short.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Prisma Question 04</div>
+    <div class="iqq">How do you implement soft deletes in Prisma?</div>
+    <div class="iqa">Add <code>deletedAt DateTime?</code> to your model. The challenge is automatically excluding soft-deleted records from all queries. Solution: Prisma <strong>middleware</strong> (<code>prisma.$use()</code>) intercepts every query — convert <code>delete</code> to an <code>update</code> that sets <code>deletedAt = new Date()</code>, and add <code>where: { deletedAt: null }</code> to all find operations. Modern alternative: Prisma <strong>client extensions</strong> (GA in Prisma 5) provide a cleaner, composable way to add this behavior without global middleware.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Prisma Question 05</div>
+    <div class="iqq">Why is the singleton PrismaClient pattern important and what happens without it?</div>
+    <div class="iqa">PrismaClient manages a <strong>connection pool</strong>. Each instance opens connections to the database. If you instantiate PrismaClient inside request handlers, you create a new pool per request — quickly exhausting PostgreSQL's <code>max_connections</code> (default 100). The singleton pattern ensures one pool for the entire application. In development with Next.js/hot reload, the module cache clears on reload, so the singleton is stored on <code>globalThis</code> to survive hot reloads. In production, module cache persists, so the export itself is sufficient.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int2')">← Back</button><button class="bpri" onclick="go('int4')">Next: Schema Design Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 23 INTERVIEW DESIGN ═══ -->
+<div id="s-int4" class="sec">
+  <div class="eye">23 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — Database Design</div>
+  <div class="sdesc">System design and schema design questions. These come up at senior engineer interviews and architectural discussions.</div>
+
+  <div class="iq">
+    <div class="iql">Design Question 01</div>
+    <div class="iqq">Design the database schema for a Twitter-like system. What tables would you create?</div>
+    <div class="iqa">Core tables: <strong>users</strong> (id, username, email, created_at), <strong>tweets</strong> (id, user_id FK, content TEXT, parent_tweet_id FK for replies, created_at — index on user_id and created_at), <strong>follows</strong> (follower_id FK, following_id FK — composite PK), <strong>likes</strong> (tweet_id FK, user_id FK — composite PK + index on tweet_id for count), <strong>hashtags</strong> (id, tag TEXT unique), <strong>tweet_hashtags</strong> (tweet_id, hashtag_id — join table). For feed generation: materialized timeline table or fan-out on write. Indexes: follows(following_id) for "get followers", tweets(user_id, created_at DESC) for profile timeline.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Design Question 02</div>
+    <div class="iqq">When would you use JSONB instead of normalized columns in PostgreSQL?</div>
+    <div class="iqa">Use JSONB for: (1) <strong>Variable attributes</strong> — product catalog where each category has different specs (laptop has RAM, TV has screen size); (2) <strong>Rapidly changing schemas</strong> — experiment tracking, feature flags, user preferences where adding columns constantly is impractical; (3) <strong>Semi-structured external data</strong> — storing raw API responses alongside structured fields. Avoid JSONB when: you query individual fields frequently (normalized columns are faster), you need foreign key relationships on JSON values, or you need complex reporting on the data. Hybrid: structured columns + JSONB for extensible metadata.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Design Question 03</div>
+    <div class="iqq">How would you implement a multi-tenant SaaS database architecture?</div>
+    <div class="iqa">Three approaches: (1) <strong>Row-level (shared schema)</strong>: add <code>tenant_id</code> to every table, use Row Level Security (RLS) in PostgreSQL to enforce isolation at DB level. Simple but requires RLS policies everywhere. Best for many small tenants. (2) <strong>Schema-per-tenant</strong>: each tenant gets a PostgreSQL schema (<code>tenant_123.users</code>). Good isolation, migrations are complex. (3) <strong>Database-per-tenant</strong>: full isolation, simple migrations, expensive at scale. For most SaaS: row-level + PostgreSQL RLS + a tenant_id column on every table, with an index on every <code>(tenant_id, ...)</code> composite.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Design Question 04</div>
+    <div class="iqq">How do you handle database migrations with zero downtime in production?</div>
+    <div class="iqa">Use the <strong>expand-contract pattern</strong>: (1) <strong>Expand</strong>: add new columns as nullable, deploy app that writes to both old and new columns; (2) <strong>Backfill</strong>: migrate existing data to new columns in batches (avoid locking); (3) <strong>Contract</strong>: deploy app reading from new columns only, then drop old columns. For renaming: add new column → backfill → dual-write → switch reads → drop old. For indexes: always use <code>CREATE INDEX CONCURRENTLY</code> in production — avoids table locks. Never deploy schema change and code change in same deployment step.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int3')">← Back</button><button class="bpri" onclick="go('cheat')">Next: Cheat Sheet →</button></div>
+</div>
+
+<!-- ═══ 24 CHEAT SHEET ═══ -->
+<div id="s-cheat" class="sec">
+  <div class="eye">24 · Interview Prep</div>
+  <div class="stitle">Cheat Sheet</div>
+  <div class="sdesc">Everything condensed into one reference. Study this the night before your interview.</div>
+
+  <div class="cheat-grid">
+    <div class="cheat-box">
+      <h4>SQL Execution Order</h4>
+      <pre><span class="num">1</span>. <span class="kw">FROM</span> / <span class="kw">JOIN</span>
+<span class="num">2</span>. <span class="kw">WHERE</span>         (filter rows)
+<span class="num">3</span>. <span class="kw">GROUP BY</span>      (create groups)
+<span class="num">4</span>. <span class="kw">HAVING</span>        (filter groups)
+<span class="num">5</span>. <span class="kw">SELECT</span>        (project columns)
+<span class="num">6</span>. <span class="kw">DISTINCT</span>
+<span class="num">7</span>. <span class="kw">ORDER BY</span>
+<span class="num">8</span>. <span class="kw">LIMIT</span> / <span class="kw">OFFSET</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>ACID in One Line Each</h4>
+      <pre><span class="pg">A</span>tomicity  — all or nothing
+<span class="pr">C</span>onsistency — valid state → valid state
+<span class="fn">I</span>solation  — txns don't see each other
+<span class="op">D</span>urability  — committed = survives crash
+
+<span class="cmt">// Default isolation: Read Committed
+// Max isolation: Serializable</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Index Quick Rules</h4>
+      <pre><span class="cmt">// B-Tree: default, ranges, ORDER BY</span>
+<span class="cmt">// GIN: JSONB @>, arrays, full-text</span>
+<span class="cmt">// Partial: WHERE clause on index</span>
+<span class="cmt">// Composite: leftmost prefix rule!</span>
+
+<span class="cmt">// FK columns → ALWAYS index</span>
+<span class="cmt">// LIKE '%x' → no index benefit</span>
+<span class="cmt">// fn(col) = x → expression index</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>JOIN Quick Reference</h4>
+      <pre><span class="kw">INNER JOIN</span>  <span class="cmt">→ matched only</span>
+<span class="kw">LEFT JOIN</span>   <span class="cmt">→ all left + matched right</span>
+<span class="kw">FULL OUTER</span>  <span class="cmt">→ all from both</span>
+<span class="kw">CROSS JOIN</span>  <span class="cmt">→ cartesian product</span>
+
+<span class="cmt">-- Anti-join (rows with no match):</span>
+<span class="kw">LEFT JOIN</span> ... <span class="kw">WHERE</span> <span class="var">right</span>.<span class="var">id</span> <span class="kw">IS NULL</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Window Ranking</h4>
+      <pre><span class="cmt">-- Scores: 100, 90, 90, 80</span>
+<span class="fn">ROW_NUMBER</span>() <span class="cmt">→ 1, 2, 3, 4 (unique)</span>
+<span class="fn">RANK</span>()       <span class="cmt">→ 1, 2, 2, 4 (gap)</span>
+<span class="fn">DENSE_RANK</span>() <span class="cmt">→ 1, 2, 2, 3 (no gap)</span>
+<span class="fn">NTILE</span>(<span class="num">4</span>)     <span class="cmt">→ quartile bucket</span>
+<span class="fn">LAG</span>()        <span class="cmt">→ previous row value</span>
+<span class="fn">LEAD</span>()       <span class="cmt">→ next row value</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Prisma Transaction Types</h4>
+      <pre><span class="cmt">// Sequential (array)</span>
+<span class="kw">await</span> prisma.$transaction([op1, op2]);
+
+<span class="cmt">// Interactive (complex logic)</span>
+<span class="kw">await</span> prisma.$transaction(<span class="kw">async</span>(tx)=>{
+  <span class="kw">const</span> x = <span class="kw">await</span> tx.model.findFirst();
+  <span class="kw">if</span>(!x) <span class="kw">throw</span> <span class="kw">new</span> Error(<span class="str">'...'</span>);
+  <span class="kw">return</span> tx.model.update({...});
+});</pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Prisma Filter Operators</h4>
+      <pre><span class="cmt">where: {</span>
+  <span class="cmt">equals/not, in, notIn</span>
+  <span class="cmt">lt, lte, gt, gte</span>
+  <span class="cmt">contains, startsWith, endsWith</span>
+  <span class="cmt">mode: 'insensitive' (case)</span>
+  <span class="cmt">AND: [...], OR: [...], NOT: {...}</span>
+  <span class="cmt">relation: { some, every, none }</span>
+<span class="cmt">}</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>PostgreSQL Must-Know Types</h4>
+      <pre><span class="cmt">BIGSERIAL   → auto PK</span>
+<span class="cmt">UUID        → gen_random_uuid()</span>
+<span class="cmt">NUMERIC(12,2) → money (NOT FLOAT!)</span>
+<span class="cmt">TIMESTAMPTZ → always use WITH TZ</span>
+<span class="cmt">JSONB       → NOT json</span>
+<span class="cmt">TEXT        → NOT varchar(n)</span>
+<span class="cmt">TEXT[]      → array of strings</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🎯 Quick Facts — Say These Cold</div>
+    <div class="g2">
+      <div>
+        <div class="chk">
+          <li>PostgreSQL uses <strong style="color:#fff">MVCC</strong> — reads never block writes</li>
+          <li>WAL = <strong style="color:#fff">Write-Ahead Log</strong> — guarantees durability + enables replication</li>
+          <li>VACUUM reclaims <strong style="color:#fff">dead tuples</strong> from MVCC updates/deletes</li>
+          <li>FK columns are <strong style="color:#fff">NOT auto-indexed</strong> in PostgreSQL (unlike MySQL)</li>
+          <li>Default isolation = <strong style="color:#fff">Read Committed</strong></li>
+          <li>Partial index: <strong style="color:#fff">WHERE clause on CREATE INDEX</strong> — smaller, faster</li>
+          <li>GIN index for <strong style="color:#fff">JSONB @&gt; and array operators</strong></li>
+        </div>
+      </div>
+      <div>
+        <div class="chk">
+          <li>Prisma singleton: <strong style="color:#fff">never instantiate in request handlers</strong></li>
+          <li>N+1: use <strong style="color:#fff">include</strong> not loop + findMany</li>
+          <li>Production: <code style="color:var(--pg3)">prisma migrate deploy</code> not <code style="color:var(--pg3)">migrate dev</code></li>
+          <li>NEVER use FLOAT for <strong style="color:#fff">money</strong> — use NUMERIC</li>
+          <li>TIMESTAMPTZ stores in <strong style="color:#fff">UTC</strong>, displays in session timezone</li>
+          <li><code style="color:var(--pg3)">$queryRaw</code> uses tagged templates = <strong style="color:#fff">safe from SQL injection</strong></li>
+          <li>Composite index: <strong style="color:#fff">leftmost prefix rule</strong> — order matters</li>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏆 Common Interview SQL Puzzles</div>
+    <div class="chd"><span>interview SQL answers</span><span class="ftag">SQL</span></div>
+    <pre><span class="cmt">-- 1. Nth highest salary</span>
+<span class="kw">SELECT</span> <span class="var">salary</span> <span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> <span class="var">salary</span>, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">salary</span> <span class="kw">DESC</span>) <span class="var">rnk</span>
+  <span class="kw">FROM</span> <span class="cls">employees</span>
+) <span class="var">t</span> <span class="kw">WHERE</span> <span class="var">rnk</span> = <span class="num">3</span>;  <span class="cmt">-- change N here</span>
+
+<span class="cmt">-- 2. Running total</span>
+<span class="kw">SELECT</span> <span class="var">date</span>, <span class="var">amount</span>,
+  <span class="fn">SUM</span>(<span class="var">amount</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">date</span>
+    <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="var">running_total</span>
+<span class="kw">FROM</span> <span class="cls">transactions</span>;
+
+<span class="cmt">-- 3. Duplicate rows</span>
+<span class="kw">SELECT</span> <span class="var">email</span>, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> <span class="cls">users</span>
+<span class="kw">GROUP BY</span> <span class="var">email</span> <span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="num">1</span>;
+
+<span class="cmt">-- 4. Delete duplicates, keep latest</span>
+<span class="kw">DELETE FROM</span> <span class="cls">users</span> <span class="kw">WHERE</span> <span class="var">id</span> <span class="kw">NOT IN</span> (
+  <span class="kw">SELECT MAX</span>(<span class="var">id</span>) <span class="kw">FROM</span> <span class="cls">users</span> <span class="kw">GROUP BY</span> <span class="var">email</span>
+);
+
+<span class="cmt">-- 5. Month-over-month growth</span>
+<span class="kw">WITH</span> <span class="cls">monthly</span> <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>,<span class="var">created_at</span>) <span class="var">mo</span>, <span class="fn">SUM</span>(<span class="var">total</span>) <span class="var">rev</span>
+  <span class="kw">FROM</span> <span class="cls">orders</span> <span class="kw">GROUP BY</span> <span class="num">1</span>
+)
+<span class="kw">SELECT</span> <span class="var">mo</span>, <span class="var">rev</span>,
+  <span class="fn">ROUND</span>((<span class="var">rev</span> - <span class="fn">LAG</span>(<span class="var">rev</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">mo</span>)) /
+    <span class="fn">NULLIF</span>(<span class="fn">LAG</span>(<span class="var">rev</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="var">mo</span>), <span class="num">0</span>) * <span class="num">100</span>, <span class="num">2</span>) <span class="var">growth_pct</span>
+<span class="kw">FROM</span> <span class="cls">monthly</span>;</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int4')">← Back</button><button class="bpri" onclick="go('pgwhat')">↩ Back to Start</button></div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+const secs = ['pgwhat','datatypes','constraints','joins','aggregates','subqueries','indexes','transactions','window','jsonb','performance','advanced','prismawhat','schema','migrations','crud','relations','prismaadv','prismaopt','int1','int2','int3','int4','cheat'];
+const badges = {
+  pgwhat:'b-pg',datatypes:'b-pg',constraints:'b-pg',joins:'b-pg',aggregates:'b-pg',subqueries:'b-pg',
+  indexes:'b-adv',transactions:'b-adv',window:'b-adv',jsonb:'b-adv',performance:'b-perf',advanced:'b-adv',
+  prismawhat:'b-prisma',schema:'b-prisma',migrations:'b-prisma',crud:'b-prisma',relations:'b-prisma',prismaadv:'b-prisma',prismaopt:'b-perf',
+  int1:'b-int',int2:'b-int',int3:'b-int',int4:'b-int',cheat:'b-int'
+};
+const badgeLabels = {'b-pg':'PostgreSQL','b-prisma':'Prisma','b-adv':'Advanced SQL','b-perf':'Performance','b-int':'Interview'};
+
+function go(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  const sec = document.getElementById('s-' + id);
+  if (sec) sec.classList.add('on');
+  const nav = document.querySelector(`.ni[onclick="go('${id}')"]`);
+  if (nav) { nav.classList.add('on'); nav.scrollIntoView({ block: 'nearest' }); }
+  const idx = secs.indexOf(id) + 1;
+  document.getElementById('csec').textContent = id;
+  const b = badges[id] || 'b-pg';
+  const badge = document.getElementById('cbadge');
+  badge.className = 'badge ' + b;
+  badge.textContent = badgeLabels[b] || 'PostgreSQL';
+  document.getElementById('ptxt').textContent = idx + ' / ' + secs.length;
+  document.getElementById('pfill').style.width = Math.round(idx / secs.length * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function run(id) {
+  const code = document.getElementById('ed-' + id).value;
+  const out  = document.getElementById('out-' + id);
+  const logs = [];
+  const origConsole = { log: console.log, error: console.error, warn: console.warn };
+  console.log   = (...a) => { logs.push({ t: 'ok',  v: a.map(fmt).join(' ') }); origConsole.log(...a); };
+  console.error = (...a) => { logs.push({ t: 'err', v: a.map(fmt).join(' ') }); origConsole.error(...a); };
+  console.warn  = (...a) => { logs.push({ t: 'warn',v: a.map(fmt).join(' ') }); origConsole.warn(...a); };
+  try {
+    eval(code);
+    setTimeout(() => {
+      console.log = origConsole.log; console.error = origConsole.error; console.warn = origConsole.warn;
+      out.innerHTML = logs.length ? logs.map(l => `<span class="${l.t}">${escH(l.v)}</span>`).join('\n') : '<span class="ok">✓ No output</span>';
+    }, 120);
+  } catch (e) {
+    console.log = origConsole.log; console.error = origConsole.error; console.warn = origConsole.warn;
+    out.innerHTML = `<span class="err">✗ ${escH(e.message)}</span>`;
+  }
+}
+
+function fmt(v) {
+  if (v === null) return 'null';
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'object') { try { return JSON.stringify(v,null,0); } catch(e) { return String(v); } }
+  return String(v);
+}
+function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function clr(id) { document.getElementById('out-' + id).textContent = '// Cleared'; }
+</script>
+</body>
+</html>

@@ -200,7 +200,905 @@ tr:hover td{background:rgba(255,255,255,.01)}
     </div>
   </div>
   <div class="content">
-<!-- SECTIONS_PLACEHOLDER -->
+<!-- SECTIONS 01 TO 08 -->
+<div id="s-intro" class="sec on">
+  <div class="sec-eye">01 · Foundation</div>
+  <div class="sec-title">What is Next.js 16?</div>
+  <div class="sec-desc">Next.js is the production React framework by Vercel. v16.1.6 (Jan 2026) ships Turbopack as the DEFAULT bundler, React Compiler built-in, Cache Components, and requires Node.js ≥ 20.9.</div>
+  <div class="card">
+    <div class="card-t">🚀 Next.js vs React — Key Difference</div>
+    <div class="g3">
+      <div class="mini"><div class="mini-t" style="color:var(--blue2)">React</div><div class="mini-b">A UI library. Renders components. You handle routing, data fetching, bundling yourself.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Next.js 16</div><div class="mini-b">Full-stack framework on top of React. Routing, SSR, SSG, API routes, caching — all built-in.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--yellow)">When to use</div><div class="mini-b">Production apps, SEO-critical pages, full-stack projects, or any React app beyond a simple SPA.</div></div>
+    </div>
+    <div class="note">📦 <strong>Analogy:</strong> React is the engine. Next.js is the whole car — engine, chassis, navigation, air-con included.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">⚡ What Next.js 16 Gives You</div>
+    <div class="g2">
+      <div>
+        <ul class="chk">
+          <li>App Router (file-based, nested layouts)</li>
+          <li>Server Components (RSC) — zero JS to client by default</li>
+          <li>Server Actions — call server functions from client</li>
+          <li>Turbopack — Rust-based bundler (now default in v16)</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="chk">
+          <li>React Compiler built-in — auto-memoization</li>
+          <li>Cache Components — new v16 caching primitive</li>
+          <li>Image, Font &amp; Script optimization</li>
+          <li>Edge &amp; Node.js runtime support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🗓 Next.js Version Timeline</div>
+    <table><tr><th>Version</th><th>Release</th><th>Key Feature</th></tr>
+    <tr><td>12</td><td>Nov 2021</td><td>Middleware, Edge Runtime, React 18 support</td></tr>
+    <tr><td>13</td><td>Oct 2022</td><td>App Router (beta), Turbopack (alpha)</td></tr>
+    <tr><td>14</td><td>Oct 2023</td><td>Server Actions stable, Partial Prerendering (PPR)</td></tr>
+    <tr><td>15</td><td>Oct 2024</td><td>React 19, caching opt-in by default, async params</td></tr>
+    <tr><td style="color:var(--blue2)">16.1.6</td><td style="color:var(--green)">Jan 2026 ✦</td><td style="color:var(--yellow)">Turbopack default, React Compiler, Cache Components, Node 20.9+</td></tr>
+    </table>
+  </div>
+  <div class="navrow"><button class="btn-next" onclick="go('setup')">Next: Installation &amp; Setup →</button></div>
+</div>
+
+<div id="s-setup" class="sec">
+  <div class="sec-eye">02 · Foundation</div>
+  <div class="sec-title">Installation &amp; Setup</div>
+  <div class="sec-desc">Create a new Next.js 16 project in seconds. Turbopack starts automatically — no flags needed.</div>
+  <div class="card">
+    <div class="card-t">🛠 Create Next App (v16)</div>
+    <div class="code-hd"><span>terminal</span><span class="file-tag">bash</span></div>
+    <pre><span class="cmt"># Node.js 20.9+ required for Next.js 16</span>
+<span class="fn">node</span> -v   <span class="cmt"># must be >= 20.9.0</span>
+
+<span class="cmt"># Create project</span>
+<span class="fn">npx</span> create-next-app@latest my-app
+
+<span class="cmt"># Prompts:
+# ✓ TypeScript? Yes
+# ✓ ESLint? Yes
+# ✓ Tailwind? No (or Yes)
+# ✓ src/ directory? No
+# ✓ App Router? Yes (always say Yes for v16)
+# ✓ Turbopack? Yes (default in v16)</span>
+
+<span class="fn">cd</span> my-app
+<span class="fn">npm</span> run dev     <span class="cmt"># Turbopack starts, no --turbopack flag needed!</span></pre>
+  </div>
+  <div class="card">
+    <div class="card-t">📦 package.json — Key Scripts</div>
+    <div class="code-hd"><span>package.json</span><span class="file-tag">json</span></div>
+    <pre>{
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>:   <span class="str">"next dev"</span>,        <span class="cmt">// Turbopack by default in v16</span>
+    <span class="str">"build"</span>: <span class="str">"next build"</span>,
+    <span class="str">"start"</span>: <span class="str">"next start"</span>,
+    <span class="str">"lint"</span>:  <span class="str">"next lint"</span>
+  },
+  <span class="str">"dependencies"</span>: {
+    <span class="str">"next"</span>:     <span class="str">"^16.1.6"</span>,
+    <span class="str">"react"</span>:    <span class="str">"^19.0.0"</span>,
+    <span class="str">"react-dom"</span>: <span class="str">"^19.0.0"</span>
+  }
+}</pre>
+    <div class="tip">💡 In Next.js 16, <code style="color:var(--blue2)">next dev</code> uses Turbopack automatically. Previously you needed <code style="color:var(--blue2)">next dev --turbopack</code>.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">⚙️ next.config.ts</div>
+    <div class="code-hd"><span>next.config.ts</span><span class="file-tag">v16</span></div>
+    <pre><span class="kw">import</span> <span class="kw">type</span> { <span class="cls">NextConfig</span> } <span class="kw">from</span> <span class="str">'next'</span>;
+
+<span class="kw">const</span> <span class="var">config</span>: <span class="cls">NextConfig</span> = {
+  <span class="prop">experimental</span>: {
+    <span class="prop">reactCompiler</span>: <span class="bool">true</span>,   <span class="cmt">// NEW in v16 — auto-memoization</span>
+    <span class="prop">ppr</span>: <span class="str">'incremental'</span>,      <span class="cmt">// Partial Prerendering</span>
+  },
+  <span class="prop">images</span>: {
+    <span class="prop">remotePatterns</span>: [{ <span class="prop">hostname</span>: <span class="str">'example.com'</span> }],
+  },
+};
+<span class="kw">export default</span> <span class="var">config</span>;</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('intro')">← Back</button><button class="btn-next" onclick="go('structure')">Next: File Structure →</button></div>
+</div>
+
+<div id="s-structure" class="sec">
+  <div class="sec-eye">03 · Foundation</div>
+  <div class="sec-title">File &amp; Folder Structure</div>
+  <div class="sec-desc">Next.js 16 uses a convention-over-configuration approach. Folder names = URL segments. Special filenames have specific roles.</div>
+  <div class="card">
+    <div class="card-t">📁 App Router Directory Layout</div>
+    <pre><span class="fn">my-app/</span>
+├── <span class="cls">app/</span>                      <span class="cmt"># App Router root</span>
+│   ├── <span class="var">layout.tsx</span>          <span class="cmt"># Root layout (required)</span>
+│   ├── <span class="var">page.tsx</span>            <span class="cmt"># Home page  → /</span>
+│   ├── <span class="var">loading.tsx</span>         <span class="cmt"># Suspense fallback</span>
+│   ├── <span class="var">error.tsx</span>           <span class="cmt"># Error boundary 'use client'</span>
+│   ├── <span class="var">not-found.tsx</span>       <span class="cmt"># 404 page</span>
+│   ├── <span class="var">global-error.tsx</span>    <span class="cmt"># Root error boundary</span>
+│   ├── <span class="cls">api/</span>
+│   │   └── <span class="fn">users/</span>
+│   │       └── <span class="var">route.ts</span>    <span class="cmt"># API handler  → /api/users</span>
+│   ├── <span class="cls">dashboard/</span>
+│   │   ├── <span class="var">layout.tsx</span>      <span class="cmt"># Dashboard layout (nested)</span>
+│   │   └── <span class="var">page.tsx</span>        <span class="cmt"># → /dashboard</span>
+│   └── <span class="cls">blog/</span>
+│       └── <span class="cls">[slug]/</span>
+│           └── <span class="var">page.tsx</span>    <span class="cmt"># → /blog/:slug  (dynamic)</span>
+├── <span class="cls">public/</span>                   <span class="cmt"># Static assets — served at /</span>
+├── <span class="cls">components/</span>               <span class="cmt"># Shared components (your convention)</span>
+├── <span class="cls">lib/</span>                      <span class="cmt"># Utilities, db, helpers</span>
+└── <span class="var">next.config.ts</span>            <span class="cmt"># Next.js config</span></pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🎯 Special Filename Reference</div>
+    <table><tr><th>File</th><th>Purpose</th><th>Notes</th></tr>
+    <tr><td><code style="color:var(--blue2)">page.tsx</code></td><td>Defines a route / page</td><td>Must exist for a URL to exist</td></tr>
+    <tr><td><code style="color:var(--blue2)">layout.tsx</code></td><td>Shared UI wrapper, persists on nav</td><td>Children are pages below it</td></tr>
+    <tr><td><code style="color:var(--blue2)">template.tsx</code></td><td>Like layout but re-mounts on nav</td><td>Useful for per-page animations</td></tr>
+    <tr><td><code style="color:var(--blue2)">loading.tsx</code></td><td>Streaming Suspense fallback</td><td>Auto-wraps page in &lt;Suspense&gt;</td></tr>
+    <tr><td><code style="color:var(--blue2)">error.tsx</code></td><td>Error UI, must be 'use client'</td><td>Gets error + reset props</td></tr>
+    <tr><td><code style="color:var(--blue2)">not-found.tsx</code></td><td>404 UI for notFound() calls</td><td>Can be nested per segment</td></tr>
+    <tr><td><code style="color:var(--blue2)">route.ts</code></td><td>API Route Handler</td><td>No page.tsx in same folder</td></tr>
+    <tr><td><code style="color:var(--blue2)">middleware.ts</code></td><td>Edge middleware (root only)</td><td>Runs before every request</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-t">📂 Route Segment Conventions</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-t" style="color:var(--blue2)">[slug]</div><div class="mini-b">Dynamic segment. Matches any single segment. e.g. /blog/hello → params.slug = 'hello'</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">[...slug]</div><div class="mini-b">Catch-all. Matches /docs/a/b/c → params.slug = ['a','b','c']</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--yellow)">(group)</div><div class="mini-b">Route group. Folder in parens doesn't affect URL — great for layouts.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--purple)">_private</div><div class="mini-b">Private folder. Underscore prefix opts the folder out of routing entirely.</div></div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('setup')">← Back</button><button class="btn-next" onclick="go('pages')">Next: Pages &amp; Layouts →</button></div>
+</div>
+
+<div id="s-pages" class="sec">
+  <div class="sec-eye">04 · Foundation</div>
+  <div class="sec-title">Pages, Layouts &amp; Templates</div>
+  <div class="sec-desc">Pages define routes. Layouts wrap pages and persist between navigations. Templates are like layouts but re-mount on each navigation.</div>
+  <div class="card">
+    <div class="card-t">📄 Root Layout (Required)</div>
+    <div class="code-hd"><span>app/layout.tsx</span><span class="file-tag">Server Component</span></div>
+    <pre><span class="kw">import</span> <span class="kw">type</span> { <span class="cls">Metadata</span> } <span class="kw">from</span> <span class="str">'next'</span>;
+
+<span class="kw">export const</span> <span class="var">metadata</span>: <span class="cls">Metadata</span> = {
+  <span class="prop">title</span>: { <span class="prop">template</span>: <span class="str">'%s | MyApp'</span>, <span class="prop">default</span>: <span class="str">'MyApp'</span> },
+  <span class="prop">description</span>: <span class="str">'My awesome Next.js 16 app'</span>,
+};
+
+<span class="kw">export default function</span> <span class="fn">RootLayout</span>({ children }: { children: <span class="cls">React</span>.<span class="cls">ReactNode</span> }) {
+  <span class="kw">return</span> (
+    &lt;<span class="tag">html</span> lang=<span class="str">"en"</span>&gt;
+      &lt;<span class="tag">body</span>&gt;
+        &lt;<span class="tag">nav</span>&gt;...&lt;/<span class="tag">nav</span>&gt;
+        &lt;<span class="tag">main</span>&gt;{children}&lt;/<span class="tag">main</span>&gt;
+        &lt;<span class="tag">footer</span>&gt;...&lt;/<span class="tag"">footer</span>&gt;
+      &lt;/<span class="tag">body</span>&gt;
+    &lt;/<span class="tag">html</span>&gt;
+  );
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">📃 Page Component</div>
+    <div class="code-hd"><span>app/blog/[slug]/page.tsx</span><span class="file-tag">Server Component</span></div>
+    <pre><span class="cmt">// In Next.js 15+, params and searchParams are async Promises</span>
+<span class="kw">export default async function</span> <span class="fn">BlogPost</span>({
+  params,
+  searchParams,
+}: {
+  params: <span class="cls">Promise</span>&lt;{ slug: <span class="cls">string</span> }&gt;,
+  searchParams: <span class="cls">Promise</span>&lt;{ [key: <span class="cls">string</span>]: <span class="cls">string</span> }&gt;
+}) {
+  <span class="kw">const</span> { slug } = <span class="kw">await</span> params;          <span class="cmt">// must await!</span>
+  <span class="kw">const</span> { page = <span class="str">'1'</span> } = <span class="kw">await</span> searchParams;
+  <span class="kw">const</span> post = <span class="kw">await</span> <span class="fn">fetchPost</span>(slug);
+
+  <span class="kw">return</span> &lt;<span class="tag">article</span>&gt;{post.content}&lt;/<span class="tag">article</span>&gt;;
+}</pre>
+    <div class="danger">⚠️ <strong>Breaking change since v15:</strong> <code>params</code> and <code>searchParams</code> are now async Promises. You must <code>await</code> them.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">🔄 loading.tsx &amp; error.tsx</div>
+    <div class="dd">
+      <div class="do-c">
+        <div class="dt">loading.tsx (Server)</div>
+        <pre><span class="cmt">// Auto-wraps page in Suspense</span>
+<span class="kw">export default function</span> <span class="fn">Loading</span>() {
+  <span class="kw">return</span> &lt;<span class="tag">div</span> className=<span class="str">"skeleton"</span>&gt;
+    Loading...
+  &lt;/<span class="tag">div</span>&gt;;
+}</pre>
+      </div>
+      <div class="dn-c">
+        <div class="dt">error.tsx (must be client)</div>
+        <pre><span class="str">'use client'</span>;
+<span class="kw">export default function</span> <span class="fn">Error</span>({ error, reset }) {
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;
+    &lt;<span class="tag">p</span>&gt;{error.message}&lt;/<span class="tag">p</span>&gt;
+    &lt;<span class="tag">button</span> onClick={reset}&gt;Retry&lt;/<span class="tag">button</span>&gt;
+  &lt;/<span class="tag">div</span>&gt;;
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('structure')">← Back</button><button class="btn-next" onclick="go('routing')">Next: Routing →</button></div>
+</div>
+
+<div id="s-routing" class="sec">
+  <div class="sec-eye">05 · Core Concepts</div>
+  <div class="sec-title">Routing &amp; Navigation</div>
+  <div class="sec-desc">Next.js App Router is entirely file-system based. Navigation uses the Link component or useRouter hook for programmatic control.</div>
+  <div class="card">
+    <div class="card-t">🔗 Link Component — Client-Side Nav</div>
+    <div class="code-hd"><span>navigation.tsx</span><span class="file-tag">client/server</span></div>
+    <pre><span class="kw">import</span> <span class="cls">Link</span> <span class="kw">from</span> <span class="str">'next/link'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Nav</span>() {
+  <span class="kw">return</span> (
+    &lt;<span class="tag">nav</span>&gt;
+      &lt;<span class="cls">Link</span> href=<span class="str">"/"</span>&gt;Home&lt;/<span class="cls">Link</span>&gt;
+      &lt;<span class="cls">Link</span> href=<span class="str">"/dashboard"</span>&gt;Dashboard&lt;/<span class="cls">Link</span>&gt;
+      <span class="cmt">// prefetch={false} to disable automatic prefetching</span>
+      &lt;<span class="cls">Link</span> href=<span class="str">"/about"</span> prefetch={<span class="bool">false</span>}&gt;About&lt;/<span class="cls">Link</span>&gt;
+    &lt;/<span class="tag">nav</span>&gt;
+  );
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🧭 useRouter, usePathname, useSearchParams</div>
+    <div class="code-hd"><span>ClientNav.tsx</span><span class="file-tag">'use client'</span></div>
+    <pre><span class="str">'use client'</span>;
+<span class="kw">import</span> { useRouter, usePathname, useSearchParams } <span class="kw">from</span> <span class="str">'next/navigation'</span>;
+
+<span class="kw">export default function</span> <span class="fn">ClientNav</span>() {
+  <span class="kw">const</span> router = <span class="fn">useRouter</span>();
+  <span class="kw">const</span> pathname = <span class="fn">usePathname</span>();   <span class="cmt">// e.g. '/dashboard'</span>
+  <span class="kw">const</span> params = <span class="fn">useSearchParams</span>();  <span class="cmt">// URLSearchParams</span>
+
+  <span class="kw">const</span> <span class="fn">handleClick</span> = () =&gt; {
+    router.push(<span class="str">'/dashboard'</span>);    <span class="cmt">// navigate</span>
+    router.replace(<span class="str">'/login'</span>);     <span class="cmt">// replace history</span>
+    router.back();                <span class="cmt">// go back</span>
+    router.prefetch(<span class="str">'/heavy'</span>);   <span class="cmt">// prefetch route</span>
+  };
+  <span class="kw">return</span> &lt;<span class="tag">button</span> onClick={<span class="fn">handleClick</span>}&gt;Go&lt;/<span class="tag">button</span>&gt;;
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🚦 Route Groups &amp; Parallel Routes</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-t" style="color:var(--blue2)">Route Groups (folder)</div><div class="mini-b"><code>(auth)/login/page.tsx</code> → URL is /login. Group routes share layouts without affecting the path.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Parallel Routes @slot</div><div class="mini-b"><code>@dashboard/page.tsx</code> in layout receives <code>{dashboard}</code> prop. Render multiple pages simultaneously.</div></div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('pages')">← Back</button><button class="btn-next" onclick="go('rsc')">Next: Server vs Client →</button></div>
+</div>
+
+<div id="s-rsc" class="sec">
+  <div class="sec-eye">06 · Core Concepts</div>
+  <div class="sec-title">Server vs Client Components</div>
+  <div class="sec-desc">The most important mental model in Next.js App Router. Server Components (default) run only on the server. Client Components run in browser too.</div>
+  <div class="card">
+    <div class="card-t">⚙️ The Core Difference</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Server Components (default)</div><div class="mini-b">No JS sent to client. Can use async/await directly. Can access DB, filesystem. No useState, no useEffect, no event handlers.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--blue2)">Client Components ('use client')</div><div class="mini-b">Hydrated in browser. Can use useState, useEffect, onClick, browser APIs. Add 'use client' at the top of the file.</div></div>
+    </div>
+    <div class="note">📦 <strong>Rule:</strong> Push 'use client' as far DOWN the tree as possible. Keep most components as Server Components for best performance.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">💻 Server Component Example</div>
+    <div class="code-hd"><span>app/users/page.tsx</span><span class="file-tag">Server (default)</span></div>
+    <pre><span class="cmt">// No 'use client' → this is a Server Component</span>
+<span class="cmt">// Can use async/await directly — no useEffect needed!</span>
+<span class="kw">export default async function</span> <span class="fn">UsersPage</span>() {
+  <span class="cmt">// Direct DB call — never exposed to client</span>
+  <span class="kw">const</span> users = <span class="kw">await</span> db.query(<span class="str">'SELECT * FROM users'</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">ul</span>&gt;
+      {users.map(u =&gt; &lt;<span class="tag">li</span> key={u.id}&gt;{u.name}&lt;/<span class="tag">li</span>&gt;)}
+    &lt;/<span class="tag">ul</span>&gt;
+  );
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🔄 Composing Server + Client Together</div>
+    <div class="code-hd"><span>Pattern: Server wraps Client</span><span class="file-tag">best practice</span></div>
+    <pre><span class="cmt">// ✅ CORRECT: Server pass Server component to Client as children</span>
+<span class="cmt">// ServerComponent.tsx</span>
+<span class="kw">export default async function</span> <span class="fn">Page</span>() {
+  <span class="kw">return</span> (
+    &lt;<span class="cls"">ClientWrapper</span>&gt;
+      &lt;<span class="cls">ServerOnlyData</span> /&gt;
+    &lt;/<span class="cls"">ClientWrapper</span>&gt;
+  );
+}</pre>
+    <div class="danger">❌ You CANNOT import a Server Component inside a Client Component. But you CAN pass a Server Component as a prop (children) to a Client Component — it runs on the server!</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('routing')">← Back</button><button class="btn-next" onclick="go('datafetch')">Next: Data Fetching →</button></div>
+</div>
+
+<div id="s-datafetch" class="sec">
+  <div class="sec-eye">07 · Core Concepts</div>
+  <div class="sec-title">Data Fetching Patterns</div>
+  <div class="sec-desc">Next.js 16 uses the native fetch() API extended with caching options. Server Components can fetch data directly — no API layer needed.</div>
+  <div class="card">
+    <div class="card-t">📡 fetch() with Cache Options</div>
+    <div class="code-hd"><span>data-fetching.ts</span><span class="file-tag">Server Component</span></div>
+    <pre><span class="cmt">// 1. force-cache — cached forever (SSG like)</span>
+<span class="kw">const</span> data = <span class="kw">await</span> fetch(<span class="str">'https://api.example.com/posts'</span>, {
+  cache: <span class="str">'force-cache'</span>    <span class="cmt">// Next 15+ default is no-store!</span>
+});
+
+<span class="cmt">// 2. no-store — never cached (SSR, always fresh)</span>
+<span class="kw">const</span> data = <span class="kw">await</span> fetch(<span class="str">'https://api.example.com/live'</span>, {
+  cache: <span class="str">'no-store'</span>
+});
+
+<span class="cmt">// 3. ISR — revalidate every N seconds</span>
+<span class="kw">const</span> data = <span class="kw">await</span> fetch(<span class="str">'https://api.example.com/posts'</span>, {
+  next: { revalidate: <span class="num">60</span> } <span class="cmt">// fresh every 60s</span>
+});
+
+<span class="cmt">// 4. Tag-based revalidation</span>
+<span class="kw">const</span> data = <span class="kw">await</span> fetch(<span class="str">'https://api.example.com/posts'</span>, {
+  next: { tags: [<span class="str">'posts'</span>] }  <span class="cmt">// invalidate with revalidateTag('posts')</span>
+});</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">⚡ Parallel vs Sequential Fetching</div>
+    <div class="dd">
+      <div class="dn-c"><div class="dt">❌ Sequential (slow)</div>
+        <pre><span class="cmt">// Total: 200ms + 300ms = 500ms</span>
+<span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">getUser</span>(id);
+<span class="kw">const</span> posts = <span class="kw">await</span> <span class="fn">getPosts</span>(id);</pre>
+      </div>
+      <div class="do-c"><div class="dt">✅ Parallel (fast)</div>
+        <pre><span class="cmt">// Total: max(200ms, 300ms) = 300ms</span>
+<span class="kw">const</span> [user, posts] = <span class="kw">await</span> Promise.all([
+  <span class="fn">getUser</span>(id),
+  <span class="fn">getPosts</span>(id),
+]);</pre>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🔗 Streaming with Suspense</div>
+    <div class="code-hd"><span>app/page.tsx</span><span class="file-tag">Streaming</span></div>
+    <pre><span class="kw">import</span> { <span class="cls">Suspense</span> } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> <span class="cls">SlowComponent</span> <span class="kw">from</span> <span class="str">'./SlowComponent'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Page</span>() {
+  <span class="kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tag">h1</span>&gt;My Page&lt;/<span class="tag">h1</span>&gt;           <span class="cmt">// renders instantly</span>
+      &lt;<span class="cls">Suspense</span> fallback={&lt;<span class="tag">p</span>&gt;Loading...&lt;/<span class="tag">p</span>&gt;}&gt;
+        &lt;<span class="cls">SlowComponent</span> /&gt;        <span class="cmt">// streams in when ready</span>
+      &lt;/<span class="cls">Suspense</span>&gt;
+    &lt;/&gt;
+  );
+}</pre>
+    <div class="tip">💡 Streaming sends the HTML shell to the browser immediately. Slow parts stream in as they complete.</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('rsc')">← Back</button><button class="btn-next" onclick="go('actions')">Next: Server Actions →</button></div>
+</div>
+
+<div id="s-actions" class="sec">
+  <div class="sec-eye">08 · Core Concepts</div>
+  <div class="sec-title">Server Actions</div>
+  <div class="sec-desc">Server Actions let you call server-side functions directly from client code — no manual API endpoints needed.</div>
+  <div class="card">
+    <div class="card-t">🎯 What are Server Actions?</div>
+    <div class="card-b">Functions marked with <code style="color:var(--blue2)">'use server'</code> that run on the server. They can be called directly from forms or event handlers. Next.js auto-generates a secure API endpoint behind the scenes.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">💻 Server Action Patterns</div>
+    <div class="code-hd"><span>actions.ts</span><span class="file-tag">'use server'</span></div>
+    <pre><span class="str">'use server'</span>; <span class="cmt">// marks entire file as server actions</span>
+
+<span class="kw">import</span> { revalidatePath, revalidateTag } <span class="kw">from</span> <span class="str">'next/cache'</span>;
+<span class="kw">import</span> { redirect } <span class="kw">from</span> <span class="str">'next/navigation'</span>;
+
+<span class="kw">export async function</span> <span class="fn">createPost</span>(formData: <span class="cls">FormData</span>) {
+  <span class="kw">const</span> title = formData.get(<span class="str">'title'</span>) <span class="kw">as</span> <span class="cls">string</span>;
+  <span class="kw">const</span> body = formData.get(<span class="str">'body'</span>) <span class="kw">as</span> <span class="cls">string</span>;
+
+  <span class="kw">await</span> db.posts.create({ title, body });
+  <span class="fn">revalidatePath</span>(<span class="str">'/posts'</span>);    <span class="cmt">// revalidate the page cache</span>
+  <span class="fn">redirect</span>(<span class="str">'/posts'</span>);          <span class="cmt">// redirect after action</span>
+}</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">📋 Using in a Form (React 19)</div>
+    <div class="code-hd"><span>CreatePostForm.tsx</span><span class="file-tag">Client</span></div>
+    <pre><span class="str">'use client'</span>;
+<span class="kw">import</span> { useActionState } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> { createPost } <span class="kw">from</span> <span class="str">'./actions'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Form</span>() {
+  <span class="cmt">// React 19 hook for server actions</span>
+  <span class="kw">const</span> [state, action, isPending] = <span class="fn">useActionState</span>(createPost, <span class="bool">null</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">form</span> action={action}&gt;
+      &lt;<span class="tag">input</span> name=<span class="str">"title"</span> required /&gt;
+      &lt;<span class="tag">button</span> disabled={isPending}&gt;
+        {isPending ? <span class="str">'Saving...'</span> : <span class="str">'Save'</span>}
+      &lt;/<span class="tag">button</span>&gt;
+    &lt;/<span class="tag">form</span>&gt;
+  );
+}</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('datafetch')">← Back</button><button class="btn-next" onclick="go('apiroutes')">Next: API Routes →</button></div>
+</div>
+<!-- END PART 1 -->
+
+<!-- SECTIONS 09 TO 16 -->
+<div id="s-apiroutes" class="sec">
+  <div class="sec-eye">09 · Intermediate</div>
+  <div class="sec-title">API Route Handlers</div>
+  <div class="sec-desc">Create custom request handlers for a given route using the Web Request and Response APIs.</div>
+  <div class="card">
+    <div class="card-t">🌐 route.ts — The API Endpoint file</div>
+    <div class="code-hd"><span>app/api/users/route.ts</span><span class="file-tag">API Route</span></div>
+    <pre><span class="cmt">// Route Handlers use native Web APIs (Request, Response)</span>
+<span class="kw">import</span> { NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>;
+
+<span class="cmt">// GET handler (can be statically cached)</span>
+<span class="kw">export async function</span> <span class="fn">GET</span>(request: <span class="cls">Request</span>) {
+  <span class="kw">const</span> { searchParams } = <span class="kw">new</span> <span class="cls">URL</span>(request.url);
+  <span class="kw">const</span> id = searchParams.get(<span class="str">'id'</span>);
+  
+  <span class="kw">const</span> users = <span class="kw">await</span> db.users.findMany();
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>(users);
+}
+
+<span class="cmt">// POST handler (never cached)</span>
+<span class="kw">export async function</span> <span class="fn">POST</span>(request: <span class="cls">Request</span>) {
+  <span class="kw">const</span> body = <span class="kw">await</span> request.<span class="fn">json</span>();
+  <span class="kw">const</span> newUser = <span class="kw">await</span> db.users.create(body);
+  
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>(newUser, { status: <span class="num">201</span> });
+}</pre>
+    <div class="danger">⚠️ <strong>Note:</strong> You cannot have a <code>route.ts</code> and a <code>page.tsx</code> in the exact same folder path. If you do, the route handler takes precedence.</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('actions')">← Back</button><button class="btn-next" onclick="go('middleware')">Next: Middleware →</button></div>
+</div>
+
+<div id="s-middleware" class="sec">
+  <div class="sec-eye">10 · Intermediate</div>
+  <div class="sec-title">Middleware</div>
+  <div class="sec-desc">Middleware runs BEFORE a request is completed. It's perfect for authentication, redirection, bot protection, and feature flags.</div>
+  <div class="card">
+    <div class="card-t">🛡️ Edge Middleware Example</div>
+    <div class="code-hd"><span>middleware.ts (in root)</span><span class="file-tag">Edge Runtime</span></div>
+    <pre><span class="kw">import</span> { NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>;
+<span class="kw">import</span> <span class="kw">type</span> { <span class="cls">NextRequest</span> } <span class="kw">from</span> <span class="str">'next/server'</span>;
+
+<span class="cmt">// This function runs on the Edge runtime (no Node.js APIs!)</span>
+<span class="kw">export function</span> <span class="fn">middleware</span>(request: <span class="cls">NextRequest</span>) {
+  <span class="kw">const</span> token = request.cookies.get(<span class="str">'session'</span>);
+  
+  <span class="cmt">// Protect /dashboard routes</span>
+  <span class="kw">if</span> (request.nextUrl.pathname.startsWith(<span class="str">'/dashboard'</span>)) {
+    <span class="kw">if</span> (!token) {
+      <span class="cmt">// Redirect to login if no token</span>
+      <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="kw">new</span> <span class="cls">URL</span>(<span class="str">'/login'</span>, request.url));
+    }
+  }
+
+  <span class="cmt">// Modify headers</span>
+  <span class="kw">const</span> response = NextResponse.<span class="fn">next</span>();
+  response.headers.set(<span class="str">'x-custom-header'</span>, <span class="str">'hello'</span>);
+  <span class="kw">return</span> response;
+}
+
+<span class="cmt">// Only run middleware on specific paths</span>
+<span class="kw">export const</span> <span class="var">config</span> = {
+  matcher: [<span class="str">'/dashboard/:path*'</span>, <span class="str">'/api/:path*'</span>],
+};</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('apiroutes')">← Back</button><button class="btn-next" onclick="go('caching')">Next: Caching →</button></div>
+</div>
+
+<div id="s-caching" class="sec">
+  <div class="sec-eye">11 · Intermediate</div>
+  <div class="sec-title">Caching &amp; Revalidation</div>
+  <div class="sec-desc">Next.js has a comprehensive caching system. In v15+, caching is OPT-IN by default (fetch requests are not cached automatically).</div>
+  <div class="card">
+    <div class="card-t">🧠 The Caching Layers</div>
+    <div class="arch" style="margin-top:0">
+      <div class="layer"><div class="l-lbl">Browser</div><div class="l-items"><span class="chip">Router Cache</span> <span class="chip y">In-memory client cache</span></div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="layer"><div class="l-lbl">Server</div><div class="l-items"><span class="chip g">Full Route Cache</span> <span class="chip y">HTML/RSC Payload (Build/ISR)</span></div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="layer"><div class="l-lbl">Server</div><div class="l-items"><span class="chip r">Data Cache</span> <span class="chip y">fetch() responses (Persistent)</span></div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="layer"><div class="l-lbl">React</div><div class="l-items"><span class="chip p">Request Memoization</span> <span class="chip y">Same fetch() during 1 render = 1 call</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🔄 Revalidating the Cache</div>
+    <div class="code-hd"><span>revalidate.ts</span><span class="file-tag">Server Actions</span></div>
+    <pre><span class="kw">import</span> { revalidatePath, revalidateTag } <span class="kw">from</span> <span class="str">'next/cache'</span>;
+
+<span class="kw">export async function</span> <span class="fn">updateData</span>() {
+  <span class="cmt">// Clears the cache for a specific URL</span>
+  <span class="fn">revalidatePath</span>(<span class="str">'/blog/post-1'</span>);
+  
+  <span class="cmt">// Clears ANY fetch() that was tagged with 'posts'</span>
+  <span class="cmt">// fetch(url, { next: { tags: ['posts'] } })</span>
+  <span class="fn">revalidateTag</span>(<span class="str">'posts'</span>);
+}</pre>
+    <div class="tip">💡 <strong>Next.js 16 connection:</strong> Next 16 stabilizes the <code>connection()</code> and <code>unstable_cache</code> APIs, allowing fine-grained control over dynamic rendering.</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('middleware')">← Back</button><button class="btn-next" onclick="go('auth')">Next: Authentication →</button></div>
+</div>
+
+<div id="s-auth" class="sec">
+  <div class="sec-eye">12 · Intermediate</div>
+  <div class="sec-title">Authentication Patterns</div>
+  <div class="sec-desc">Authentication in Next.js traditionally relies on libraries like NextAuth.js (Auth.js) or Clerk, leveraging middleware and Server Components.</div>
+  <div class="card">
+    <div class="card-t">🔐 Recommended Auth Patterns</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-t" style="color:var(--blue2)">Auth.js (NextAuth)</div><div class="mini-b">Open source. You own the database. Supports OAuth (Google, GitHub) + Credentials.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--purple)">Clerk / Kinde</div><div class="mini-b">Managed service (SaaS). Extremely fast to set up. Drop-in UI components.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🛡️ Protecting Routes (Server-Side)</div>
+    <div class="code-hd"><span>app/dashboard/page.tsx</span><span class="file-tag">Protection via Layout</span></div>
+    <pre><span class="kw">import</span> { redirect } <span class="kw">from</span> <span class="str">'next/navigation'</span>;
+<span class="kw">import</span> { getSession } <span class="kw">from</span> <span class="str">'@/lib/auth'</span>;
+
+<span class="kw">export default async function</span> <span class="fn">DashboardPage</span>() {
+  <span class="cmt">// Validate session on the server</span>
+  <span class="kw">const</span> session = <span class="kw">await</span> <span class="fn">getSession</span>();
+  
+  <span class="kw">if</span> (!session) {
+    <span class="cmt">// Safe, server-side redirect</span>
+    <span class="fn">redirect</span>(<span class="str">'/login'</span>);
+  }
+
+  <span class="kw">return</span> &lt;<span class="tag">h1</span>&gt;Welcome, {session.user.name}&lt;/<span class="tag">h1</span>&gt;;
+}</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('caching')">← Back</button><button class="btn-next" onclick="go('meta')">Next: Metadata →</button></div>
+</div>
+
+<div id="s-meta" class="sec">
+  <div class="sec-eye">13 · Intermediate</div>
+  <div class="sec-title">Metadata &amp; SEO</div>
+  <div class="sec-desc">Next.js replaces the old &lt;Head&gt; component with a powerful Metadata API designed for Server Components.</div>
+  <div class="card">
+    <div class="card-t">📑 Static Metadata</div>
+    <div class="code-hd"><span>app/about/page.tsx</span><span class="file-tag">Server Component</span></div>
+    <pre><span class="kw">import</span> <span class="kw">type</span> { <span class="cls">Metadata</span> } <span class="kw">from</span> <span class="str">'next'</span>;
+
+<span class="cmt">// Export a 'metadata' constant</span>
+<span class="kw">export const</span> <span class="var">metadata</span>: <span class="cls">Metadata</span> = {
+  <span class="prop">title</span>: <span class="str">'About Us'</span>,
+  <span class="prop">description</span>: <span class="str">'Learn more about our company.'</span>,
+  <span class="prop">openGraph</span>: {
+    <span class="prop">title</span>: <span class="str">'About Us'</span>,
+    <span class="prop">images</span>: [<span class="str">'/og-about.png'</span>],
+  },
+};
+
+<span class="kw">export default function</span> <span class="fn">AboutPage</span>() { ... }</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🌐 Dynamic Metadata</div>
+    <div class="code-hd"><span>app/products/[id]/page.tsx</span><span class="file-tag">Server Component</span></div>
+    <pre><span class="kw">import</span> <span class="kw">type</span> { <span class="cls">Metadata</span> } <span class="kw">from</span> <span class="str">'next'</span>;
+
+<span class="cmt">// Export a 'generateMetadata' function</span>
+<span class="cmt">// In v15+, params is a Promise!</span>
+<span class="kw">export async function</span> <span class="fn">generateMetadata</span>({
+  params
+}: {
+  params: <span class="cls">Promise</span>&lt;{ id: <span class="cls">string</span> }&gt;
+}): <span class="cls">Promise</span>&lt;<span class="cls">Metadata</span>&gt; {
+  <span class="kw">const</span> { id } = <span class="kw">await</span> params;
+  <span class="kw">const</span> product = <span class="kw">await</span> <span class="fn">fetchProduct</span>(id); <span class="cmt">// Next.js memoizes this fetch!</span>
+  
+  <span class="kw">return</span> {
+    <span class="prop">title</span>: product.name,
+    <span class="prop">description</span>: product.description,
+  };
+}</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('auth')">← Back</button><button class="btn-next" onclick="go('next16')">Next: Next.js 16 Overview →</button></div>
+</div>
+
+<div id="s-next16" class="sec">
+  <div class="sec-eye">14 · Next.js 16 New</div>
+  <div class="sec-title">Next.js 16 Overview</div>
+  <div class="sec-desc">Released Jan 2026 (v16.1), Next.js 16 focuses on incredible developer speed and stability. Node 20.9 is now required.</div>
+  <div class="card">
+    <div class="card-t">🚀 The 3 Pillars of Next.js 16</div>
+    <div class="flow">
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--green);color:var(--green)">1</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--green)">Stable Turbopack (Default)</h4><p>Webpack is officially legacy. `next dev` now uses Turbopack automatically. It is up to 50% faster for cold starts and 90% faster for HMR.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--cyan);color:var(--cyan)">2</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--cyan)">Built-in React Compiler</h4><p>No more useMemo or useCallback. Turn on `reactCompiler: true` in config and the compiler automatically memoizes your React 19 code.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--yellow);color:var(--yellow)">3</div></div>
+        <div class="fl-body"><h4 style="color:var(--yellow)">Cache Components (unstable_cache stable)</h4><p>A new `<Cache>` component and stabilized API for highly granular, partial-page caching strategies alongside Server Components.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('meta')">← Back</button><button class="btn-next" onclick="go('turbopack')">Next: Turbopack →</button></div>
+</div>
+
+<div id="s-turbopack" class="sec">
+  <div class="sec-eye">15 · Next.js 16 New</div>
+  <div class="sec-title">Turbopack (Default)</div>
+  <div class="sec-desc">Turbopack is Vercel's Rust-based successor to Webpack. In Next.js 16, it is completely stable and the default bundler for development.</div>
+  <div class="card">
+    <div class="card-t">🏎️ Webpack vs Turbopack</div>
+    <div class="pc">
+      <div class="con">
+        <div class="pc-hd">📦 Webpack</div>
+        <div class="pc-item">JavaScript based (slower)</div>
+        <div class="pc-item">Startup time scales poorly in large apps</div>
+        <div class="pc-item">Hot Module Replacement (HMR) lags</div>
+        <div class="pc-item">The industry standard for 10 years</div>
+      </div>
+      <div class="pro">
+        <div class="pc-hd">⚡ Turbopack (Next 16 Default)</div>
+        <div class="pc-item">Rust based (native speed)</div>
+        <div class="pc-item">Incremental architecture caches every step</div>
+        <div class="pc-item">Sub-100ms HMR regardless of app size</div>
+        <div class="pc-item">Replaces Webpack natively in `next dev`</div>
+      </div>
+    </div>
+    <div class="hl">⚠️ <strong>Note:</strong> In Next.js 16.1.6, Turbopack is mostly for development (`next dev`). `next build` still uses Webpack under the hood for production builds to ensure 100% ecosystem compatibility.</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('next16')">← Back</button><button class="btn-next" onclick="go('compiler')">Next: React Compiler →</button></div>
+</div>
+
+<div id="s-compiler" class="sec">
+  <div class="sec-eye">16 · Next.js 16 New</div>
+  <div class="sec-title">React Compiler Built-in</div>
+  <div class="sec-desc">Next.js 16 supports the React 19 Compiler natively. You can finally stop obsessing over useMemo and useCallback.</div>
+  <div class="card">
+    <div class="card-t">⚙️ Enabling the Compiler</div>
+    <div class="code-hd"><span>next.config.ts</span><span class="file-tag">v16</span></div>
+    <pre><span class="kw">const</span> <span class="var">nextConfig</span> = {
+  <span class="prop">experimental</span>: {
+    <span class="cmt">// Simply toggle this flag</span>
+    <span class="prop">reactCompiler</span>: <span class="bool">true</span>,
+  },
+};
+<span class="kw">export default</span> <span class="var">nextConfig</span>;</pre>
+  </div>
+  <div class="card">
+    <div class="card-t">🪄 What it essentially does</div>
+    <div class="dd">
+      <div class="dn-c"><div class="dt">Old Way (React 18)</div>
+        <pre><span class="kw">function</span> <span class="fn">Cart</span>({ items }) {
+  <span class="cmt">// Manual memoization everywhere</span>
+  <span class="kw">const</span> total = <span class="fn">useMemo</span>(() =&gt; {
+    <span class="kw">return</span> items.reduce(...);
+  }, [items]);
+  
+  <span class="kw">const</span> onClear = <span class="fn">useCallback</span>(() =&gt; {
+    <span class="fn">clearCart</span>();
+  }, []);
+  
+  <span class="kw">return</span> &lt;<span class="cls">Totals</span> val={total} onClear={onClear} /&gt;;
+}</pre>
+      </div>
+      <div class="do-c"><div class="dt">Next.js 16 + React 19</div>
+        <pre><span class="kw">function</span> <span class="fn">Cart</span>({ items }) {
+  <span class="cmt">// Write normal JS. The compiler </span>
+  <span class="cmt">// auto-adds useMemo behind the scenes!</span>
+  <span class="kw">const</span> total = items.reduce(...);
+  
+  <span class="kw">const</span> <span class="fn">onClear</span> = () =&gt; {
+    <span class="fn">clearCart</span>();
+  };
+  
+  <span class="kw">return</span> &lt;<span class="cls">Totals</span> val={total} onClear={onClear} /&gt;;
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('turbopack')">← Back</button><button class="btn-next" onclick="go('perf')">Next: Performance →</button></div>
+</div>
+<!-- END PART 2 -->
+
+<!-- SECTIONS 17 TO 22 -->
+<div id="s-perf" class="sec">
+  <div class="sec-eye">17 · Advanced</div>
+  <div class="sec-title">Performance Optimization</div>
+  <div class="sec-desc">Next.js optimizes performance out of the box with intelligent components for Images, Fonts, and Scripts.</div>
+  <div class="card">
+    <div class="card-t">🖼️ next/image</div>
+    <div class="code-hd"><span>components/Hero.tsx</span><span class="file-tag">Optimization</span></div>
+    <pre><span class="kw">import</span> <span class="cls">Image</span> <span class="kw">from</span> <span class="str">'next/image'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Hero</span>() {
+  <span class="cmt">// Automagically scales, compresses (WebP/AVIF), and lazy loads</span>
+  <span class="cmt">// Prevents Cumulative Layout Shift (CLS) automatically</span>
+  <span class="kw">return</span> (
+    &lt;<span class="cls">Image</span> 
+      src=<span class="str">"/hero-banner.jpg"</span> 
+      alt=<span class="str">"Banner"</span>
+      width={<span class="num">1200</span>} 
+      height={<span class="num">600</span>}
+      priority={true} <span class="cmt">// Preload LCP images</span>
+      quality={<span class="num">80</span>}
+    /&gt;
+  );
+}</pre>
+    <div class="tip">💡 <strong>Rule of thumb:</strong> Always use <code>next/image</code> instead of <code>&lt;img&gt;</code>. Add <code>priority={true}</code> only to images "above the fold" to boost your LCP metric.</div>
+  </div>
+  <div class="card">
+    <div class="card-t">✍️ next/font</div>
+    <div class="code-hd"><span>app/layout.tsx</span><span class="file-tag">Zero Layout Shift</span></div>
+    <pre><span class="cmt">// Fonts are downloaded at build time and self-hosted</span>
+<span class="cmt">// This means ZERO network requests to Google Fonts!</span>
+<span class="kw">import</span> { Inter } <span class="kw">from</span> <span class="str">'next/font/google'</span>;
+
+<span class="kw">const</span> <span class="var">inter</span> = <span class="fn">Inter</span>({ subsets: [<span class="str">'latin'</span>] });
+
+<span class="kw">export default function</span> <span class="fn">RootLayout</span>({ children }) {
+  <span class="kw">return</span> (
+    &lt;<span class="tag">html</span> lang=<span class="str">"en"</span> className={inter.className}&gt;
+      &lt;<span class="tag">body</span>&gt;{children}&lt;/<span class="tag">body</span>&gt;
+    &lt;/<span class="tag">html</span>&gt;
+  );
+}</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('compiler')">← Back</button><button class="btn-next" onclick="go('deploy')">Next: Deployment →</button></div>
+</div>
+
+<div id="s-deploy" class="sec">
+  <div class="sec-eye">18 · Advanced</div>
+  <div class="sec-title">Deployment</div>
+  <div class="sec-desc">Vercel is the natural home for Next.js, but you can deploy it anywhere Node.js or Docker runs.</div>
+  <div class="card">
+    <div class="card-t">▲ Vercel (Recommended)</div>
+    <div class="card-b">
+      The creators of Next.js. Everything "just works" automatically, including advanced features like Partial Prerendering, Edge Middleware, and ISG. Push to GitHub, and Vercel builds a preview deployment instantly.
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🐳 Docker (Self-Hosted)</div>
+    <div class="code-hd"><span>standalone mode</span><span class="file-tag">next.config.ts</span></div>
+    <pre><span class="kw">export default</span> {
+  <span class="prop">output</span>: <span class="str">'standalone'</span>, <span class="cmt">// drastically reduces Docker image size</span>
+};</pre>
+    <div class="tip">💡 <strong>Note:</strong> When self-hosting, features like Cache Revalidation and ISR become purely filesystem/memory bound unless you configure a custom Cache Handler (e.g., pointing it to Redis).</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('perf')">← Back</button><button class="btn-next" onclick="go('testing')">Next: Testing →</button></div>
+</div>
+
+<div id="s-testing" class="sec">
+  <div class="sec-eye">19 · Advanced</div>
+  <div class="sec-title">Testing</div>
+  <div class="sec-desc">Next.js supports Vitest, Jest, and Playwright for robust application testing.</div>
+  <div class="card">
+    <div class="card-t">🧪 Vitest (Recommended for Next.js)</div>
+    <div class="code-hd"><span>counter.test.tsx</span><span class="file-tag">Unit Test</span></div>
+    <pre><span class="kw">import</span> { expect, test } <span class="kw">from</span> <span class="str">'vitest'</span>;
+<span class="kw">import</span> { render, screen } <span class="kw">from</span> <span class="str">'@testing-library/react'</span>;
+<span class="kw">import</span> <span class="cls">Counter</span> <span class="kw">from</span> <span class="str">'./Counter'</span>;
+
+<span class="fn">test</span>(<span class="str">'Counter renders and clicks'</span>, () =&gt; {
+  <span class="fn">render</span>(&lt;<span class="cls">Counter</span> /&gt;);
+  <span class="kw">const</span> btn = screen.<span class="fn">getByRole</span>(<span class="str">'button'</span>);
+  <span class="fn">expect</span>(btn.textContent).<span class="fn">toBe</span>(<span class="str">'0'</span>);
+});</pre>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('deploy')">← Back</button><button class="btn-next" onclick="go('int1')">Next: Interview Prep →</button></div>
+</div>
+
+<div id="s-int1" class="sec">
+  <div class="sec-eye">20 · Interview Prep</div>
+  <div class="sec-title">Interview Q&amp;A — Core</div>
+  <div class="sec-desc">High-yield questions to dominate entry to mid-level Next.js interviews.</div>
+  <div class="card iq">
+    <div class="iq-lbl">Q1</div>
+    <div class="iq-q">Compare React vs Next.js</div>
+    <div class="iq-a">
+      <strong>React</strong> is a UI library focused solely on rendering the view layer. 
+      <strong>Next.js</strong> is a full-stack framework built on top of React. It provides a standard architecture including file-based routing, Server Components, API routes, layout composition, caching algorithms, and built-in optimization tools (Image, Font). Next.js gives you a Node.js environment; React is purely frontend.
+    </div>
+  </div>
+  <div class="card iq">
+    <div class="iq-lbl">Q2</div>
+    <div class="iq-q">Explain Server Components vs SSR</div>
+    <div class="iq-a">
+      <strong>SSR (Server-Side Rendering)</strong> executes standard React components on the server to generate initial HTML, sends that HTML to the browser, and then <em>sends all the JS</em> to hydrate it into an interactive app.<br><br>
+      <strong>Server Components (RSC)</strong> execute ONLY on the server. They resolve to a serialized UI format (not HTML string). <em>Their JS code is NEVER sent to the browser</em>, reducing bundle sizes immensely. RSCs cannot use state or effects; they pass static UI down to Client Components.
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('testing')">← Back</button><button class="btn-next" onclick="go('int2')">Next: Interview Advanced →</button></div>
+</div>
+
+<div id="s-int2" class="sec">
+  <div class="sec-eye">21 · Interview Prep</div>
+  <div class="sec-title">Interview Q&amp;A — Advanced</div>
+  <div class="card iq">
+    <div class="iq-lbl">Q3</div>
+    <div class="iq-q">How does Caching work in Next.js 15+?</div>
+    <div class="iq-a">
+      In Next.js 15+, caching is <strong>opt-in by default</strong> (a major shift from v14).<br><br>
+      The system consists of:<br>
+      1. <strong>Router Cache:</strong> In-memory browser cache for lightning-fast client-side navigation.<br>
+      2. <strong>Full Route Cache:</strong> Server cache of the HTML/Payload for SSG pages.<br>
+      3. <strong>Data Cache:</strong> Persistent server cache for specific `fetch` requests over time.<br>
+      4. <strong>Request Memoization:</strong> Short-lived cache during a single React render pass.<br><br>
+      To cache a fetch request, you explicitly pass <code>{ cache: 'force-cache' }</code>.
+    </div>
+  </div>
+  <div class="card iq">
+    <div class="iq-lbl">Q4</div>
+    <div class="iq-q">What are Server Actions and why use them?</div>
+    <div class="iq-a">
+      <strong>Server Actions</strong> are asynchronous server functions that can be called directly from Client Components via form actions or RPC-style function calls.<br>
+      <strong>Why use them:</strong><br>
+      - <strong>Progressive Enhancement:</strong> They work through native forms even if JavaScript fails to load.<br>
+      - <strong>Zero API Boilerplate:</strong> No need to write a <code>route.ts</code> endpoint, manage cors, or write data fetchers. Next.js does that behind the scenes securely.<br>
+      - <strong>Type Safety:</strong> End-to-end type sharing between client invocation and server execution.
+    </div>
+  </div>
+  <div class="card iq">
+    <div class="iq-lbl">Q5</div>
+    <div class="iq-q">What is Partial Prerendering (PPR)?</div>
+    <div class="iq-a">
+      PPR is an experimental streaming architecture pushed in Next.js 15/16. It generates a static HTML shell for an entire page at build time. Dynamic sections (wrapped in <code>&lt;Suspense&gt;</code>) leave holes in that shell.<br><br>
+      At request time, the static shell is served globally from Edge networks instantly for ultra-fast FCP. Simultaneously, the server begins fetching data for the holes and streams the dynamic chunks into the connection as they finish.
+    </div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('int1')">← Back</button><button class="btn-next" onclick="go('cheat')">Next: Cheat Code →</button></div>
+</div>
+
+<div id="s-cheat" class="sec">
+  <div class="sec-eye">22 · Interview Prep</div>
+  <div class="sec-title">Cheat Code: Crack the Interview</div>
+  <div class="sec-desc">When they ask you a Next.js question, use this framework to sound like a Principal Engineer.</div>
+  <div class="card">
+    <div class="card-t">🔥 The "Trade-Off" Framework</div>
+    <div class="card-b">
+      Junior developers say: <em>"Server Actions are best."</em><br>
+      Senior developers say: <em>"Server Actions map perfectly to form mutations, but for querying heavy structured data to power a complex client chart, I'd drop down to a standard Route Handler to manage granular payload sizing."</em>
+    </div>
+    <div class="hl"><span style="color:var(--yellow);font-weight:bold">Pro-Tip:</span> Always structure your answer around: <strong>1)</strong> What it is physically, <strong>2)</strong> The problem it solved over the old way, <strong>3)</strong> The trade-off (when NOT to use it).</div>
+  </div>
+  <div class="card">
+    <div class="card-t">📌 5 Things to Drop in Conversation</div>
+    <ul class="chk" style="margin-left:8px;">
+      <li>Mention <strong>"Waterfall requests"</strong> and how Server Components fix them by moving the waterfalls to the datacenter where latency is sub-millisecond.</li>
+      <li>Discuss <strong>"hydration cost"</strong>. Server Components drastically reduce TTI (Time to Interactive) because zero JavaScript goes to the client.</li>
+      <li>Bring up <strong>"Streaming"</strong> and <code>&lt;Suspense&gt;</code>. Emphasize how streaming unblocks the First Contentful Paint.</li>
+      <li>Drop the phrase <strong>"Opt-in Caching"</strong> regarding Next.js 15+ to show you are entirely up-to-date with framework evolution.</li>
+      <li>Acknowledge <strong>"Turbopack architecture"</strong>. Explain that unlike Webpack, its incremental Rust-based caching ensures sub-100ms HMR no matter the app size.</li>
+    </ul>
+    <div class="note">Go crush your interview. Good luck!</div>
+  </div>
+  <div class="navrow"><button class="btn-back" onclick="go('int2')">← Back</button></div>
+</div>
+
   </div>
 </div>
 </div>
