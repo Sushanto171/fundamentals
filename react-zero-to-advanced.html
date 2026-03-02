@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React: Zero to Advanced</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090e;
+  --surface: #0e0f17;
+  --surface2: #13141f;
+  --border: #1c1d2e;
+  --react: #61dafb;
+  --react-dark: #38bcd8;
+  --green: #34d399;
+  --red: #f87171;
+  --yellow: #fbbf24;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+  --pink: #f472b6;
+  --text: #e2e3f0;
+  --muted: #4a4b6a;
+  --muted2: #7778a0;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: radial-gradient(ellipse 70% 50% at 50% -5%, rgba(97,218,251,0.06) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.layout { display:flex; min-height:100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width:270px;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  position:fixed; top:0; left:0; bottom:0;
+  overflow-y:auto; z-index:100;
+  display:flex; flex-direction:column;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.sidebar-head {
+  padding:18px 20px;
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; background:var(--surface); z-index:1;
+  display:flex; align-items:center; gap:10px;
+}
+.react-logo {
+  width:32px; height:32px; position:relative; flex-shrink:0;
+}
+.react-logo::before {
+  content:'⚛';
+  font-size:22px;
+  color:var(--react);
+  display:flex; align-items:center; justify-content:center;
+  height:100%;
+  animation: spin 8s linear infinite;
+}
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+.sidebar-brand { font-size:14px; font-weight:700; color:#fff; }
+.sidebar-brand span { color:var(--react); }
+
+.nav-group { padding:14px 0 6px; }
+.nav-group-label {
+  font-size:9px; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--muted); padding:0 20px; margin-bottom:4px;
+  display:flex; align-items:center; gap:8px;
+}
+.nav-group-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:7px 20px; cursor:pointer; font-size:12.5px;
+  color:var(--muted2); transition:all 0.15s;
+  border-left:2px solid transparent; font-weight:400;
+}
+.nav-item:hover { color:var(--text); background:rgba(255,255,255,0.02); }
+.nav-item.active { color:var(--react); border-left-color:var(--react); background:rgba(97,218,251,0.05); font-weight:500; }
+.nav-num {
+  font-family:'Fira Code',monospace; font-size:10px;
+  color:var(--muted); background:var(--surface2);
+  padding:1px 6px; border-radius:4px; flex-shrink:0;
+}
+
+/* ─── MAIN ─── */
+.main { margin-left:270px; flex:1; min-width:0; position:relative; z-index:1; }
+
+.topbar {
+  background:rgba(14,15,23,0.9);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:52px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:99;
+}
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.breadcrumb { font-size:11px; color:var(--muted2); font-family:'Fira Code',monospace; }
+.breadcrumb span { color:var(--react); }
+.section-badge {
+  font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+  padding:3px 10px; border-radius:20px;
+}
+.badge-beginner { background:rgba(52,211,153,0.1); color:var(--green); border:1px solid rgba(52,211,153,0.2); }
+.badge-intermediate { background:rgba(97,218,251,0.1); color:var(--react); border:1px solid rgba(97,218,251,0.2); }
+.badge-advanced { background:rgba(248,113,113,0.1); color:var(--red); border:1px solid rgba(248,113,113,0.2); }
+.badge-interview { background:rgba(251,191,36,0.1); color:var(--yellow); border:1px solid rgba(251,191,36,0.2); }
+.badge-perf { background:rgba(167,139,250,0.1); color:var(--purple); border:1px solid rgba(167,139,250,0.2); }
+
+.topbar-right { display:flex; align-items:center; gap:16px; }
+.prog-wrap { display:flex; align-items:center; gap:10px; }
+.prog-label { font-size:10px; color:var(--muted2); font-family:'Fira Code',monospace; }
+.prog-track { width:160px; height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg, var(--react), var(--purple)); border-radius:2px; transition:width 0.4s ease; }
+
+.content { max-width:900px; margin:0 auto; padding:40px 32px 120px; }
+
+/* ─── SECTIONS ─── */
+.section { display:none; }
+.section.active { display:block; animation:fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.sec-header { margin-bottom:32px; }
+.sec-eyebrow { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--react); margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+.sec-eyebrow::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(97,218,251,0.2),transparent); }
+.sec-title { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; color:#fff; line-height:1.1; margin-bottom:10px; }
+.sec-desc { font-size:13.5px; color:var(--muted2); line-height:1.75; font-weight:300; max-width:640px; }
+
+/* ─── CARDS ─── */
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 24px;
+  margin-bottom:18px;
+  position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(97,218,251,0.3),transparent);
+}
+.card-title { font-size:14px; font-weight:700; color:#fff; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.card-body { font-size:13px; color:#9899bb; line-height:1.75; font-weight:300; }
+
+/* ─── CODE ─── */
+.code-wrap { position:relative; margin:14px 0; }
+.code-header {
+  background:var(--surface2); border:1px solid var(--border); border-bottom:none;
+  border-radius:10px 10px 0 0; padding:8px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:10px; color:var(--muted2); font-family:'Fira Code',monospace;
+}
+.file-badge {
+  background:rgba(97,218,251,0.08); border:1px solid rgba(97,218,251,0.15);
+  color:var(--react); font-size:10px; padding:2px 8px; border-radius:4px;
+}
+pre {
+  background:#050508; border:1px solid var(--border);
+  border-radius:10px; padding:18px; overflow-x:auto;
+  font-family:'Fira Code',monospace; font-size:12.5px; line-height:1.85;
+}
+.code-header + pre { border-top:none; border-radius:0 0 10px 10px; }
+
+/* Syntax */
+.kw{color:#c792ea} .str{color:#c3e88d} .num{color:#f78c6c}
+.fn{color:#82aaff} .cmt{color:#3d3f5c;font-style:italic}
+.var{color:#89ddff} .op{color:#89ddff} .cls{color:var(--react)}
+.jsx{color:#f07178} .prop{color:#ffcb6b} .bool{color:#f78c6c}
+.tag{color:var(--react)} .hook{color:var(--yellow)}
+
+/* ─── RUNNER ─── */
+.runner {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:12px; overflow:hidden; margin:16px 0;
+}
+.runner-bar {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:9px 14px; display:flex; align-items:center; gap:8px;
+}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.runner-file { font-family:'Fira Code',monospace; font-size:10px; color:var(--muted2); margin-left:6px; }
+.runner-editor {
+  width:100%; min-height:100px; background:#030306; border:none; outline:none;
+  color:#c3e88d; font-family:'Fira Code',monospace; font-size:12px;
+  padding:14px; resize:vertical; line-height:1.8;
+}
+.runner-actions {
+  padding:9px 14px; display:flex; gap:8px; border-top:1px solid var(--border);
+  background:var(--surface); align-items:center;
+}
+.btn-run {
+  background:var(--react); color:#000; border:none;
+  font-family:'Outfit',sans-serif; font-size:11px; font-weight:700;
+  padding:6px 18px; border-radius:6px; cursor:pointer; transition:all 0.2s;
+}
+.btn-run:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-reset {
+  background:transparent; color:var(--muted2); border:1px solid var(--border);
+  font-family:'Outfit',sans-serif; font-size:11px; padding:6px 14px;
+  border-radius:6px; cursor:pointer; transition:all 0.2s;
+}
+.btn-reset:hover{color:var(--text);border-color:#333}
+.runner-out {
+  background:#020204; min-height:52px; padding:12px 14px;
+  font-family:'Fira Code',monospace; font-size:11.5px; color:var(--muted2);
+  border-top:1px solid var(--border); white-space:pre-wrap; line-height:1.7;
+}
+.ok{color:var(--green)} .err{color:var(--red)} .warn{color:var(--yellow)} .inf{color:var(--react)}
+
+/* ─── GRIDS ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}.main{margin-left:0}.sidebar{transform:translateX(-100%)}}
+
+.mini {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:14px;
+}
+.mini-title { font-size:11px; font-weight:700; margin-bottom:6px; letter-spacing:0.3px; }
+.mini-body { font-size:12px; color:#7778a0; line-height:1.6; font-weight:300; }
+
+/* ─── ANALOGY ─── */
+.analogy {
+  background:rgba(251,191,36,0.05); border:1px solid rgba(251,191,36,0.15);
+  border-radius:8px; padding:14px 18px; font-size:12.5px;
+  color:#d4a017; line-height:1.7; margin:14px 0;
+}
+
+/* ─── INTERVIEW CARDS ─── */
+.interview-q {
+  background:rgba(251,191,36,0.04); border:1px solid rgba(251,191,36,0.15);
+  border-radius:10px; padding:18px 20px; margin-bottom:14px;
+}
+.iq-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--yellow); margin-bottom:8px; font-weight:600; }
+.iq-q { font-size:13.5px; font-weight:600; color:#fff; margin-bottom:10px; }
+.iq-a { font-size:12.5px; color:#8889aa; line-height:1.75; font-weight:300; }
+.iq-a code { color:var(--react); background:rgba(97,218,251,0.08); padding:1px 6px; border-radius:3px; font-family:'Fira Code',monospace; font-size:11.5px; }
+
+/* ─── DO/DON'T ─── */
+.do-dont { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; }
+.do-box { background:rgba(52,211,153,0.04); border:1px solid rgba(52,211,153,0.15); border-radius:10px; padding:16px; }
+.dont-box { background:rgba(248,113,113,0.04); border:1px solid rgba(248,113,113,0.15); border-radius:10px; padding:16px; }
+.do-box .box-title { color:var(--green); font-size:11px; font-weight:700; margin-bottom:10px; letter-spacing:1px; }
+.dont-box .box-title { color:var(--red); font-size:11px; font-weight:700; margin-bottom:10px; letter-spacing:1px; }
+.do-box pre,.dont-box pre { background:transparent; border:none; padding:0; font-size:11.5px; line-height:1.8; }
+
+/* ─── FLOW ─── */
+.flow-v { display:flex; flex-direction:column; gap:0; margin:16px 0; }
+.flow-step-h { display:flex; gap:14px; }
+.flow-line-v { width:2px; height:20px; background:var(--border); margin:2px 0 2px 19px; }
+.flow-circle {
+  width:40px; height:40px; border-radius:50%; border:2px solid;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fira Code',monospace; font-size:12px; font-weight:700;
+  flex-shrink:0; position:relative; z-index:1;
+}
+.flow-body { padding:8px 0 0 0; flex:1; }
+.flow-body h4 { font-size:13px; font-weight:700; margin-bottom:4px; }
+.flow-body p { font-size:12px; color:var(--muted2); line-height:1.6; font-weight:300; }
+
+/* ─── TABLE ─── */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+th{background:var(--surface2);padding:10px 14px;text-align:left;color:var(--react);font-size:11px;letter-spacing:0.5px;font-weight:600}
+td{padding:9px 14px;border-top:1px solid var(--border);color:#9899bb}
+tr:hover td{background:rgba(255,255,255,0.01)}
+
+/* ─── NAV ARROWS ─── */
+.nav-arrows { display:flex; gap:10px; margin-top:36px; padding-top:24px; border-top:1px solid var(--border); flex-wrap:wrap; }
+.btn-nav {
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--muted2); font-family:'Outfit',sans-serif; font-size:12px;
+  padding:9px 18px; border-radius:8px; cursor:pointer; transition:all 0.2s;
+}
+.btn-nav:hover{border-color:var(--react);color:var(--react)}
+.btn-nav.pri{background:var(--react);color:#000;border-color:var(--react);font-weight:700}
+.btn-nav.pri:hover{opacity:0.88}
+
+/* ─── PERF METER ─── */
+.perf-bar { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:14px; margin:8px 0; }
+.perf-label { display:flex; justify-content:space-between; font-size:11px; color:var(--muted2); margin-bottom:6px; }
+.perf-track { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.perf-fill { height:100%; border-radius:3px; }
+
+/* ─── CHECKLIST ─── */
+.checklist { list-style:none; display:flex; flex-direction:column; gap:6px; margin:14px 0; }
+.checklist li {
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:12.5px; color:#8889aa; line-height:1.6;
+}
+.checklist li::before { content:'✓'; color:var(--green); font-weight:700; margin-top:1px; flex-shrink:0; }
+.checklist li.warn::before { content:'⚠'; color:var(--yellow); }
+.checklist li.bad::before { content:'✗'; color:var(--red); }
+
+/* ─── HOOK TAG ─── */
+.htag {
+  display:inline-flex; align-items:center; gap:4px;
+  background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.2);
+  color:var(--yellow); font-family:'Fira Code',monospace;
+  font-size:11px; padding:2px 10px; border-radius:4px; margin:2px;
+}
+
+/* ─── HIGHLIGHT ─── */
+.hl {
+  background:rgba(97,218,251,0.05); border:1px solid rgba(97,218,251,0.15);
+  border-radius:8px; padding:14px 18px; font-size:12.5px; color:#7ab8c9;
+  line-height:1.7; margin:14px 0;
+}
+
+.pill {
+  display:inline-block; font-family:'Fira Code',monospace; font-size:10px;
+  padding:2px 8px; border-radius:4px; background:rgba(97,218,251,0.08);
+  border:1px solid rgba(97,218,251,0.15); color:var(--react); margin:2px;
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <div class="react-logo"></div>
+    <div>
+      <div class="sidebar-brand"><span>React</span> Mastery</div>
+      <div style="font-size:10px;color:var(--muted2);margin-top:1px">Zero → Interview Ready</div>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Foundation</div>
+    <div class="nav-item active" onclick="go('execution')"><span class="nav-num">01</span> How React Executes</div>
+    <div class="nav-item" onclick="go('jsx')"><span class="nav-num">02</span> JSX & Virtual DOM</div>
+    <div class="nav-item" onclick="go('components')"><span class="nav-num">03</span> Components & Props</div>
+    <div class="nav-item" onclick="go('state')"><span class="nav-num">04</span> State & Events</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Core Hooks</div>
+    <div class="nav-item" onclick="go('usestate')"><span class="nav-num">05</span> useState Deep Dive</div>
+    <div class="nav-item" onclick="go('useeffect')"><span class="nav-num">06</span> useEffect & Lifecycle</div>
+    <div class="nav-item" onclick="go('useref')"><span class="nav-num">07</span> useRef & useMemo & useCallback</div>
+    <div class="nav-item" onclick="go('usecontext')"><span class="nav-num">08</span> useContext & State Mgmt</div>
+    <div class="nav-item" onclick="go('customhooks')"><span class="nav-num">09</span> Custom Hooks</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Intermediate</div>
+    <div class="nav-item" onclick="go('patterns')"><span class="nav-num">10</span> Component Patterns</div>
+    <div class="nav-item" onclick="go('forms')"><span class="nav-num">11</span> Forms & Validation</div>
+    <div class="nav-item" onclick="go('async')"><span class="nav-num">12</span> Async, API & Error Handling</div>
+    <div class="nav-item" onclick="go('routing')"><span class="nav-num">13</span> Routing & Code Splitting</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Advanced</div>
+    <div class="nav-item" onclick="go('optimization')"><span class="nav-num">14</span> Performance & Optimization</div>
+    <div class="nav-item" onclick="go('architecture')"><span class="nav-num">15</span> Clean Architecture</div>
+    <div class="nav-item" onclick="go('testing')"><span class="nav-num">16</span> Testing Best Practices</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Interview Prep</div>
+    <div class="nav-item" onclick="go('interview1')"><span class="nav-num">17</span> Interview Q&A — Core</div>
+    <div class="nav-item" onclick="go('interview2')"><span class="nav-num">18</span> Interview Q&A — Advanced</div>
+    <div class="nav-item" onclick="go('cheatsheet')"><span class="nav-num">19</span> Cheat Sheet & Patterns</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">react / <span id="curSection">execution</span></div>
+      <div class="section-badge badge-beginner" id="curBadge">Foundation</div>
+    </div>
+    <div class="topbar-right">
+      <div class="prog-wrap">
+        <div class="prog-label" id="progLabel">1 / 19</div>
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:5%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ════════════════════════════════
+  01 · HOW REACT EXECUTES
+════════════════════════════════ -->
+<div id="sec-execution" class="section active">
+  <div class="sec-header">
+    <div class="sec-eyebrow">01 · Foundation</div>
+    <div class="sec-title">How React Executes</div>
+    <div class="sec-desc">Before writing a component, understand what React actually does under the hood. This is what separates good devs from great ones.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚛️ What IS React?</div>
+    <div class="card-body">React is a <strong style="color:#fff">UI library</strong> (not a framework) that lets you describe what your UI should look like at any given moment — and React figures out HOW to update the DOM efficiently.</div>
+    <div class="analogy">🎨 <strong>Analogy:</strong> Instead of manually painting over parts of a canvas (DOM manipulation), you describe the final painting and React's artist (reconciler) figures out the minimal brush strokes needed to get there.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 The React Execution Cycle</div>
+    <div class="flow-v">
+      <div class="flow-step-h">
+        <div><div class="flow-circle" style="border-color:var(--react);color:var(--react)">1</div><div class="flow-line-v"></div></div>
+        <div class="flow-body"><h4 style="color:var(--react)">You write JSX</h4><p>JSX is transformed to <code style="color:#aaa">React.createElement()</code> calls by Babel. Not real HTML — it's JavaScript objects.</p></div>
+      </div>
+      <div class="flow-step-h">
+        <div><div class="flow-circle" style="border-color:var(--yellow);color:var(--yellow)">2</div><div class="flow-line-v"></div></div>
+        <div class="flow-body"><h4 style="color:var(--yellow)">React creates a Virtual DOM</h4><p>A lightweight JS object tree representing your UI. Fast to create and compare.</p></div>
+      </div>
+      <div class="flow-step-h">
+        <div><div class="flow-circle" style="border-color:var(--purple);color:var(--purple)">3</div><div class="flow-line-v"></div></div>
+        <div class="flow-body"><h4 style="color:var(--purple)">Reconciliation (Diffing)</h4><p>React compares new Virtual DOM with previous one using a diffing algorithm. Finds minimum changes needed.</p></div>
+      </div>
+      <div class="flow-step-h">
+        <div><div class="flow-circle" style="border-color:var(--orange);color:var(--orange)">4</div><div class="flow-line-v"></div></div>
+        <div class="flow-body"><h4 style="color:var(--orange)">Commit Phase</h4><p>React Fiber applies the calculated changes to the real DOM in a single batch. Efficient!</p></div>
+      </div>
+      <div class="flow-step-h">
+        <div><div class="flow-circle" style="border-color:var(--green);color:var(--green)">5</div></div>
+        <div class="flow-body"><h4 style="color:var(--green)">Effects run</h4><p>useEffect callbacks run AFTER the DOM updates. Browser paints, then effects fire.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧵 React Fiber — React's Engine</div>
+    <div class="card-body">React 16+ uses <strong style="color:#fff">Fiber</strong> — a complete rewrite of the reconciler. Key capabilities:</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini"><div class="mini-title" style="color:var(--react)">Interruptible Rendering</div><div class="mini-body">Can pause, abort, or reuse work. Doesn't block the main thread on complex trees.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--purple)">Priority Scheduling</div><div class="mini-body">User interactions (click, type) get higher priority than background updates.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--green)">Concurrent Mode</div><div class="mini-body">Multiple state updates batched together. Prevents UI flickering and improves perceived speed.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--yellow)">Suspense & Transitions</div><div class="mini-body">Built on Fiber. Can defer rendering until data is ready without showing loading spinners unnecessarily.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔁 When Does React Re-render?</div>
+    <div class="card-body">Understanding re-renders is the key to performance. React re-renders a component when:</div>
+    <div class="checklist" style="margin-top:12px">
+      <li>Its <strong style="color:#fff">state changes</strong> (via useState, useReducer)</li>
+      <li>Its <strong style="color:#fff">props change</strong> (parent passes new values)</li>
+      <li>Its <strong style="color:#fff">context changes</strong> (useContext value updates)</li>
+      <li>Its <strong style="color:#fff">parent re-renders</strong> (even if props didn't change!)</li>
+      <li class="warn">forceUpdate() is called (class components)</li>
+    </div>
+    <div class="hl" style="margin-top:14px">💡 <strong>Key insight:</strong> By default, when a parent re-renders, ALL its children re-render too — even if their props didn't change. This is the main source of performance problems in React.</div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav pri" onclick="go('jsx')">Next: JSX & Virtual DOM →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  02 · JSX & VIRTUAL DOM
+════════════════════════════════ -->
+<div id="sec-jsx" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">02 · Foundation</div>
+    <div class="sec-title">JSX & Virtual DOM</div>
+    <div class="sec-desc">JSX is not HTML. Understanding what it compiles to explains why React works the way it does.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 JSX Transforms to JavaScript</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>JSX → What Babel compiles it to</span><span class="file-badge">transform</span></div>
+      <pre><span class="cmt">// What YOU write (JSX)</span>
+<span class="kw">const</span> <span class="var">element</span> = (
+  <span class="tag">&lt;div</span> <span class="prop">className</span>=<span class="str">"card"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h1</span> <span class="prop">style</span>=<span class="jsx">{{</span> <span class="prop">color</span>: <span class="str">'red'</span> <span class="jsx">}}</span><span class="tag">&gt;</span>Hello<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>World<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+);
+
+<span class="cmt">// What BABEL produces (old transform)</span>
+<span class="kw">const</span> <span class="var">element</span> = <span class="fn">React</span>.<span class="fn">createElement</span>(
+  <span class="str">"div"</span>, { <span class="prop">className</span>: <span class="str">"card"</span> },
+  <span class="fn">React</span>.<span class="fn">createElement</span>(<span class="str">"h1"</span>, { <span class="prop">style</span>: { <span class="prop">color</span>: <span class="str">'red'</span> } }, <span class="str">"Hello"</span>),
+  <span class="fn">React</span>.<span class="fn">createElement</span>(<span class="str">"p"</span>, <span class="bool">null</span>, <span class="str">"World"</span>)
+);
+
+<span class="cmt">// Result — a plain JS object (Virtual DOM node):</span>
+{
+  type: <span class="str">"div"</span>,
+  props: { className: <span class="str">"card"</span>, children: [
+    { type: <span class="str">"h1"</span>, props: { style: {color:<span class="str">'red'</span>}, children: <span class="str">"Hello"</span> }},
+    { type: <span class="str">"p"</span>,  props: { children: <span class="str">"World"</span> }}
+  ]}
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ JSX Rules Everyone Must Know</div>
+    <div class="do-dont">
+      <div class="do-box">
+        <div class="box-title">✅ DO</div>
+        <pre><span class="cmt">// Return ONE root element</span>
+<span class="kw">return</span> (
+  <span class="tag">&lt;div&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Title<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Text<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+);
+
+<span class="cmt">// Or use Fragment</span>
+<span class="kw">return</span> (
+  <span class="tag">&lt;&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Title<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Text<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/&gt;</span>
+);
+
+<span class="cmt">// className not class</span>
+<span class="tag">&lt;div</span> <span class="prop">className</span>=<span class="str">"box"</span><span class="tag">&gt;</span></pre>
+      </div>
+      <div class="dont-box">
+        <div class="box-title">❌ DON'T</div>
+        <pre><span class="cmt">// Multiple roots = ERROR</span>
+<span class="kw">return</span> (
+  <span class="tag">&lt;h1&gt;</span>Title<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Text<span class="tag">&lt;/p&gt;</span>
+);
+
+<span class="cmt">// class in JSX = warning</span>
+<span class="tag">&lt;div</span> <span class="prop">class</span>=<span class="str">"box"</span><span class="tag">&gt;</span>
+
+<span class="cmt">// Self-close all tags</span>
+<span class="tag">&lt;img</span> <span class="prop">src</span>=<span class="str">"x"</span><span class="tag">&gt;</span> <span class="cmt">← WRONG</span>
+<span class="tag">&lt;img</span> <span class="prop">src</span>=<span class="str">"x"</span> <span class="tag">/&gt;</span> <span class="cmt">← correct</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('execution')">← Back</button>
+    <button class="btn-nav pri" onclick="go('components')">Next: Components & Props →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  03 · COMPONENTS & PROPS
+════════════════════════════════ -->
+<div id="sec-components" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">03 · Foundation</div>
+    <div class="sec-title">Components & Props</div>
+    <div class="sec-desc">Everything in React is a component. Props are how data flows downward — always one-way.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧩 Components — The Building Blocks</div>
+    <div class="runner">
+      <div class="runner-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-file">Button.jsx</span></div>
+      <textarea class="runner-editor" id="ed-comp">// Functional component (modern standard)
+function Button({ label, color = "blue", onClick, disabled = false }) {
+  const style = `btn btn-${color}`;
+  return `<button class="${style}" ${disabled ? 'disabled' : ''}>
+  ${label}
+</button>`;
+}
+
+// Props destructuring with defaults
+function UserCard({ name, role = "User", avatar = "👤" }) {
+  return `[${avatar}] ${name} — ${role}`;
+}
+
+// Children prop
+function Card({ title, children }) {
+  return `=== ${title} ===\n${children}`;
+}
+
+// Test them
+console.log(Button({ label: "Click Me", color: "green" }));
+console.log(UserCard({ name: "Alice", role: "Admin", avatar: "👩‍💻" }));
+console.log(Card({ title: "Info", children: "Hello world" }));</textarea>
+      <div class="runner-actions">
+        <button class="btn-run" onclick="run('comp')">▶ Run</button>
+        <button class="btn-reset" onclick="clr('comp')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-comp">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📏 Props Rules & Patterns</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Props patterns</span></div>
+      <pre><span class="cmt">// 1. Prop spreading (careful — use selectively)</span>
+<span class="kw">const</span> <span class="var">btnProps</span> = { <span class="prop">label</span>: <span class="str">"Save"</span>, <span class="prop">type</span>: <span class="str">"submit"</span> };
+<span class="tag">&lt;Button</span> <span class="jsx">{...btnProps}</span> <span class="tag">/&gt;</span>
+
+<span class="cmt">// 2. Render props pattern</span>
+<span class="tag">&lt;DataFetcher</span>
+  <span class="prop">url</span>=<span class="str">"/api/users"</span>
+  <span class="prop">render</span>=<span class="jsx">{(data)</span> <span class="jsx">=&gt;</span> <span class="tag">&lt;UserList</span> <span class="prop">users</span>=<span class="jsx">{data}</span> <span class="tag">/&gt;}</span>
+<span class="tag">/&gt;</span>
+
+<span class="cmt">// 3. Component as prop</span>
+<span class="tag">&lt;Layout</span>
+  <span class="prop">header</span>=<span class="jsx">{&lt;Header /&gt;}</span>
+  <span class="prop">sidebar</span>=<span class="jsx">{&lt;Sidebar /&gt;}</span>
+  <span class="prop">footer</span>=<span class="jsx">{&lt;Footer /&gt;}</span>
+<span class="tag">/&gt;</span>
+
+<span class="cmt">// 4. PropTypes (runtime type checking)</span>
+<span class="kw">import</span> <span class="fn">PropTypes</span> <span class="kw">from</span> <span class="str">'prop-types'</span>;
+<span class="fn">Button</span>.<span class="prop">propTypes</span> = {
+  label: <span class="fn">PropTypes</span>.<span class="fn">string</span>.<span class="fn">isRequired</span>,
+  onClick: <span class="fn">PropTypes</span>.<span class="fn">func</span>,
+  disabled: <span class="fn">PropTypes</span>.<span class="fn">bool</span>,
+};</pre>
+    </div>
+    <div class="hl">⚛️ <strong>Rule:</strong> Props are <strong>read-only</strong>. Never mutate props directly. Data flows DOWN (parent → child). Events flow UP (child calls parent callback).</div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('jsx')">← Back</button>
+    <button class="btn-nav pri" onclick="go('state')">Next: State & Events →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  04 · STATE & EVENTS
+════════════════════════════════ -->
+<div id="sec-state" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">04 · Foundation</div>
+    <div class="sec-title">State & Events</div>
+    <div class="sec-desc">State is React's memory. When state changes, React re-renders to keep the UI in sync.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 useState — Component Memory</div>
+    <div class="runner">
+      <div class="runner-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-file">Counter.jsx (simulation)</span></div>
+      <textarea class="runner-editor" id="ed-state">// Simulating useState behavior
+function useState(initial) {
+  let state = initial;
+  const setState = (newVal) => {
+    state = typeof newVal === 'function' ? newVal(state) : newVal;
+    return state;
+  };
+  return [() => state, setState];
+}
+
+// Counter component simulation
+let [getCount, setCount] = useState(0);
+
+console.log("Initial:", getCount());
+
+setCount(1);
+console.log("After setCount(1):", getCount());
+
+// Functional update (use when new state depends on old)
+setCount(prev => prev + 10);
+console.log("After functional update:", getCount());
+
+// Object state - MUST spread
+let [getUser, setUser] = useState({ name: "Alice", age: 25 });
+setUser(prev => ({ ...prev, age: 26 }));  // spread old, override age
+console.log("Updated user:", JSON.stringify(getUser()));
+
+// Array state
+let [getTodos, setTodos] = useState(["Buy milk"]);
+setTodos(prev => [...prev, "Write code"]);  // new array!
+console.log("Todos:", getUser());</textarea>
+      <div class="runner-actions">
+        <button class="btn-run" onclick="run('state')">▶ Run</button>
+        <button class="btn-reset" onclick="clr('state')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-state">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Events in React</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Event handling patterns</span></div>
+      <pre><span class="cmt">// Synthetic Events — React wraps native events</span>
+<span class="kw">function</span> <span class="fn">Form</span>() {
+  <span class="kw">const</span> <span class="fn">handleSubmit</span> = (<span class="var">e</span>) => {
+    <span class="var">e</span>.<span class="fn">preventDefault</span>();   <span class="cmt">// same API as native</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">e</span>.<span class="prop">target</span>);
+  };
+
+  <span class="kw">const</span> <span class="fn">handleChange</span> = (<span class="var">e</span>) => {
+    <span class="fn">setValue</span>(<span class="var">e</span>.<span class="prop">target</span>.<span class="prop">value</span>);
+  };
+
+  <span class="cmt">// Passing arguments to handlers</span>
+  <span class="kw">const</span> <span class="fn">handleDelete</span> = (<span class="var">id</span>) => (<span class="var">e</span>) => {
+    <span class="fn">deleteItem</span>(<span class="var">id</span>);
+  };
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;form</span> <span class="prop">onSubmit</span>=<span class="jsx">{handleSubmit}</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;input</span> <span class="prop">onChange</span>=<span class="jsx">{handleChange}</span> <span class="tag">/&gt;</span>
+      <span class="tag">&lt;button</span> <span class="prop">onClick</span>=<span class="jsx">{handleDelete(item.id)}</span><span class="tag">&gt;</span>Delete<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/form&gt;</span>
+  );
+}</pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('components')">← Back</button>
+    <button class="btn-nav pri" onclick="go('usestate')">Next: useState Deep Dive →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  05 · USESTATE DEEP DIVE
+════════════════════════════════ -->
+<div id="sec-usestate" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">05 · Core Hooks</div>
+    <div class="sec-title">useState Deep Dive</div>
+    <div class="sec-desc">useState seems simple but has critical traps that trip up even experienced developers.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ The Stale State Trap</div>
+    <div class="do-dont">
+      <div class="dont-box">
+        <div class="box-title">❌ STALE CLOSURE BUG</div>
+        <pre><span class="kw">const</span> [<span class="var">count</span>, <span class="fn">setCount</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+<span class="cmt">// count is "frozen" at 0 in this closure</span>
+<span class="fn">setTimeout</span>(() => {
+  <span class="fn">setCount</span>(<span class="var">count</span> + <span class="num">1</span>); <span class="cmt">// always 1!</span>
+  <span class="fn">setCount</span>(<span class="var">count</span> + <span class="num">1</span>); <span class="cmt">// still 1!</span>
+}, <span class="num">1000</span>);</pre>
+      </div>
+      <div class="do-box">
+        <div class="box-title">✅ FUNCTIONAL UPDATE</div>
+        <pre><span class="kw">const</span> [<span class="var">count</span>, <span class="fn">setCount</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+<span class="cmt">// prev is always the LATEST state</span>
+<span class="fn">setTimeout</span>(() => {
+  <span class="fn">setCount</span>(<span class="var">prev</span> => <span class="var">prev</span> + <span class="num">1</span>); <span class="cmt">// 1 ✅</span>
+  <span class="fn">setCount</span>(<span class="var">prev</span> => <span class="var">prev</span> + <span class="num">1</span>); <span class="cmt">// 2 ✅</span>
+}, <span class="num">1000</span>);</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 useReducer — For Complex State</div>
+    <div class="runner">
+      <div class="runner-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-file">useReducer simulation</span></div>
+      <textarea class="runner-editor" id="ed-reducer">// useReducer is better when:
+// - state has multiple sub-values
+// - next state depends on previous
+// - state transitions have names
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'INCREMENT':
+      return { ...state, count: state.count + (action.by || 1) };
+    case 'DECREMENT':
+      return { ...state, count: state.count - 1 };
+    case 'RESET':
+      return { count: 0, history: [] };
+    case 'LOG':
+      return { ...state, history: [...state.history, state.count] };
+    default:
+      throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+
+// Simulate useReducer
+function useReducer(reducerFn, initial) {
+  let state = { ...initial };
+  const dispatch = (action) => {
+    state = reducerFn(state, action);
+    return state;
+  };
+  return [() => state, dispatch];
+}
+
+const [getState, dispatch] = useReducer(reducer, { count: 0, history: [] });
+
+dispatch({ type: 'INCREMENT' });
+dispatch({ type: 'INCREMENT', by: 5 });
+dispatch({ type: 'LOG' });
+dispatch({ type: 'DECREMENT' });
+
+console.log("Final state:", JSON.stringify(getState()));</textarea>
+      <div class="runner-actions">
+        <button class="btn-run" onclick="run('reducer')">▶ Run</button>
+        <button class="btn-reset" onclick="clr('reducer')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-reducer">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('state')">← Back</button>
+    <button class="btn-nav pri" onclick="go('useeffect')">Next: useEffect & Lifecycle →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  06 · USEEFFECT & LIFECYCLE
+════════════════════════════════ -->
+<div id="sec-useeffect" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">06 · Core Hooks</div>
+    <div class="sec-title">useEffect & Lifecycle</div>
+    <div class="sec-desc">useEffect replaces componentDidMount, componentDidUpdate, and componentWillUnmount — all in one hook.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 The 3 Lifecycle Modes</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>useEffect patterns</span></div>
+      <pre><span class="cmt">// 1. Runs after EVERY render (no deps array)</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Ran after every render"</span>);
+}); <span class="cmt">// ← no array = runs always</span>
+
+<span class="cmt">// 2. Runs ONCE on mount (empty deps array)</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="fn">fetchData</span>();          <span class="cmt">// componentDidMount</span>
+  <span class="kw">return</span> () => {
+    <span class="fn">cleanup</span>();           <span class="cmt">// componentWillUnmount</span>
+  };
+}, []); <span class="cmt">// ← empty array = mount only</span>
+
+<span class="cmt">// 3. Runs when specific values change</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="fn">fetchUser</span>(<span class="var">userId</span>);    <span class="cmt">// runs when userId changes</span>
+  <span class="kw">return</span> () => {
+    <span class="fn">cancelRequest</span>();    <span class="cmt">// cleanup previous request</span>
+  };
+}, [<span class="var">userId</span>]); <span class="cmt">// ← runs when userId changes</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚨 useEffect — Common Mistakes</div>
+    <div class="do-dont">
+      <div class="dont-box">
+        <div class="box-title">❌ INFINITE LOOP</div>
+        <pre><span class="cmt">// Object/array in deps = new ref every render</span>
+<span class="kw">const</span> <span class="var">options</span> = { <span class="prop">limit</span>: <span class="num">10</span> }; <span class="cmt">// new every render!</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="fn">fetch</span>(<span class="var">options</span>); <span class="cmt">// ← infinite loop!</span>
+}, [<span class="var">options</span>]);
+
+<span class="cmt">// setState in effect without condition</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="fn">setCount</span>(<span class="var">count</span> + <span class="num">1</span>); <span class="cmt">// infinite!</span>
+}, [<span class="var">count</span>]);</pre>
+      </div>
+      <div class="do-box">
+        <div class="box-title">✅ CORRECT PATTERNS</div>
+        <pre><span class="cmt">// Move object inside effect</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="kw">const</span> <span class="var">options</span> = { <span class="prop">limit</span>: <span class="num">10</span> };
+  <span class="fn">fetch</span>(<span class="var">options</span>); <span class="cmt">// ✅ stable</span>
+}, []);
+
+<span class="cmt">// Or useMemo for objects as deps</span>
+<span class="kw">const</span> <span class="var">options</span> = <span class="fn">useMemo</span>(
+  () => ({ <span class="prop">limit</span>: <span class="num">10</span> }),
+  []
+);</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔥 useEffect with Async — The Right Way</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Async in useEffect</span></div>
+      <pre><span class="cmt">// ❌ Wrong — useEffect callback can't be async</span>
+<span class="fn">useEffect</span>(<span class="kw">async</span> () => {
+  <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api'</span>); <span class="cmt">// don't do this</span>
+}, []);
+
+<span class="cmt">// ✅ Correct — define async inside, call it</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="kw">let</span> <span class="var">cancelled</span> = <span class="bool">false</span>;
+
+  <span class="kw">async function</span> <span class="fn">load</span>() {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> <span class="var">res</span>  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/data'</span>);
+      <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>();
+      <span class="kw">if</span> (!<span class="var">cancelled</span>) <span class="fn">setData</span>(<span class="var">data</span>); <span class="cmt">// ← race condition guard</span>
+    } <span class="kw">catch</span> (<span class="var">e</span>) {
+      <span class="kw">if</span> (!<span class="var">cancelled</span>) <span class="fn">setError</span>(<span class="var">e</span>);
+    }
+  }
+
+  <span class="fn">load</span>();
+  <span class="kw">return</span> () => { <span class="var">cancelled</span> = <span class="bool">true</span>; }; <span class="cmt">// cleanup</span>
+}, [<span class="var">id</span>]);</pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('usestate')">← Back</button>
+    <button class="btn-nav pri" onclick="go('useref')">Next: useRef, useMemo, useCallback →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  07 · USEREF / USEMEMO / USECALLBACK
+════════════════════════════════ -->
+<div id="sec-useref" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">07 · Core Hooks</div>
+    <div class="sec-title">useRef · useMemo · useCallback</div>
+    <div class="sec-desc">The performance hooks. Knowing when (and when NOT) to use these is a senior-level skill.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="htag">useRef</span> — Mutable Box That Doesn't Re-render</div>
+    <div class="card-body">useRef gives you a mutable container (.current) that persists across renders WITHOUT causing re-renders when changed.</div>
+    <div class="code-wrap" style="margin-top:14px">
+      <div class="code-header"><span>useRef patterns</span></div>
+      <pre><span class="cmt">// 1. DOM reference</span>
+<span class="kw">const</span> <span class="var">inputRef</span> = <span class="fn">useRef</span>(<span class="bool">null</span>);
+<span class="tag">&lt;input</span> <span class="prop">ref</span>=<span class="jsx">{inputRef}</span> <span class="tag">/&gt;</span>
+<span class="var">inputRef</span>.<span class="prop">current</span>.<span class="fn">focus</span>(); <span class="cmt">// ← imperative DOM access</span>
+
+<span class="cmt">// 2. Store previous value</span>
+<span class="kw">function</span> <span class="fn">usePrevious</span>(<span class="var">value</span>) {
+  <span class="kw">const</span> <span class="var">ref</span> = <span class="fn">useRef</span>();
+  <span class="fn">useEffect</span>(() => { <span class="var">ref</span>.<span class="prop">current</span> = <span class="var">value</span>; });
+  <span class="kw">return</span> <span class="var">ref</span>.<span class="prop">current</span>; <span class="cmt">// returns PREVIOUS render's value</span>
+}
+
+<span class="cmt">// 3. Store interval/timer IDs (no re-render needed)</span>
+<span class="kw">const</span> <span class="var">timerRef</span> = <span class="fn">useRef</span>(<span class="bool">null</span>);
+<span class="fn">useEffect</span>(() => {
+  <span class="var">timerRef</span>.<span class="prop">current</span> = <span class="fn">setInterval</span>(<span class="fn">tick</span>, <span class="num">1000</span>);
+  <span class="kw">return</span> () => <span class="fn">clearInterval</span>(<span class="var">timerRef</span>.<span class="prop">current</span>);
+}, []);</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="htag">useMemo</span> vs <span class="htag">useCallback</span></div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Memoization hooks</span></div>
+      <pre><span class="cmt">// useMemo — memoize a COMPUTED VALUE</span>
+<span class="kw">const</span> <span class="var">expensiveResult</span> = <span class="fn">useMemo</span>(() => {
+  <span class="kw">return</span> <span class="var">largeList</span>.<span class="fn">filter</span>(<span class="var">i</span> => <span class="var">i</span>.<span class="prop">active</span>).<span class="fn">sort</span>(...);
+}, [<span class="var">largeList</span>]); <span class="cmt">// only recomputes when largeList changes</span>
+
+<span class="cmt">// useCallback — memoize a FUNCTION REFERENCE</span>
+<span class="kw">const</span> <span class="fn">handleClick</span> = <span class="fn">useCallback</span>(() => {
+  <span class="fn">doSomething</span>(<span class="var">id</span>);
+}, [<span class="var">id</span>]); <span class="cmt">// same function reference if id didn't change</span>
+
+<span class="cmt">// When to use useCallback?</span>
+<span class="cmt">// ✅ Passing to React.memo'd child components</span>
+<span class="cmt">// ✅ As dependency in useEffect</span>
+<span class="cmt">// ❌ NOT for every function — has its own cost!</span></pre>
+    </div>
+    <div class="analogy">⚠️ <strong>The Overuse Trap:</strong> Don't wrap EVERYTHING in useMemo/useCallback. Each has overhead. Only use when: (1) computation is genuinely expensive, (2) preventing unnecessary re-renders of memoized children, (3) as stable references in dependency arrays.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧪 Decision Tree</div>
+    <table>
+      <tr><th>Hook</th><th>Returns</th><th>Use When</th></tr>
+      <tr><td><code style="color:var(--yellow)">useRef</code></td><td>Mutable .current</td><td>DOM access, timers, any mutable value that shouldn't trigger re-render</td></tr>
+      <tr><td><code style="color:var(--yellow)">useMemo</code></td><td>Cached value</td><td>Expensive calculation, stable object reference for deps</td></tr>
+      <tr><td><code style="color:var(--yellow)">useCallback</code></td><td>Stable function</td><td>Function passed to React.memo'd child or used in useEffect deps</td></tr>
+    </table>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('useeffect')">← Back</button>
+    <button class="btn-nav pri" onclick="go('usecontext')">Next: useContext & State Mgmt →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  08 · USECONTEXT & STATE MGMT
+════════════════════════════════ -->
+<div id="sec-usecontext" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">08 · Core Hooks</div>
+    <div class="sec-title">useContext & State Management</div>
+    <div class="sec-desc">Context solves prop drilling. But it's often overused — know when to use it vs external state managers.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌳 Prop Drilling Problem → Context Solution</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Context pattern</span></div>
+      <pre><span class="cmt">// 1. Create context</span>
+<span class="kw">const</span> <span class="cls">AuthContext</span> = <span class="fn">createContext</span>(<span class="bool">null</span>);
+
+<span class="cmt">// 2. Create Provider with value</span>
+<span class="kw">function</span> <span class="cls">AuthProvider</span>({ <span class="var">children</span> }) {
+  <span class="kw">const</span> [<span class="var">user</span>, <span class="fn">setUser</span>] = <span class="fn">useState</span>(<span class="bool">null</span>);
+  <span class="kw">const</span> <span class="fn">login</span>  = (<span class="var">creds</span>) => { <span class="cmt">/* ... */</span> };
+  <span class="kw">const</span> <span class="fn">logout</span> = ()      => <span class="fn">setUser</span>(<span class="bool">null</span>);
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;AuthContext.Provider</span> <span class="prop">value</span>=<span class="jsx">{{ user, login, logout }}</span><span class="tag">&gt;</span>
+      {<span class="var">children</span>}
+    <span class="tag">&lt;/AuthContext.Provider&gt;</span>
+  );
+}
+
+<span class="cmt">// 3. Custom hook for clean API</span>
+<span class="kw">function</span> <span class="fn">useAuth</span>() {
+  <span class="kw">const</span> <span class="var">ctx</span> = <span class="fn">useContext</span>(<span class="cls">AuthContext</span>);
+  <span class="kw">if</span> (!<span class="var">ctx</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">"useAuth must be inside AuthProvider"</span>);
+  <span class="kw">return</span> <span class="var">ctx</span>;
+}
+
+<span class="cmt">// 4. Use anywhere in the tree</span>
+<span class="kw">function</span> <span class="cls">Navbar</span>() {
+  <span class="kw">const</span> { <span class="var">user</span>, <span class="fn">logout</span> } = <span class="fn">useAuth</span>();
+  <span class="kw">return</span> <span class="tag">&lt;div&gt;</span>Hello {<span class="var">user</span>.<span class="prop">name</span>} <span class="tag">&lt;button</span> <span class="prop">onClick</span>=<span class="jsx">{logout}</span><span class="tag">&gt;</span>Logout<span class="tag">&lt;/button&gt;&lt;/div&gt;</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 When to Use What?</div>
+    <table>
+      <tr><th>Solution</th><th>Best For</th><th>Avoid When</th></tr>
+      <tr><td style="color:var(--green)">useState / props</td><td>Local component state, simple parent-child</td><td>Deep nesting, many components need same data</td></tr>
+      <tr><td style="color:var(--react)">Context</td><td>Auth, theme, locale — rarely changing global data</td><td>Frequently updating state (causes re-renders)</td></tr>
+      <tr><td style="color:var(--purple)">Zustand / Jotai</td><td>Client state that changes often</td><td>Server state (use React Query instead)</td></tr>
+      <tr><td style="color:var(--yellow)">React Query / SWR</td><td>Server/async state, caching, sync</td><td>Pure UI state (use useState)</td></tr>
+      <tr><td style="color:var(--orange)">Redux Toolkit</td><td>Large apps, complex state logic</td><td>Small apps — overkill!</td></tr>
+    </table>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('useref')">← Back</button>
+    <button class="btn-nav pri" onclick="go('customhooks')">Next: Custom Hooks →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  09 · CUSTOM HOOKS
+════════════════════════════════ -->
+<div id="sec-customhooks" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">09 · Core Hooks</div>
+    <div class="sec-title">Custom Hooks</div>
+    <div class="sec-desc">Custom hooks are the best way to share stateful logic across components. They're just functions that start with "use".</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🪝 Building Custom Hooks</div>
+    <div class="runner">
+      <div class="runner-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-file">hooks/useFetch.js (simulation)</span></div>
+      <textarea class="runner-editor" id="ed-hooks">// Custom hook: useFetch
+function useFetch(url) {
+  // In real React: useState + useEffect + useCallback
+  let state = { data: null, loading: true, error: null };
+
+  // Simulate fetch
+  try {
+    if (!url) throw new Error("URL required");
+    if (url.includes('error')) throw new Error("404 Not Found");
+    state = { data: { id: 1, name: "Alice" }, loading: false, error: null };
+  } catch(e) {
+    state = { data: null, loading: false, error: e.message };
+  }
+
+  return state;
+}
+
+// Custom hook: useLocalStorage
+function useLocalStorage(key, initial) {
+  let value = initial;
+  const setValue = (newVal) => {
+    value = newVal;
+    console.log(`localStorage.setItem("${key}", "${newVal}")`);
+  };
+  return [value, setValue];
+}
+
+// Custom hook: useDebounce
+function useDebounce(value, delay) {
+  console.log(`Debouncing "${value}" for ${delay}ms`);
+  return value; // simplified — real version uses useState + useEffect + setTimeout
+}
+
+// Usage
+const { data, loading, error } = useFetch("https://api.example.com/user");
+console.log("Fetch result:", JSON.stringify({ data, loading, error }));
+
+const [theme, setTheme] = useLocalStorage("theme", "dark");
+console.log("Current theme:", theme);
+setTheme("light");
+
+const debounced = useDebounce("search query", 300);
+console.log("Debounced:", debounced);</textarea>
+      <div class="runner-actions">
+        <button class="btn-run" onclick="run('hooks')">▶ Run</button>
+        <button class="btn-reset" onclick="clr('hooks')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-hooks">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 Essential Custom Hooks to Know</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-title" style="color:var(--react)">useDebounce(value, delay)</div><div class="mini-body">Delays state update. Perfect for search inputs to avoid API call on every keystroke.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">useLocalStorage(key, init)</div><div class="mini-body">State that persists to localStorage. Synced across tabs.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">useOnClickOutside(ref, fn)</div><div class="mini-body">Fires callback when user clicks outside a referenced element. Perfect for modals/dropdowns.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">useWindowSize()</div><div class="mini-body">Returns {width, height} and updates on resize. Clean responsive logic.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">usePrevious(value)</div><div class="mini-body">Returns the value from the previous render. Useful for animations and comparisons.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">useIsOnline()</div><div class="mini-body">Returns true/false based on navigator.onLine. Listens to online/offline events.</div></div>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('usecontext')">← Back</button>
+    <button class="btn-nav pri" onclick="go('patterns')">Next: Component Patterns →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  10 · COMPONENT PATTERNS
+════════════════════════════════ -->
+<div id="sec-patterns" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">10 · Intermediate</div>
+    <div class="sec-title">Component Patterns</div>
+    <div class="sec-desc">Design patterns that solve recurring problems in React — the ones interviewers love to ask about.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏗️ The Essential Patterns</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Compound Component Pattern</span></div>
+      <pre><span class="cmt">// Used by: Radix UI, Headless UI, Reach UI</span>
+<span class="kw">function</span> <span class="cls">Select</span>({ <span class="var">children</span>, <span class="var">value</span>, <span class="fn">onChange</span> }) {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;SelectContext.Provider</span> <span class="prop">value</span>=<span class="jsx">{{ value, onChange }}</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;div</span> <span class="prop">className</span>=<span class="str">"select"</span><span class="tag">&gt;</span>{<span class="var">children</span>}<span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;/SelectContext.Provider&gt;</span>
+  );
+}
+<span class="cls">Select</span>.<span class="cls">Option</span> = <span class="kw">function</span>({ <span class="var">value</span>, <span class="var">children</span> }) {
+  <span class="kw">const</span> { <span class="fn">onChange</span> } = <span class="fn">useContext</span>(<span class="cls">SelectContext</span>);
+  <span class="kw">return</span> <span class="tag">&lt;div</span> <span class="prop">onClick</span>=<span class="jsx">{() =&gt; onChange(value)}</span><span class="tag">&gt;</span>{<span class="var">children</span>}<span class="tag">&lt;/div&gt;</span>;
+};
+
+<span class="cmt">// Clean API for users:</span>
+<span class="tag">&lt;Select</span> <span class="prop">value</span>=<span class="jsx">{val}</span> <span class="prop">onChange</span>=<span class="jsx">{setVal}</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;Select.Option</span> <span class="prop">value</span>=<span class="str">"a"</span><span class="tag">&gt;</span>Option A<span class="tag">&lt;/Select.Option&gt;</span>
+  <span class="tag">&lt;Select.Option</span> <span class="prop">value</span>=<span class="str">"b"</span><span class="tag">&gt;</span>Option B<span class="tag">&lt;/Select.Option&gt;</span>
+<span class="tag">&lt;/Select&gt;</span></pre>
+    </div>
+    <div class="code-wrap" style="margin-top:16px">
+      <div class="code-header"><span>HOC Pattern (Higher-Order Components)</span></div>
+      <pre><span class="cmt">// A function that takes a component and returns an enhanced component</span>
+<span class="kw">function</span> <span class="fn">withAuth</span>(<span class="cls">WrappedComponent</span>) {
+  <span class="kw">return function</span> <span class="cls">AuthenticatedComponent</span>(<span class="var">props</span>) {
+    <span class="kw">const</span> { <span class="var">user</span> } = <span class="fn">useAuth</span>();
+    <span class="kw">if</span> (!<span class="var">user</span>) <span class="kw">return</span> <span class="tag">&lt;Redirect</span> <span class="prop">to</span>=<span class="str">"/login"</span> <span class="tag">/&gt;</span>;
+    <span class="kw">return</span> <span class="tag">&lt;</span><span class="cls">WrappedComponent</span> <span class="jsx">{...props}</span> <span class="prop">user</span>=<span class="jsx">{user}</span> <span class="tag">/&gt;</span>;
+  };
+}
+
+<span class="kw">const</span> <span class="cls">ProtectedDashboard</span> = <span class="fn">withAuth</span>(<span class="cls">Dashboard</span>);
+<span class="cmt">// Now use &lt;ProtectedDashboard /&gt; anywhere</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ React.memo & Optimization Patterns</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>React.memo</span></div>
+      <pre><span class="cmt">// React.memo — prevents re-render if props didn't change</span>
+<span class="kw">const</span> <span class="cls">ExpensiveChild</span> = <span class="fn">React</span>.<span class="fn">memo</span>(<span class="kw">function</span> <span class="cls">Child</span>({ <span class="var">name</span>, <span class="fn">onClick</span> }) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Child rendered"</span>);
+  <span class="kw">return</span> <span class="tag">&lt;div</span> <span class="prop">onClick</span>=<span class="jsx">{onClick}</span><span class="tag">&gt;</span>{<span class="var">name</span>}<span class="tag">&lt;/div&gt;</span>;
+});
+
+<span class="kw">function</span> <span class="cls">Parent</span>() {
+  <span class="kw">const</span> [<span class="var">count</span>, <span class="fn">setCount</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+  <span class="cmt">// ❌ New function reference every render — memo won't help!</span>
+  <span class="kw">const</span> <span class="fn">handleClick</span> = () => <span class="fn">doSomething</span>();
+
+  <span class="cmt">// ✅ Stable reference — memo WILL skip re-render</span>
+  <span class="kw">const</span> <span class="fn">handleClick</span> = <span class="fn">useCallback</span>(() => <span class="fn">doSomething</span>(), []);
+
+  <span class="kw">return</span> <span class="tag">&lt;ExpensiveChild</span> <span class="prop">name</span>=<span class="str">"Alice"</span> <span class="prop">onClick</span>=<span class="jsx">{handleClick}</span> <span class="tag">/&gt;</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('customhooks')">← Back</button>
+    <button class="btn-nav pri" onclick="go('forms')">Next: Forms & Validation →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  11 · FORMS
+════════════════════════════════ -->
+<div id="sec-forms" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">11 · Intermediate</div>
+    <div class="sec-title">Forms & Validation</div>
+    <div class="sec-desc">Controlled vs uncontrolled, React Hook Form, Zod validation — the complete picture.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎛️ Controlled vs Uncontrolled</div>
+    <div class="do-dont">
+      <div class="do-box">
+        <div class="box-title">✅ CONTROLLED (React owns value)</div>
+        <pre><span class="kw">const</span> [<span class="var">email</span>, <span class="fn">setEmail</span>] = <span class="fn">useState</span>(<span class="str">""</span>);
+
+<span class="tag">&lt;input</span>
+  <span class="prop">value</span>=<span class="jsx">{email}</span>
+  <span class="prop">onChange</span>=<span class="jsx">{e =&gt; setEmail(e.target.value)}</span>
+<span class="tag">/&gt;</span>
+
+<span class="cmt">// ✅ Can validate on change
+// ✅ Can reset programmatically
+// ✅ Single source of truth</span></pre>
+      </div>
+      <div class="dont-box">
+        <div class="box-title">⚠️ UNCONTROLLED (DOM owns value)</div>
+        <pre><span class="kw">const</span> <span class="var">emailRef</span> = <span class="fn">useRef</span>();
+
+<span class="tag">&lt;input</span> <span class="prop">ref</span>=<span class="jsx">{emailRef}</span> <span class="tag">/&gt;</span>
+
+<span class="cmt">// Access on submit only:
+// emailRef.current.value
+// ⚠️ Less React-idiomatic
+// ✅ Good for file inputs
+// ✅ Integrating with non-React</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 React Hook Form — Industry Standard</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>React Hook Form + Zod</span></div>
+      <pre><span class="kw">import</span> { <span class="fn">useForm</span> }           <span class="kw">from</span> <span class="str">'react-hook-form'</span>;
+<span class="kw">import</span> { <span class="fn">zodResolver</span> }      <span class="kw">from</span> <span class="str">'@hookform/resolvers/zod'</span>;
+<span class="kw">import</span> { <span class="var">z</span> }               <span class="kw">from</span> <span class="str">'zod'</span>;
+
+<span class="cmt">// 1. Define schema</span>
+<span class="kw">const</span> <span class="var">schema</span> = <span class="var">z</span>.<span class="fn">object</span>({
+  email: <span class="var">z</span>.<span class="fn">string</span>().<span class="fn">email</span>(<span class="str">"Invalid email"</span>),
+  password: <span class="var">z</span>.<span class="fn">string</span>().<span class="fn">min</span>(<span class="num">8</span>, <span class="str">"Min 8 chars"</span>),
+  age: <span class="var">z</span>.<span class="fn">number</span>().<span class="fn">min</span>(<span class="num">18</span>).<span class="fn">max</span>(<span class="num">100</span>),
+});
+
+<span class="cmt">// 2. useForm with resolver</span>
+<span class="kw">const</span> { <span class="var">register</span>, <span class="fn">handleSubmit</span>, <span class="var">formState</span>: { <span class="var">errors</span> } }
+  = <span class="fn">useForm</span>({ <span class="prop">resolver</span>: <span class="fn">zodResolver</span>(<span class="var">schema</span>) });
+
+<span class="cmt">// 3. Use in JSX</span>
+<span class="tag">&lt;form</span> <span class="prop">onSubmit</span>=<span class="jsx">{handleSubmit(onSubmit)}</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="jsx">{...register(</span><span class="str">'email'</span><span class="jsx">)}</span> <span class="tag">/&gt;</span>
+  {<span class="var">errors</span>.<span class="prop">email</span> &amp;&amp; <span class="tag">&lt;p&gt;</span>{<span class="var">errors</span>.<span class="prop">email</span>.<span class="prop">message</span>}<span class="tag">&lt;/p&gt;</span>}
+<span class="tag">&lt;/form&gt;</span>
+<span class="cmt">// ✅ No re-renders on change (uses refs under hood)
+// ✅ Built-in validation + Zod/Yup support
+// ✅ Great performance</span></pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('patterns')">← Back</button>
+    <button class="btn-nav pri" onclick="go('async')">Next: Async, API & Error Handling →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  12 · ASYNC & API
+════════════════════════════════ -->
+<div id="sec-async" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">12 · Intermediate</div>
+    <div class="sec-title">Async, API & Error Handling</div>
+    <div class="sec-desc">Data fetching patterns, loading/error states, Error Boundaries, React Query — the full picture.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 Data Fetching — The Correct Pattern</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Complete async component</span></div>
+      <pre><span class="kw">function</span> <span class="cls">UserProfile</span>({ <span class="var">userId</span> }) {
+  <span class="kw">const</span> [<span class="var">state</span>, <span class="fn">setState</span>] = <span class="fn">useState</span>({
+    <span class="prop">data</span>: <span class="bool">null</span>, <span class="prop">loading</span>: <span class="bool">true</span>, <span class="prop">error</span>: <span class="bool">null</span>
+  });
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="fn">setState</span>({ <span class="prop">data</span>: <span class="bool">null</span>, <span class="prop">loading</span>: <span class="bool">true</span>, <span class="prop">error</span>: <span class="bool">null</span> });
+    <span class="kw">let</span> <span class="var">aborted</span> = <span class="bool">false</span>;
+    <span class="kw">const</span> <span class="var">controller</span> = <span class="kw">new</span> <span class="fn">AbortController</span>();
+
+    <span class="fn">fetch</span>(<span class="str">`/api/users/<span class="jsx">${userId}</span>`</span>, { <span class="prop">signal</span>: <span class="var">controller</span>.<span class="prop">signal</span> })
+      .<span class="fn">then</span>(<span class="var">r</span> => <span class="var">r</span>.<span class="fn">json</span>())
+      .<span class="fn">then</span>(<span class="var">data</span> => {
+        <span class="kw">if</span> (!<span class="var">aborted</span>) <span class="fn">setState</span>({ <span class="prop">data</span>, <span class="prop">loading</span>: <span class="bool">false</span>, <span class="prop">error</span>: <span class="bool">null</span> });
+      })
+      .<span class="fn">catch</span>(<span class="var">err</span> => {
+        <span class="kw">if</span> (!<span class="var">aborted</span>) <span class="fn">setState</span>({ <span class="prop">data</span>: <span class="bool">null</span>, <span class="prop">loading</span>: <span class="bool">false</span>, <span class="prop">error</span>: <span class="var">err</span> });
+      });
+
+    <span class="kw">return</span> () => { <span class="var">aborted</span> = <span class="bool">true</span>; <span class="var">controller</span>.<span class="fn">abort</span>(); };
+  }, [<span class="var">userId</span>]);
+
+  <span class="kw">if</span> (<span class="var">state</span>.<span class="prop">loading</span>) <span class="kw">return</span> <span class="tag">&lt;Spinner /&gt;</span>;
+  <span class="kw">if</span> (<span class="var">state</span>.<span class="prop">error</span>)   <span class="kw">return</span> <span class="tag">&lt;Error</span> <span class="prop">msg</span>=<span class="jsx">{state.error.message}</span> <span class="tag">/&gt;</span>;
+  <span class="kw">return</span> <span class="tag">&lt;Profile</span> <span class="prop">user</span>=<span class="jsx">{state.data}</span> <span class="tag">/&gt;</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚀 React Query — The Industry Standard for Server State</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>React Query (TanStack Query)</span></div>
+      <pre><span class="cmt">// Replaces: loading state, error state, refetch, caching, stale</span>
+<span class="kw">function</span> <span class="cls">UserProfile</span>({ <span class="var">userId</span> }) {
+  <span class="kw">const</span> { <span class="var">data</span>, <span class="var">isLoading</span>, <span class="var">error</span>, <span class="fn">refetch</span> } = <span class="fn">useQuery</span>({
+    <span class="prop">queryKey</span>: [<span class="str">'user'</span>, <span class="var">userId</span>],
+    <span class="prop">queryFn</span>: () => <span class="fn">fetchUser</span>(<span class="var">userId</span>),
+    <span class="prop">staleTime</span>: <span class="num">5</span> * <span class="num">60</span> * <span class="num">1000</span>, <span class="cmt">// 5 min cache</span>
+    <span class="prop">retry</span>: <span class="num">3</span>,
+  });
+
+  <span class="cmt">// Mutations</span>
+  <span class="kw">const</span> <span class="var">mutation</span> = <span class="fn">useMutation</span>({
+    <span class="prop">mutationFn</span>: <span class="fn">updateUser</span>,
+    <span class="prop">onSuccess</span>: () => <span class="var">queryClient</span>.<span class="fn">invalidateQueries</span>([<span class="str">'user'</span>]),
+  });
+}
+<span class="cmt">// ✅ Auto caching  ✅ Background refetch  ✅ Deduplication
+// ✅ Optimistic updates  ✅ Devtools  ✅ SSR support</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛡️ Error Boundaries</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>ErrorBoundary class component</span></div>
+      <pre><span class="cmt">// Error boundaries must be CLASS components (for now)</span>
+<span class="kw">class</span> <span class="cls">ErrorBoundary</span> <span class="kw">extends</span> <span class="cls">React.Component</span> {
+  <span class="fn">constructor</span>(<span class="var">props</span>) {
+    <span class="kw">super</span>(<span class="var">props</span>);
+    <span class="kw">this</span>.<span class="var">state</span> = { <span class="prop">hasError</span>: <span class="bool">false</span>, <span class="prop">error</span>: <span class="bool">null</span> };
+  }
+
+  <span class="kw">static</span> <span class="fn">getDerivedStateFromError</span>(<span class="var">error</span>) {
+    <span class="kw">return</span> { <span class="prop">hasError</span>: <span class="bool">true</span>, <span class="prop">error</span> };
+  }
+
+  <span class="fn">componentDidCatch</span>(<span class="var">error</span>, <span class="var">info</span>) {
+    <span class="fn">logToSentry</span>(<span class="var">error</span>, <span class="var">info</span>); <span class="cmt">// send to error tracker</span>
+  }
+
+  <span class="fn">render</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="var">state</span>.<span class="prop">hasError</span>) <span class="kw">return</span> <span class="kw">this</span>.<span class="var">props</span>.<span class="var">fallback</span>;
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="var">props</span>.<span class="var">children</span>;
+  }
+}
+
+<span class="cmt">// Wrap any component tree:</span>
+<span class="tag">&lt;ErrorBoundary</span> <span class="prop">fallback</span>=<span class="jsx">{&lt;ErrorPage /&gt;}</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;App /&gt;</span>
+<span class="tag">&lt;/ErrorBoundary&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('forms')">← Back</button>
+    <button class="btn-nav pri" onclick="go('routing')">Next: Routing & Code Splitting →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  13 · ROUTING
+════════════════════════════════ -->
+<div id="sec-routing" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">13 · Intermediate</div>
+    <div class="sec-title">Routing & Code Splitting</div>
+    <div class="sec-desc">React Router v6 patterns, protected routes, lazy loading, Suspense — building real multi-page apps.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗺️ React Router v6 — Modern Patterns</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>App.jsx — Route structure</span></div>
+      <pre><span class="kw">import</span> { <span class="fn">createBrowserRouter</span>, <span class="fn">RouterProvider</span> } <span class="kw">from</span> <span class="str">'react-router-dom'</span>;
+
+<span class="cmt">// Lazy load pages — split bundles</span>
+<span class="kw">const</span> <span class="cls">Dashboard</span> = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./pages/Dashboard'</span>));
+<span class="kw">const</span> <span class="cls">Profile</span>   = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./pages/Profile'</span>));
+
+<span class="kw">const</span> <span class="var">router</span> = <span class="fn">createBrowserRouter</span>([
+  {
+    <span class="prop">path</span>: <span class="str">"/"</span>,
+    <span class="prop">element</span>: <span class="tag">&lt;Layout /&gt;</span>,
+    <span class="prop">errorElement</span>: <span class="tag">&lt;NotFound /&gt;</span>,
+    <span class="prop">children</span>: [
+      { <span class="prop">index</span>: <span class="bool">true</span>, <span class="prop">element</span>: <span class="tag">&lt;Home /&gt;</span> },
+      {
+        <span class="prop">path</span>: <span class="str">"dashboard"</span>,
+        <span class="prop">element</span>: <span class="tag">&lt;ProtectedRoute&gt;&lt;Dashboard /&gt;&lt;/ProtectedRoute&gt;</span>,
+        <span class="prop">loader</span>: <span class="fn">dashboardLoader</span>, <span class="cmt">// prefetch data</span>
+      },
+      { <span class="prop">path</span>: <span class="str">"profile/:id"</span>, <span class="prop">element</span>: <span class="tag">&lt;Profile /&gt;</span> },
+    ],
+  },
+]);
+
+<span class="cmt">// Protected Route component</span>
+<span class="kw">function</span> <span class="cls">ProtectedRoute</span>({ <span class="var">children</span> }) {
+  <span class="kw">const</span> { <span class="var">user</span> } = <span class="fn">useAuth</span>();
+  <span class="kw">return</span> <span class="var">user</span>
+    ? <span class="var">children</span>
+    : <span class="tag">&lt;Navigate</span> <span class="prop">to</span>=<span class="str">"/login"</span> <span class="prop">replace</span> <span class="tag">/&gt;</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Code Splitting with Suspense</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Lazy loading</span></div>
+      <pre><span class="kw">import</span> { <span class="fn">lazy</span>, <span class="fn">Suspense</span> } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cmt">// Only loads when component is actually rendered</span>
+<span class="kw">const</span> <span class="cls">HeavyChart</span> = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./HeavyChart'</span>));
+
+<span class="kw">function</span> <span class="cls">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tag">&lt;Suspense</span> <span class="prop">fallback</span>=<span class="jsx">{&lt;LoadingSpinner /&gt;}</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;HeavyChart /&gt;</span>  <span class="cmt">// loaded in separate chunk</span>
+    <span class="tag">&lt;/Suspense&gt;</span>
+  );
+}
+<span class="cmt">// Result: main bundle stays small
+// HeavyChart.chunk.js only loads when needed</span></pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('async')">← Back</button>
+    <button class="btn-nav pri" onclick="go('optimization')">Next: Performance & Optimization →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  14 · OPTIMIZATION
+════════════════════════════════ -->
+<div id="sec-optimization" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">14 · Advanced</div>
+    <div class="sec-title">Performance & Optimization</div>
+    <div class="sec-desc">Real optimization strategies — profiling, memoization, virtualization, bundle splitting. What actually matters.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 Step 1: Profile Before Optimizing</div>
+    <div class="card-body">The golden rule: <strong style="color:#fff">Never optimize blindly.</strong> Use React DevTools Profiler to find actual bottlenecks first.</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini"><div class="mini-title" style="color:var(--react)">React DevTools Profiler</div><div class="mini-body">Records which components rendered and how long they took. Shows "why rendered" per component.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">Chrome Performance Tab</div><div class="mini-body">Find long tasks blocking the main thread. Identify layout thrashing and paint costs.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Optimization Checklist</div>
+    <div class="checklist">
+      <li><strong style="color:#fff">List virtualization</strong> — Use react-window or react-virtual for long lists (1000+ items). Renders only visible rows.</li>
+      <li><strong style="color:#fff">React.memo + useCallback</strong> — Prevent child re-renders when parent updates unrelated state.</li>
+      <li><strong style="color:#fff">Code splitting</strong> — Lazy load routes and heavy components. Keeps initial bundle small.</li>
+      <li><strong style="color:#fff">Image optimization</strong> — Lazy load images (loading="lazy"), use WebP, serve correct sizes.</li>
+      <li><strong style="color:#fff">Avoid anonymous functions in JSX</strong> — <code style="color:var(--react)">onClick={() => fn(id)}</code> creates new function every render. Wrap in useCallback.</li>
+      <li><strong style="color:#fff">State colocation</strong> — Move state as close to where it's used as possible. Reduces re-render scope.</li>
+      <li><strong style="color:#fff">useTransition</strong> — Mark non-urgent updates. Keeps UI responsive during heavy renders.</li>
+      <li class="warn"><strong style="color:#fff">Don't overuse useMemo/useCallback</strong> — Memoization has its own overhead. Only when genuinely needed.</li>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏎️ Advanced: useTransition & useDeferredValue</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>React 18 Concurrent Features</span></div>
+      <pre><span class="cmt">// useTransition — mark state updates as non-urgent</span>
+<span class="kw">const</span> [<span class="var">isPending</span>, <span class="fn">startTransition</span>] = <span class="fn">useTransition</span>();
+
+<span class="kw">function</span> <span class="fn">handleSearch</span>(<span class="var">q</span>) {
+  <span class="fn">setQuery</span>(<span class="var">q</span>);                <span class="cmt">// urgent: update input immediately</span>
+  <span class="fn">startTransition</span>(() => {
+    <span class="fn">setResults</span>(<span class="fn">search</span>(<span class="var">q</span>));   <span class="cmt">// non-urgent: can be interrupted</span>
+  });
+}
+
+<span class="cmt">// useDeferredValue — defer expensive re-renders</span>
+<span class="kw">const</span> <span class="var">deferredQuery</span> = <span class="fn">useDeferredValue</span>(<span class="var">query</span>);
+<span class="cmt">// deferredQuery lags behind query
+// Heavy component only re-renders when browser is idle</span>
+<span class="tag">&lt;HeavyResultsList</span> <span class="prop">query</span>=<span class="jsx">{deferredQuery}</span> <span class="tag">/&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📦 Bundle Optimization</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Import strategies</span></div>
+      <pre><span class="cmt">// ❌ Imports ENTIRE library (huge bundle)</span>
+<span class="kw">import</span> _ <span class="kw">from</span> <span class="str">'lodash'</span>;
+<span class="kw">import</span> { <span class="fn">format</span> } <span class="kw">from</span> <span class="str">'date-fns'</span>; <span class="cmt">// ← this is actually fine (tree-shaken)</span>
+
+<span class="cmt">// ✅ Cherry-pick (for libraries without tree-shaking)</span>
+<span class="kw">import</span> <span class="fn">debounce</span> <span class="kw">from</span> <span class="str">'lodash/debounce'</span>;
+
+<span class="cmt">// Analyze your bundle:</span>
+<span class="cmt">// npx vite-bundle-visualizer</span>
+<span class="cmt">// npx source-map-explorer 'build/static/js/*.js'</span>
+
+<span class="cmt">// Preload critical routes</span>
+<span class="kw">const</span> <span class="cls">Dashboard</span> = <span class="fn">lazy</span>(() =>
+  <span class="kw">import</span>(<span class="str">/* webpackPreload: true */</span> <span class="str">'./Dashboard'</span>)
+);</pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('routing')">← Back</button>
+    <button class="btn-nav pri" onclick="go('architecture')">Next: Clean Architecture →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  15 · ARCHITECTURE
+════════════════════════════════ -->
+<div id="sec-architecture" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">15 · Advanced</div>
+    <div class="sec-title">Clean Architecture & Structure</div>
+    <div class="sec-desc">How to structure large React apps so they scale. The folder structure and patterns used in production apps.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📁 Production Folder Structure</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Feature-based structure (recommended)</span></div>
+      <pre><span class="str">src/</span>
+├── <span class="str">app/</span>                    <span class="cmt"># App setup (router, providers, store)</span>
+│   ├── <span class="str">App.tsx</span>
+│   └── <span class="str">providers.tsx</span>       <span class="cmt"># All context providers</span>
+│
+├── <span class="str">features/</span>              <span class="cmt"># Feature modules (main code)</span>
+│   ├── <span class="str">auth/</span>
+│   │   ├── <span class="str">components/</span>    <span class="cmt"># LoginForm, AuthGuard</span>
+│   │   ├── <span class="str">hooks/</span>         <span class="cmt"># useAuth, useLogin</span>
+│   │   ├── <span class="str">api/</span>           <span class="cmt"># login.ts, logout.ts</span>
+│   │   ├── <span class="str">types/</span>         <span class="cmt"># User, AuthState</span>
+│   │   └── <span class="str">index.ts</span>       <span class="cmt"># Public API (barrel export)</span>
+│   └── <span class="str">dashboard/</span>
+│       └── ...
+│
+├── <span class="str">components/</span>             <span class="cmt"># Shared UI components</span>
+│   ├── <span class="str">ui/</span>               <span class="cmt"># Button, Input, Modal (dumb)</span>
+│   └── <span class="str">layout/</span>           <span class="cmt"># Header, Sidebar, Layout</span>
+│
+├── <span class="str">hooks/</span>                  <span class="cmt"># Shared custom hooks</span>
+├── <span class="str">lib/</span>                    <span class="cmt"># External lib configs (axios, queryClient)</span>
+├── <span class="str">utils/</span>                  <span class="cmt"># Pure utility functions</span>
+└── <span class="str">types/</span>                  <span class="cmt"># Global TypeScript types</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Best Practices Checklist</div>
+    <div class="checklist">
+      <li><strong style="color:#fff">Single Responsibility</strong> — Each component does ONE thing. If a component needs multiple sections of logic, split it.</li>
+      <li><strong style="color:#fff">Smart vs Dumb Components</strong> — "Container" components handle logic/state. "Presentational" components just render.</li>
+      <li><strong style="color:#fff">Barrel exports</strong> — Use index.ts to expose feature's public API. Internal structure stays private.</li>
+      <li><strong style="color:#fff">Co-locate files</strong> — Keep styles, tests, and hooks next to the component they serve.</li>
+      <li><strong style="color:#fff">TypeScript everywhere</strong> — Type your props, API responses, and state. Catches bugs at compile time.</li>
+      <li><strong style="color:#fff">Abstract API calls</strong> — Never call fetch() directly in components. Use a service layer or React Query.</li>
+      <li class="warn"><strong style="color:#fff">Avoid deeply nested state</strong> — Flatten state structure. Deep nesting = complex updates = bugs.</li>
+      <li class="bad"><strong style="color:#fff">Never put logic in JSX</strong> — Extract conditional renders and maps to named variables or functions.</li>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('optimization')">← Back</button>
+    <button class="btn-nav pri" onclick="go('testing')">Next: Testing →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  16 · TESTING
+════════════════════════════════ -->
+<div id="sec-testing" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">16 · Advanced</div>
+    <div class="sec-title">Testing Best Practices</div>
+    <div class="sec-desc">Testing React with Vitest, React Testing Library, and Playwright. What to test and what not to.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧪 The Testing Trophy</div>
+    <div class="g3">
+      <div class="mini"><div class="mini-title" style="color:var(--green)">Unit Tests</div><div class="mini-body">Pure functions, utility logic, custom hooks. Fast. Isolated.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--react)">Integration Tests ⭐</div><div class="mini-body">Components + interactions. The most valuable. Use React Testing Library.</div></div>
+      <div class="mini"><div class="mini-title" style="color:var(--purple)">E2E Tests</div><div class="mini-body">Full user flows in real browser. Cypress or Playwright. Slow but ultimate confidence.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ React Testing Library — The Right Way</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>LoginForm.test.tsx</span></div>
+      <pre><span class="kw">import</span> { <span class="fn">render</span>, <span class="fn">screen</span>, <span class="fn">userEvent</span> } <span class="kw">from</span> <span class="str">'@testing-library/react'</span>;
+
+<span class="fn">describe</span>(<span class="str">'LoginForm'</span>, () => {
+  <span class="fn">it</span>(<span class="str">'submits credentials when form is filled'</span>, <span class="kw">async</span> () => {
+    <span class="kw">const</span> <span class="fn">mockLogin</span> = <span class="fn">jest</span>.<span class="fn">fn</span>();
+    <span class="fn">render</span>(<span class="tag">&lt;LoginForm</span> <span class="prop">onLogin</span>=<span class="jsx">{mockLogin}</span> <span class="tag">/&gt;</span>);
+
+    <span class="cmt">// ✅ Query by role/label — like a user would see it</span>
+    <span class="kw">await</span> <span class="fn">userEvent</span>.<span class="fn">type</span>(
+      <span class="fn">screen</span>.<span class="fn">getByLabelText</span>(<span class="str">/email/i</span>), <span class="str">'alice@test.com'</span>
+    );
+    <span class="kw">await</span> <span class="fn">userEvent</span>.<span class="fn">type</span>(
+      <span class="fn">screen</span>.<span class="fn">getByLabelText</span>(<span class="str">/password/i</span>), <span class="str">'password123'</span>
+    );
+    <span class="kw">await</span> <span class="fn">userEvent</span>.<span class="fn">click</span>(<span class="fn">screen</span>.<span class="fn">getByRole</span>(<span class="str">'button'</span>, { <span class="prop">name</span>: <span class="str">/sign in/i</span> }));
+
+    <span class="fn">expect</span>(<span class="fn">mockLogin</span>).<span class="fn">toHaveBeenCalledWith</span>({
+      email: <span class="str">'alice@test.com'</span>, password: <span class="str">'password123'</span>
+    });
+  });
+});
+<span class="cmt">// Key principle: test behavior, not implementation</span>
+<span class="cmt">// Don't test: state values, className, internal refs</span>
+<span class="cmt">// Do test: what the user sees and can interact with</span></pre>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('architecture')">← Back</button>
+    <button class="btn-nav pri" onclick="go('interview1')">Next: Interview Q&A →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  17 · INTERVIEW Q&A CORE
+════════════════════════════════ -->
+<div id="sec-interview1" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">17 · Interview Prep</div>
+    <div class="sec-title">Interview Q&A — Core</div>
+    <div class="sec-desc">The most common React interview questions — answered the way senior engineers answer them.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">What is the Virtual DOM and how does React's diffing algorithm work?</div>
+    <div class="iq-a">The Virtual DOM is a lightweight JS object representation of the real DOM. When state changes, React creates a new Virtual DOM tree and compares it to the previous one using a diffing algorithm. React uses two heuristics: (1) elements of different types produce different trees, (2) <code>key</code> props identify which list items changed. This makes diffing O(n) instead of O(n³). After diffing, React batches the minimal set of DOM changes and applies them in the commit phase.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">What is reconciliation? What triggers a re-render?</div>
+    <div class="iq-a">Reconciliation is the process of comparing the new Virtual DOM with the previous one and calculating the minimum DOM changes needed. A re-render is triggered when: (1) state changes via <code>setState</code> or <code>useReducer</code>, (2) props received from parent change, (3) context value changes, (4) parent component re-renders. Importantly, React re-renders all children of a re-rendering component by default — even if their props didn't change. This is why <code>React.memo</code> exists.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">Explain useState and why state updates are asynchronous (batched)</div>
+    <div class="iq-a">In React 18+, ALL state updates are automatically batched — even inside async callbacks and setTimeout. This means multiple <code>setState</code> calls in the same event handler only trigger ONE re-render. State updates are asynchronous because React schedules them through its batching mechanism for performance. This is why you should use functional updates (<code>setState(prev => prev + 1)</code>) when new state depends on old state — the callback always receives the most current state, avoiding stale closure bugs.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">What is prop drilling and how do you solve it?</div>
+    <div class="iq-a">Prop drilling is passing data through multiple component layers just to reach a deeply nested component that needs it. Solutions in order of preference: (1) <strong>Component composition</strong> — restructure components to avoid the need, (2) <strong>React Context</strong> — for global, rarely-changing data like auth/theme, (3) <strong>State management library</strong> (Zustand, Redux) — for complex, frequently-updating shared state. Context is NOT always the right answer — it re-renders all consumers when the value changes.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">When would you use useReducer over useState?</div>
+    <div class="iq-a">Use <code>useReducer</code> when: (1) state has multiple related sub-values that change together, (2) next state depends on the previous state in complex ways, (3) state transitions have descriptive names (like Redux actions), (4) you want to co-locate update logic away from the component. <code>useState</code> is simpler for independent values. A good rule: if you find yourself writing multiple related <code>setState</code> calls for one logical "action", reach for <code>useReducer</code>.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🎯 Must Know</div>
+    <div class="iq-q">What are Keys in React? Why are they important?</div>
+    <div class="iq-a">Keys are special props that help React identify which items in a list have changed, been added, or removed. Without keys, React re-renders the entire list on any change. With stable keys, React can reuse existing DOM nodes. Key rules: (1) Must be unique among siblings, (2) Must be stable (don't use array index if list can reorder — causes bugs with component state), (3) Must be consistent across renders. Use database IDs as keys whenever possible.</div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('testing')">← Back</button>
+    <button class="btn-nav pri" onclick="go('interview2')">Next: Advanced Interview Q&A →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  18 · INTERVIEW Q&A ADVANCED
+════════════════════════════════ -->
+<div id="sec-interview2" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">18 · Interview Prep</div>
+    <div class="sec-title">Interview Q&A — Advanced</div>
+    <div class="sec-desc">Senior/lead level questions — the ones that separate good candidates from great ones.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Senior Level</div>
+    <div class="iq-q">Explain React Fiber and Concurrent Mode</div>
+    <div class="iq-a">React Fiber is a complete rewrite of React's reconciler (released in React 16). It converts the rendering tree into a linked list of "fiber nodes" that can be paused, aborted, and resumed. This enables Concurrent Mode (React 18) which can render multiple versions of the UI simultaneously, interrupt in-progress renders for more urgent updates, and use time-slicing to break up long renders into smaller chunks. Practical features built on Fiber: <code>useTransition</code>, <code>useDeferredValue</code>, <code>Suspense</code>, and streaming SSR.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Senior Level</div>
+    <div class="iq-q">How do you prevent unnecessary re-renders? What are the tradeoffs?</div>
+    <div class="iq-a">Strategies: (1) <code>React.memo</code> — memoizes component, skips re-render if props are shallowly equal. Needs <code>useCallback</code> for function props to work. (2) <code>useMemo</code> — memoizes expensive computed values. (3) <code>useCallback</code> — stable function references. (4) State colocation — don't lift state higher than needed. (5) Context splitting — separate frequently and rarely changing contexts. Tradeoffs: memoization adds memory overhead and comparison cost. Only optimize after profiling. The biggest wins usually come from architecture (colocation, splitting) not memoization.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Senior Level</div>
+    <div class="iq-q">What's the difference between controlled and uncontrolled components? When use each?</div>
+    <div class="iq-a">Controlled: React owns the value via state. Every change goes through setState. Gives full control: validation on change, programmatic reset, derived state. Use for most form inputs. Uncontrolled: DOM owns the value, accessed via ref. Simpler but less flexible. Use for: file inputs (can't be controlled), integrating with non-React code, performance-critical forms (React Hook Form uses uncontrolled internally for this reason — no re-render on every keystroke).</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Senior Level</div>
+    <div class="iq-q">How does useEffect's dependency array work? What is the closure problem?</div>
+    <div class="iq-a">useEffect captures values from the render scope in a closure. The dependency array tells React when to re-run the effect. The "stale closure" problem occurs when an effect captures a value at render time, but that value changes in a later render — the effect still holds the old value. Solutions: (1) Include all used values in the deps array (ESLint exhaustive-deps rule helps), (2) Use functional updates for state, (3) Use <code>useRef</code> to hold mutable values that shouldn't re-trigger the effect, (4) Move objects/functions inside the effect to avoid reference instability.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Senior Level</div>
+    <div class="iq-q">How would you architect state management for a large application?</div>
+    <div class="iq-a">Separate state by type: (1) <strong>Server state</strong> (API data, cache, sync) → React Query/SWR. Never duplicate in local state. (2) <strong>Client UI state</strong> (modals, filters, selections) → useState or Zustand. (3) <strong>URL state</strong> (pagination, filters that should be shareable) → search params. (4) <strong>Form state</strong> → React Hook Form. (5) <strong>Global rarely-changing state</strong> (auth, theme) → Context. The most common mistake is using Redux or Context for server state — React Query makes this category disappear.</div>
+  </div>
+
+  <div class="interview-q">
+    <div class="iq-label">🔥 Coding Round</div>
+    <div class="iq-q">Implement a debounce hook / useFetch / useLocalStorage</div>
+    <div class="runner" style="margin-top:10px">
+      <div class="runner-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-file">interview-hooks.js</span></div>
+      <textarea class="runner-editor" id="ed-interview">// ─── useDebounce ────────────────────────────────
+function useDebounce(value, delay) {
+  // In React: useState + useEffect + setTimeout
+  // Returns debounced value — updates only after 'delay' ms of no changes
+  let debounced = value;
+  const update = (newVal) => {
+    clearTimeout(useDebounce._timer);
+    useDebounce._timer = setTimeout(() => { debounced = newVal; }, delay);
+  };
+  return { debounced, update };
+}
+
+// ─── deep clone util (interview favorite) ───────
+function deepClone(obj) {
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(deepClone);
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, deepClone(v)])
+  );
+}
+
+const original = { a: 1, b: { c: 2 }, d: [3, 4] };
+const clone = deepClone(original);
+clone.b.c = 99;
+console.log("Original b.c:", original.b.c); // 2 (not mutated)
+console.log("Clone b.c:", clone.b.c);       // 99
+
+// ─── Flatten nested array (common coding Q) ─────
+const flatten = arr =>
+  arr.reduce((acc, val) =>
+    Array.isArray(val) ? acc.concat(flatten(val)) : acc.concat(val), []
+  );
+
+console.log(flatten([1, [2, [3, [4]], 5]]));
+
+// ─── Compose functions ───────────────────────────
+const compose = (...fns) => x => fns.reduceRight((v, f) => f(v), x);
+const pipe    = (...fns) => x => fns.reduce((v, f) => f(v), x);
+
+const transform = pipe(
+  x => x * 2,
+  x => x + 1,
+  x => `Result: ${x}`
+);
+console.log(transform(5)); // "Result: 11"</textarea>
+      <div class="runner-actions">
+        <button class="btn-run" onclick="run('interview')">▶ Run</button>
+        <button class="btn-reset" onclick="clr('interview')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-interview">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('interview1')">← Back</button>
+    <button class="btn-nav pri" onclick="go('cheatsheet')">Next: Cheat Sheet →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+  19 · CHEAT SHEET
+════════════════════════════════ -->
+<div id="sec-cheatsheet" class="section">
+  <div class="sec-header">
+    <div class="sec-eyebrow">19 · Reference</div>
+    <div class="sec-title">Cheat Sheet & Quick Reference</div>
+    <div class="sec-desc">Everything condensed. Your go-to reference before an interview or PR review.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🪝 Hooks Quick Reference</div>
+    <table>
+      <tr><th>Hook</th><th>Purpose</th><th>Key Rule</th></tr>
+      <tr><td><span class="htag">useState</span></td><td>Local state</td><td>Use functional update when new state depends on old</td></tr>
+      <tr><td><span class="htag">useReducer</span></td><td>Complex state logic</td><td>Better than useState for related state values</td></tr>
+      <tr><td><span class="htag">useEffect</span></td><td>Side effects</td><td>Always include all dependencies; clean up subscriptions</td></tr>
+      <tr><td><span class="htag">useRef</span></td><td>DOM access / mutable values</td><td>Mutating .current does NOT trigger re-render</td></tr>
+      <tr><td><span class="htag">useMemo</span></td><td>Expensive computed values</td><td>Only when genuinely expensive to compute</td></tr>
+      <tr><td><span class="htag">useCallback</span></td><td>Stable function reference</td><td>Needed when function is dep of useEffect or passed to memo'd child</td></tr>
+      <tr><td><span class="htag">useContext</span></td><td>Consume context</td><td>All consumers re-render when context value changes</td></tr>
+      <tr><td><span class="htag">useTransition</span></td><td>Non-urgent updates</td><td>Keeps UI responsive during heavy state updates</td></tr>
+      <tr><td><span class="htag">useDeferredValue</span></td><td>Defer expensive renders</span></td><td>Alternative to useTransition for prop-based deferral</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Performance Cheat Sheet</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>When to use what</span></div>
+      <pre><span class="cmt">// PREVENT RE-RENDERS</span>
+<span class="fn">React</span>.<span class="fn">memo</span>(<span class="cls">Component</span>)          <span class="cmt">// skip re-render if props same</span>
+<span class="fn">useCallback</span>(<span class="var">fn</span>, [<span class="var">deps</span>])       <span class="cmt">// stable fn for memo'd children</span>
+<span class="fn">useMemo</span>(() => <span class="var">value</span>, [<span class="var">deps</span>]) <span class="cmt">// stable value/obj for deps/memo</span>
+
+<span class="cmt">// LONG LISTS</span>
+<span class="kw">import</span> { <span class="fn">FixedSizeList</span> } <span class="kw">from</span> <span class="str">'react-window'</span>; <span class="cmt">// virtualize</span>
+
+<span class="cmt">// HEAVY RENDERS</span>
+<span class="fn">startTransition</span>(() => <span class="fn">setHeavyState</span>())   <span class="cmt">// non-urgent</span>
+<span class="fn">useDeferredValue</span>(<span class="var">heavyProp</span>)            <span class="cmt">// defer prop</span>
+
+<span class="cmt">// BUNDLE SIZE</span>
+<span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./Page'</span>))            <span class="cmt">// code split</span>
+<span class="kw">import</span> <span class="fn">fn</span> <span class="kw">from</span> <span class="str">'lib/fn'</span>               <span class="cmt">// cherry-pick</span>
+
+<span class="cmt">// ALWAYS PROFILE FIRST!</span>
+<span class="cmt">// React DevTools Profiler → find bottlenecks first</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚦 State Management Decision Tree</div>
+    <div class="code-wrap">
+      <div class="code-header"><span>What to use</span></div>
+      <pre><span class="kw">Is it server/async data?</span>
+  → YES → <span class="cls">React Query</span> / <span class="cls">SWR</span>
+
+<span class="kw">Is it local to one component?</span>
+  → YES → <span class="fn">useState</span> / <span class="fn">useReducer</span>
+
+<span class="kw">Is it shared across many components?</span>
+  → Rarely changes (theme, auth)?
+      → YES → <span class="fn">Context</span> + <span class="fn">useState</span>
+  → Changes often (filters, UI state)?
+      → <span class="cls">Zustand</span> / <span class="cls">Jotai</span>
+  → Large app, complex logic, team?
+      → <span class="cls">Redux Toolkit</span>
+
+<span class="kw">Should it survive page refresh?</span>
+  → YES → <span class="fn">localStorage</span> / URL params</pre>
+    </div>
+  </div>
+
+  <div class="card" style="background:rgba(97,218,251,0.04);border-color:rgba(97,218,251,0.2)">
+    <div class="card-title" style="color:var(--react)">🎉 You're Interview Ready!</div>
+    <div class="card-body">
+      You've covered: <strong style="color:#fff">React internals → JSX → Components → State → All Hooks → Patterns → Forms → Async → Routing → Performance → Architecture → Testing → 12 Interview Q&A</strong><br><br>
+      <span style="color:var(--muted2)">Every section has live examples and real code. Go back and experiment — that's the fastest path to mastery.</span>
+    </div>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="btn-nav" onclick="go('interview2')">← Back</button>
+    <button class="btn-nav pri" onclick="go('execution')">↑ Back to Start</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+const SECTIONS = ['execution','jsx','components','state','usestate','useeffect','useref','usecontext','customhooks','patterns','forms','async','routing','optimization','architecture','testing','interview1','interview2','cheatsheet'];
+const TITLES = {
+  execution:'execution',jsx:'jsx',components:'components',state:'state',
+  usestate:'usestate',useeffect:'useeffect',useref:'useref',
+  usecontext:'usecontext',customhooks:'customhooks',patterns:'patterns',
+  forms:'forms',async:'async',routing:'routing',optimization:'optimization',
+  architecture:'architecture',testing:'testing',
+  interview1:'interview1',interview2:'interview2',cheatsheet:'cheatsheet'
+};
+const BADGES = {
+  execution:'Foundation',jsx:'Foundation',components:'Foundation',state:'Foundation',
+  usestate:'Core Hooks',useeffect:'Core Hooks',useref:'Core Hooks',usecontext:'Core Hooks',customhooks:'Core Hooks',
+  patterns:'Intermediate',forms:'Intermediate',async:'Intermediate',routing:'Intermediate',
+  optimization:'Advanced',architecture:'Advanced',testing:'Advanced',
+  interview1:'Interview',interview2:'Interview',cheatsheet:'Reference'
+};
+const BADGE_CLASSES = {
+  Foundation:'badge-beginner',['Core Hooks']:'badge-intermediate',
+  Intermediate:'badge-intermediate',Advanced:'badge-advanced',
+  Interview:'badge-interview',Reference:'badge-perf'
+};
+
+function go(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') === `go('${id}')`) n.classList.add('active');
+  });
+
+  const idx = SECTIONS.indexOf(id);
+  document.getElementById('curSection').textContent = id;
+  document.getElementById('progLabel').textContent = `${idx+1} / ${SECTIONS.length}`;
+  document.getElementById('progFill').style.width = `${((idx+1)/SECTIONS.length)*100}%`;
+
+  const badge = BADGES[id] || 'Foundation';
+  const badgeEl = document.getElementById('curBadge');
+  badgeEl.textContent = badge;
+  badgeEl.className = 'section-badge ' + (BADGE_CLASSES[badge] || 'badge-beginner');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function run(id) {
+  const code = document.getElementById('ed-' + id)?.value;
+  if (!code) return;
+  const out = document.getElementById('out-' + id);
+  const lines = [];
+  const _log = console.log, _err = console.error, _warn = console.warn;
+  const _time = console.time, _timeEnd = console.timeEnd;
+  const timers = {};
+
+  const fmt = (v) => {
+    if (v === null) return 'null';
+    if (v === undefined) return 'undefined';
+    if (typeof v === 'object') { try { return JSON.stringify(v,null,0); } catch{return String(v);} }
+    return String(v);
+  };
+
+  console.log  = (...a) => lines.push({t:'ok',  s: a.map(fmt).join(' ')});
+  console.error= (...a) => lines.push({t:'err', s: a.map(fmt).join(' ')});
+  console.warn = (...a) => lines.push({t:'warn',s: a.map(fmt).join(' ')});
+  console.time = (l)    => { timers[l] = performance.now(); };
+  console.timeEnd=(l)   => lines.push({t:'inf', s:`${l}: ${(performance.now()-(timers[l]||0)).toFixed(3)}ms`});
+
+  try { new Function(code)(); }
+  catch(e) { lines.push({t:'err', s:'⚠ '+e.message}); }
+
+  console.log=_log; console.error=_err; console.warn=_warn;
+  console.time=_time; console.timeEnd=_timeEnd;
+
+  out.innerHTML = lines.length
+    ? lines.map(l => `<span class="${l.t}">${esc(l.s)}</span>\n`).join('')
+    : '<span style="color:var(--muted)">// No output</span>';
+}
+
+function clr(id) {
+  const el = document.getElementById('out-' + id);
+  if (el) el.innerHTML = '<span style="color:var(--muted)">// Cleared</span>';
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

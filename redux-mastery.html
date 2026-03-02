@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redux Mastery — Zero to Interview Ready</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Fraunces:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080d;
+  --s1:#0d0e16;
+  --s2:#111220;
+  --s3:#16172a;
+  --border:#1d1e30;
+  --redux:#764abc;
+  --rtk:#7c3aed;
+  --rtk2:#a78bfa;
+  --green:#22c55e;
+  --red:#ef4444;
+  --yellow:#eab308;
+  --cyan:#06b6d4;
+  --orange:#f97316;
+  --pink:#ec4899;
+  --text:#dde1f5;
+  --muted:#3f4166;
+  --muted2:#6b6f9a;
+  --white:#f0f2ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Mono',monospace;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(118,74,188,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 80% 80%, rgba(124,58,237,0.06) 0%, transparent 55%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+aside{
+  width:280px;background:var(--s1);
+  border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;
+  overflow-y:auto;z-index:100;
+  display:flex;flex-direction:column;
+}
+aside::-webkit-scrollbar{width:3px}
+aside::-webkit-scrollbar-thumb{background:var(--border)}
+
+.side-top{
+  padding:18px 20px 16px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--s1);z-index:2;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--redux),var(--rtk));
+  border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0;
+}
+.brand-name{font-family:'Fraunces',serif;font-size:15px;font-weight:800;color:var(--white);line-height:1.1}
+.brand-sub{font-size:9px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+
+.nav-section{padding:12px 0 4px}
+.nav-section-hd{
+  font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);padding:0 20px;margin-bottom:4px;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-section-hd::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.ni{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 20px;cursor:pointer;font-size:11.5px;
+  color:var(--muted2);transition:all .15s;
+  border-left:2px solid transparent;
+  font-family:'IBM Plex Mono',monospace;
+}
+.ni:hover{color:var(--text);background:rgba(255,255,255,.02)}
+.ni.on{color:var(--rtk2);border-left-color:var(--rtk2);background:rgba(124,58,237,.06)}
+.ni-n{
+  font-size:9px;color:var(--muted);
+  background:var(--s2);padding:1px 6px;border-radius:3px;flex-shrink:0;
+}
+
+/* ── MAIN ── */
+.main{margin-left:280px;flex:1;position:relative;z-index:1}
+
+.topbar{
+  background:rgba(13,14,22,.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  height:50px;padding:0 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:99;
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-path{font-size:10.5px;color:var(--muted2)}
+.tb-path em{color:var(--rtk2);font-style:normal}
+.tb-badge{
+  font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+}
+.bg-redux{background:rgba(118,74,188,.1);color:#a78bfa;border:1px solid rgba(118,74,188,.2)}
+.bg-rtk{background:rgba(124,58,237,.1);color:var(--rtk2);border:1px solid rgba(124,58,237,.2)}
+.bg-rtkq{background:rgba(6,182,212,.1);color:var(--cyan);border:1px solid rgba(6,182,212,.2)}
+.bg-arch{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.bg-int{background:rgba(234,179,8,.1);color:var(--yellow);border:1px solid rgba(234,179,8,.2)}
+
+.tb-right{display:flex;align-items:center;gap:12px}
+.prog-txt{font-size:10px;color:var(--muted2)}
+.prog-bar{width:140px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--redux),var(--rtk2));border-radius:2px;transition:width .4s}
+
+/* ── CONTENT ── */
+.content{max-width:920px;margin:0 auto;padding:40px 32px 120px}
+
+.sec{display:none}
+.sec.on{display:block;animation:rise .28s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-eye{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--rtk2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-eye::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(124,58,237,.3),transparent)}
+.sec-title{font-family:'Fraunces',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--white);line-height:1.1;margin-bottom:10px}
+.sec-desc{font-size:12.5px;color:var(--muted2);line-height:1.8;font-weight:300;max-width:640px;margin-bottom:32px}
+
+/* ── CARDS ── */
+.card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:14px;padding:22px 24px;margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(124,58,237,.35),transparent);
+}
+.card-t{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif}
+.card-b{font-size:12px;color:#8890bb;line-height:1.8;font-weight:300}
+
+/* ── CODE ── */
+.code-hd{
+  background:var(--s2);border:1px solid var(--border);
+  border-bottom:none;border-radius:10px 10px 0 0;
+  padding:8px 16px;display:flex;align-items:center;justify-content:space-between;
+  font-size:10px;color:var(--muted2);
+}
+.file-tag{
+  background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);
+  color:var(--rtk2);font-size:10px;padding:2px 8px;border-radius:4px;
+}
+pre{
+  background:#040508;border:1px solid var(--border);border-radius:10px;
+  padding:18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+  font-size:12px;line-height:1.9;
+}
+.code-hd+pre{border-top:none;border-radius:0 0 10px 10px}
+
+/* syntax */
+.kw{color:#c792ea}.str{color:#c3e88d}.num{color:#f78c6c}
+.fn{color:#82aaff}.cmt{color:#2e3058;font-style:italic}
+.var{color:#89ddff}.cls{color:#ffcb6b}
+.prop{color:#f07178}.bool{color:#f78c6c}
+.tag{color:#89ddff}.redux{color:#a78bfa}
+
+/* ── RUNNER ── */
+.runner{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;margin:16px 0;
+}
+.runner-hd{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:8px 14px;display:flex;align-items:center;gap:7px;
+}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.runner-fn{font-size:10px;color:var(--muted2);margin-left:4px}
+.runner-ed{
+  width:100%;min-height:100px;background:#020306;border:none;outline:none;
+  color:#c3e88d;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  padding:14px;resize:vertical;line-height:1.85;
+}
+.runner-ft{
+  padding:9px 14px;display:flex;gap:8px;
+  border-top:1px solid var(--border);background:var(--s1);align-items:center;
+}
+.btn-run{
+  background:var(--rtk2);color:#000;border:none;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  padding:6px 18px;border-radius:6px;cursor:pointer;transition:all .2s;
+}
+.btn-run:hover{opacity:.85;transform:translateY(-1px)}
+.btn-clr{
+  background:transparent;color:var(--muted2);border:1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .2s;
+}
+.btn-clr:hover{color:var(--text);border-color:#333}
+.runner-out{
+  background:#020204;min-height:48px;padding:12px 14px;
+  font-size:11px;color:var(--muted2);border-top:1px solid var(--border);
+  white-space:pre-wrap;line-height:1.7;
+}
+.ok{color:#22c55e}.err{color:#ef4444}.warn{color:#eab308}.inf{color:#06b6d4}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:760px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .main{margin-left:0}
+  aside{transform:translateX(-100%)}
+}
+.mini{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.mini-t{font-size:11px;font-weight:700;margin-bottom:6px;letter-spacing:.3px;font-family:'Fraunces',serif}
+.mini-b{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+
+/* ── ANALOGY ── */
+.note{
+  background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.15);
+  border-radius:8px;padding:14px 18px;font-size:12px;color:#c49800;line-height:1.7;margin:14px 0;
+}
+.tip{
+  background:rgba(6,182,212,.05);border:1px solid rgba(6,182,212,.15);
+  border-radius:8px;padding:14px 18px;font-size:12px;color:#0891b2;line-height:1.7;margin:14px 0;
+}
+.danger{
+  background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);
+  border-radius:8px;padding:14px 18px;font-size:12px;color:#dc2626;line-height:1.7;margin:14px 0;
+}
+
+/* ── DO/DONT ── */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.do-c{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:10px;padding:16px}
+.dn-c{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:16px}
+.do-c .dt{color:var(--green);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.dn-c .dt{color:var(--red);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.do-c pre,.dn-c pre{background:transparent;border:none;padding:0;font-size:11px;line-height:1.85}
+
+/* ── INTERVIEW CARDS ── */
+.iq{
+  background:rgba(234,179,8,.04);border:1px solid rgba(234,179,8,.15);
+  border-radius:10px;padding:18px 20px;margin-bottom:14px;
+}
+.iq-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;font-weight:700}
+.iq-q{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:10px;font-family:'Fraunces',serif}
+.iq-a{font-size:12px;color:#8890bb;line-height:1.8;font-weight:300}
+.iq-a code{color:var(--rtk2);background:rgba(124,58,237,.1);padding:1px 6px;border-radius:3px;font-size:11px}
+
+/* ── FLOW ── */
+.flow{display:flex;flex-direction:column;gap:0;margin:16px 0}
+.fl-step{display:flex;gap:12px}
+.fl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:40px}
+.fl-c{
+  width:40px;height:40px;border-radius:50%;border:2px solid;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;z-index:1;
+}
+.fl-line{width:2px;flex:1;min-height:16px;background:var(--border);margin:3px 0}
+.fl-body{padding:8px 0 22px 0;flex:1}
+.fl-body h4{font-size:12.5px;font-weight:700;margin-bottom:4px;font-family:'Fraunces',serif}
+.fl-body p{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
+th{background:var(--s2);padding:10px 14px;text-align:left;color:var(--rtk2);font-size:11px;letter-spacing:.5px;font-weight:600;font-family:'Fraunces',serif}
+td{padding:9px 14px;border-top:1px solid var(--border);color:#8890bb}
+tr:hover td{background:rgba(255,255,255,.01)}
+
+/* ── CHECKLIST ── */
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.chk li{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#8890bb;line-height:1.6}
+.chk li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+.chk li.warn::before{content:'⚠';color:var(--yellow)}
+.chk li.bad::before{content:'✗';color:var(--red)}
+
+/* ── PRO/CON ── */
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pro{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:10px;padding:16px}
+.con{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:16px}
+.pc-hd{font-size:11px;font-weight:700;margin-bottom:10px;letter-spacing:.5px;display:flex;align-items:center;gap:6px;font-family:'Fraunces',serif}
+.pro .pc-hd{color:var(--green)}
+.con .pc-hd{color:var(--red)}
+.pc-item{font-size:11.5px;color:#8890bb;margin-bottom:6px;padding-left:14px;position:relative;line-height:1.5}
+.pc-item::before{content:'•';position:absolute;left:0;color:inherit}
+.pro .pc-item::before{color:var(--green)}
+.con .pc-item::before{color:var(--red)}
+
+/* ── FLOW DIAGRAM horizontal ── */
+.flow-h{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:16px 0}
+.fb{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;font-size:11px;
+  text-align:center;flex-shrink:0;
+}
+.fa{color:var(--muted);font-size:14px;padding:0 6px;flex-shrink:0}
+
+/* ── NAV ARROWS ── */
+.navrow{display:flex;gap:10px;margin-top:36px;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.btn-back{
+  background:var(--s1);border:1px solid var(--border);color:var(--muted2);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  padding:9px 18px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.btn-back:hover{border-color:var(--rtk2);color:var(--rtk2)}
+.btn-next{
+  background:var(--rtk2);color:#000;border:none;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.btn-next:hover{opacity:.88}
+
+/* ── COMPARISON CARD ── */
+.comp-row{
+  display:grid;grid-template-columns:120px 1fr 1fr 1fr;
+  gap:0;font-size:11.5px;
+}
+.comp-hd{background:var(--s2);padding:10px 14px;font-weight:700;font-family:'Fraunces',serif}
+.comp-cell{padding:10px 14px;border-top:1px solid var(--border)}
+.comp-cell.g{color:var(--green)}.comp-cell.r{color:var(--red)}.comp-cell.y{color:var(--yellow)}
+
+/* ── ARCHITECTURE DIAGRAM ── */
+.arch{
+  background:#020306;border:1px solid var(--border);
+  border-radius:12px;padding:24px;margin:16px 0;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  line-height:2;
+}
+.arch .layer{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;padding:10px 16px;margin:6px 0;
+  display:flex;align-items:center;gap:12px;
+}
+.arch .l-lbl{color:var(--muted2);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;width:100px;flex-shrink:0}
+.arch .l-items{display:flex;gap:8px;flex-wrap:wrap}
+.arch .chip{
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);
+  color:var(--rtk2);padding:2px 10px;border-radius:4px;font-size:10.5px;
+}
+.arch .chip.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.2);color:var(--green)}
+.arch .chip.c{background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.2);color:var(--cyan)}
+.arch .chip.y{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.2);color:var(--yellow)}
+.arch .chip.o{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.2);color:var(--orange)}
+.arch-arrow{text-align:center;color:var(--muted);font-size:18px;margin:2px 0}
+
+/* ── PILL ── */
+.pill{
+  display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;
+  background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);
+  color:var(--rtk2);margin:2px;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══════════════════════════════════
+  SIDEBAR
+══════════════════════════════════ -->
+<aside>
+  <div class="side-top">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-name">Redux Mastery</div>
+        <div class="brand-sub">Redux → RTK → RTK Query</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-hd">Redux Classic</div>
+    <div class="ni on" onclick="go('why')"><span class="ni-n">01</span> Why Redux Exists</div>
+    <div class="ni" onclick="go('core')"><span class="ni-n">02</span> Core Concepts</div>
+    <div class="ni" onclick="go('classic')"><span class="ni-n">03</span> Redux Flow Deep Dive</div>
+    <div class="ni" onclick="go('proscons')"><span class="ni-n">04</span> Pros, Cons & Use Cases</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-hd">Redux Toolkit (RTK)</div>
+    <div class="ni" onclick="go('rtkintro')"><span class="ni-n">05</span> What is RTK & Why</div>
+    <div class="ni" onclick="go('slice')"><span class="ni-n">06</span> createSlice Deep Dive</div>
+    <div class="ni" onclick="go('thunk')"><span class="ni-n">07</span> Async Thunks</div>
+    <div class="ni" onclick="go('selectors')"><span class="ni-n">08</span> Selectors & Reselect</div>
+    <div class="ni" onclick="go('middleware')"><span class="ni-n">09</span> Middleware & enhancers</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-hd">RTK Query</div>
+    <div class="ni" onclick="go('rtkq')"><span class="ni-n">10</span> RTK Query Overview</div>
+    <div class="ni" onclick="go('endpoints')"><span class="ni-n">11</span> Queries & Mutations</div>
+    <div class="ni" onclick="go('cache')"><span class="ni-n">12</span> Caching & Invalidation</div>
+    <div class="ni" onclick="go('advanced-rtkq')"><span class="ni-n">13</span> Advanced RTK Query</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-hd">Architecture</div>
+    <div class="ni" onclick="go('architecture')"><span class="ni-n">14</span> Production Architecture</div>
+    <div class="ni" onclick="go('patterns')"><span class="ni-n">15</span> Patterns & Best Practices</div>
+    <div class="ni" onclick="go('comparison')"><span class="ni-n">16</span> Redux vs Alternatives</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-hd">Interview Prep</div>
+    <div class="ni" onclick="go('int1')"><span class="ni-n">17</span> Interview Q&A — Core</div>
+    <div class="ni" onclick="go('int2')"><span class="ni-n">18</span> Interview Q&A — Advanced</div>
+    <div class="ni" onclick="go('cheatsheet')"><span class="ni-n">19</span> Cheat Sheet</div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════
+  MAIN
+══════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-path">redux / <em id="curSec">why</em></div>
+      <div class="tb-badge bg-redux" id="curBadge">Redux Classic</div>
+    </div>
+    <div class="tb-right">
+      <div class="prog-txt" id="progTxt">1 / 19</div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:5%"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ══════════════════════════════════
+  01 · WHY REDUX EXISTS
+══════════════════════════════════ -->
+<div id="s-why" class="sec on">
+  <div class="sec-eye">01 · Foundation</div>
+  <div class="sec-title">Why Redux Exists</div>
+  <div class="sec-desc">Redux solves a specific problem. If you don't feel that pain, you probably don't need it. Let's understand the problem first.</div>
+
+  <div class="card">
+    <div class="card-t">🤯 The Problem: State Chaos at Scale</div>
+    <div class="card-b">In small apps, useState works fine. But as apps grow:</div>
+    <div class="g3" style="margin-top:12px">
+      <div class="mini"><div class="mini-t" style="color:var(--red)">Prop Drilling</div><div class="mini-b">State needs to pass through 5 component layers to reach where it's needed.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--red)">State Sync</div><div class="mini-b">Two components need the same data. Who owns it? How do they stay in sync?</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--red)">Unpredictable Updates</div><div class="mini-b">State can be mutated anywhere. A bug changes state — you don't know where or why.</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">📦 <strong>Analogy:</strong> Without Redux, state is like cash in your pocket — convenient but chaotic when shared. Redux is like a bank — everything goes through one place, every transaction is logged, you always know the balance.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🏛️ Redux's Three Core Principles</div>
+    <div class="flow" style="margin-top:14px">
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--rtk2);color:var(--rtk2)">1</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--rtk2)">Single Source of Truth</h4><p>The entire app state lives in ONE object tree inside ONE store. There's always exactly one place to look for any piece of state.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--cyan);color:var(--cyan)">2</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--cyan)">State is Read-Only</h4><p>The ONLY way to change state is to dispatch an action — a plain JS object describing what happened. You cannot mutate state directly.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--green);color:var(--green)">3</div></div>
+        <div class="fl-body"><h4 style="color:var(--green)">Changes via Pure Functions (Reducers)</h4><p>Reducers are pure functions: (prevState, action) → newState. Same input ALWAYS gives same output. No side effects.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🕐 When Was Redux Created & Why?</div>
+    <div class="card-b">Redux was created by Dan Abramov in 2015, inspired by Elm and Facebook's Flux architecture. React had just come out and there was no standard way to manage shared state. Redux became the answer — but the ecosystem has evolved significantly since then.</div>
+    <table style="margin-top:14px">
+      <tr><th>Era</th><th>State Management</th><th>The Problem</th></tr>
+      <tr><td>2013–2015</td><td>setState + callbacks</td><td>Prop drilling, sync issues</td></tr>
+      <tr><td>2015–2019</td><td>Redux (classic)</td><td>Tons of boilerplate</td></tr>
+      <tr><td>2019–2021</td><td>Redux Toolkit</td><td>Solved boilerplate, still complex</td></tr>
+      <tr><td>2021–now</td><td>RTK + RTK Query + Zustand/Jotai</td><td>Mature ecosystem, right tool for right job</td></tr>
+    </table>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-next" onclick="go('core')">Next: Core Concepts →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  02 · CORE CONCEPTS
+══════════════════════════════════ -->
+<div id="s-core" class="sec">
+  <div class="sec-eye">02 · Foundation</div>
+  <div class="sec-title">Core Redux Concepts</div>
+  <div class="sec-desc">Action, Reducer, Store, Dispatch, Selector — understand these 5 building blocks and you understand Redux.</div>
+
+  <div class="card">
+    <div class="card-t">⚙️ The 5 Building Blocks</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">core-concepts.js</span></div>
+      <textarea class="runner-ed" id="ed-core">// ─── 1. ACTION ─────────────────────────────────
+// A plain object describing "what happened"
+const addTodo = (text) => ({
+  type: 'todos/add',   // ← convention: "slice/actionName"
+  payload: { id: Date.now(), text, done: false }
+});
+
+// ─── 2. REDUCER ────────────────────────────────
+// Pure function: (prevState, action) → newState
+// NEVER mutate prevState — always return NEW state
+function todosReducer(state = [], action) {
+  switch (action.type) {
+    case 'todos/add':
+      return [...state, action.payload]; // new array!
+    case 'todos/toggle':
+      return state.map(t =>
+        t.id === action.payload ? { ...t, done: !t.done } : t
+      );
+    case 'todos/remove':
+      return state.filter(t => t.id !== action.payload);
+    default:
+      return state; // always return state for unknown actions
+  }
+}
+
+// ─── 3. STORE ──────────────────────────────────
+function createStore(reducer) {
+  let state = reducer(undefined, {});
+  let listeners = [];
+  return {
+    getState: () => state,
+    dispatch: (action) => {
+      state = reducer(state, action);
+      listeners.forEach(l => l());
+      return action;
+    },
+    subscribe: (listener) => {
+      listeners.push(listener);
+      return () => { listeners = listeners.filter(l => l !== listener); };
+    }
+  };
+}
+
+const store = createStore(todosReducer);
+
+// ─── 4. DISPATCH ───────────────────────────────
+store.dispatch(addTodo("Learn Redux"));
+store.dispatch(addTodo("Build something"));
+
+// ─── 5. SELECTOR ───────────────────────────────
+const selectTodos = (state) => state;
+const selectDone  = (state) => state.filter(t => t.done);
+
+console.log("State:", JSON.stringify(store.getState()));
+console.log("Count:", store.getState().length);</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('core')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('core')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-core">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🔄 Redux Data Flow (One-Way)</div>
+    <div class="flow-h" style="margin-top:10px">
+      <div class="fb" style="border-color:rgba(167,139,250,.3);color:var(--rtk2)">UI Event</div>
+      <div class="fa">→</div>
+      <div class="fb" style="border-color:rgba(6,182,212,.3);color:var(--cyan)">dispatch(action)</div>
+      <div class="fa">→</div>
+      <div class="fb" style="border-color:rgba(234,179,8,.3);color:var(--yellow)">Middleware</div>
+      <div class="fa">→</div>
+      <div class="fb" style="border-color:rgba(249,115,22,.3);color:var(--orange)">Reducer</div>
+      <div class="fa">→</div>
+      <div class="fb" style="border-color:rgba(34,197,94,.3);color:var(--green)">New State</div>
+      <div class="fa">→</div>
+      <div class="fb" style="border-color:rgba(167,139,250,.3);color:var(--rtk2)">UI Re-renders</div>
+    </div>
+    <div class="tip" style="margin-top:12px">💡 Data always flows in ONE direction. This predictability is Redux's superpower — you can trace any state change back to an exact action.</div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('why')">← Back</button>
+    <button class="btn-next" onclick="go('classic')">Next: Redux Flow Deep Dive →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  03 · CLASSIC REDUX FLOW
+══════════════════════════════════ -->
+<div id="s-classic" class="sec">
+  <div class="sec-eye">03 · Redux Classic</div>
+  <div class="sec-title">Redux Flow Deep Dive</div>
+  <div class="sec-desc">Classic Redux (without RTK) in full detail — understanding this makes RTK's improvements obvious.</div>
+
+  <div class="card">
+    <div class="card-t">📜 Classic Redux — Full Example</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">classic-redux.js (verbose by design)</span></div>
+      <textarea class="runner-ed" id="ed-classic">// ────────────────────────────────────────────────────
+// CLASSIC REDUX — Notice how much boilerplate this is!
+// This is exactly what RTK fixes.
+// ────────────────────────────────────────────────────
+
+// 1. ACTION TYPE CONSTANTS (avoid typos)
+const ADD_USER    = 'users/ADD_USER';
+const DELETE_USER = 'users/DELETE_USER';
+const SET_LOADING = 'users/SET_LOADING';
+const SET_ERROR   = 'users/SET_ERROR';
+
+// 2. ACTION CREATORS
+const addUser    = (user) => ({ type: ADD_USER, payload: user });
+const deleteUser = (id)   => ({ type: DELETE_USER, payload: id });
+const setLoading = (bool) => ({ type: SET_LOADING, payload: bool });
+const setError   = (msg)  => ({ type: SET_ERROR, payload: msg });
+
+// 3. INITIAL STATE
+const initialState = {
+  users: [],
+  loading: false,
+  error: null,
+};
+
+// 4. REDUCER (must not mutate!)
+function usersReducer(state = initialState, action) {
+  switch (action.type) {
+    case ADD_USER:
+      return { ...state, users: [...state.users, action.payload] };
+    case DELETE_USER:
+      return { ...state, users: state.users.filter(u => u.id !== action.payload) };
+    case SET_LOADING:
+      return { ...state, loading: action.payload };
+    case SET_ERROR:
+      return { ...state, error: action.payload };
+    default:
+      return state;
+  }
+}
+
+// 5. THUNK for async (manual middleware needed!)
+const fetchUsers = () => async (dispatch) => {
+  dispatch(setLoading(true));
+  try {
+    // simulate fetch
+    const users = [{ id: 1, name: 'Alice' }, { id: 2, name: 'Bob' }];
+    users.forEach(u => dispatch(addUser(u)));
+  } catch (e) {
+    dispatch(setError(e.message));
+  } finally {
+    dispatch(setLoading(false));
+  }
+};
+
+// Simulate dispatch
+const dispatched = [];
+const fakeDispatch = (a) => { dispatched.push(a); return a; };
+
+// Run thunk manually
+fetchUsers()(fakeDispatch).then(() => {
+  console.log("Dispatched actions:");
+  dispatched.forEach((a, i) => console.log(`  ${i+1}. ${a.type} →`, JSON.stringify(a.payload)));
+});
+
+console.log("Action types:", ADD_USER, DELETE_USER);</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('classic')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('classic')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-classic">// Output here...</div>
+    </div>
+    <div class="danger" style="margin-top:14px">⚠️ <strong>Notice the boilerplate:</strong> Action type constants, action creators, initial state, reducer with switch/case, manual immutability (spread everywhere), separate thunk setup. RTK eliminates ~70% of this code.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🔗 combineReducers — Splitting State</div>
+    <div class="code-hd"><span>rootReducer.js</span><span class="file-tag">classic</span></div>
+    <pre><span class="kw">import</span> { <span class="fn">combineReducers</span>, <span class="fn">createStore</span>, <span class="fn">applyMiddleware</span> } <span class="kw">from</span> <span class="str">'redux'</span>;
+<span class="kw">import</span> <span class="fn">thunk</span> <span class="kw">from</span> <span class="str">'redux-thunk'</span>;
+
+<span class="kw">const</span> <span class="var">rootReducer</span> = <span class="fn">combineReducers</span>({
+  <span class="prop">users</span>: <span class="fn">usersReducer</span>,   <span class="cmt">// state.users</span>
+  <span class="prop">todos</span>: <span class="fn">todosReducer</span>,   <span class="cmt">// state.todos</span>
+  <span class="prop">auth</span>:  <span class="fn">authReducer</span>,    <span class="cmt">// state.auth</span>
+  <span class="prop">ui</span>:    <span class="fn">uiReducer</span>,      <span class="cmt">// state.ui</span>
+});
+
+<span class="kw">const</span> <span class="var">store</span> = <span class="fn">createStore</span>(
+  <span class="var">rootReducer</span>,
+  <span class="fn">applyMiddleware</span>(<span class="fn">thunk</span>)  <span class="cmt">// middleware to enable async</span>
+);
+
+<span class="cmt">// Shape of state:
+// {
+//   users: { users: [], loading: false, error: null },
+//   todos: [...],
+//   auth:  { user: null, token: null },
+//   ui:    { sidebarOpen: false, theme: 'dark' }
+// }</span></pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('core')">← Back</button>
+    <button class="btn-next" onclick="go('proscons')">Next: Pros, Cons & Use Cases →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  04 · PROS CONS USE CASES
+══════════════════════════════════ -->
+<div id="s-proscons" class="sec">
+  <div class="sec-eye">04 · Redux Classic</div>
+  <div class="sec-title">Pros, Cons & Use Cases</div>
+  <div class="sec-desc">When should you reach for Redux? When should you avoid it? What interviewers want to hear.</div>
+
+  <div class="card">
+    <div class="card-t">⚖️ Redux Classic — Pros & Cons</div>
+    <div class="pc">
+      <div class="pro">
+        <div class="pc-hd">✅ Pros</div>
+        <div class="pc-item">Predictable state — every change is traceable</div>
+        <div class="pc-item">Excellent DevTools (time-travel debugging)</div>
+        <div class="pc-item">Scales to very large apps</div>
+        <div class="pc-item">Strict unidirectional data flow</div>
+        <div class="pc-item">Massive ecosystem & community</div>
+        <div class="pc-item">Easy to test reducers (pure functions)</div>
+        <div class="pc-item">Works with any UI framework</div>
+      </div>
+      <div class="con">
+        <div class="pc-hd">❌ Cons (Classic)</div>
+        <div class="pc-item">Enormous boilerplate (constants, creators, reducers)</div>
+        <div class="pc-item">Steep learning curve</div>
+        <div class="pc-item">Manual immutability is error-prone</div>
+        <div class="pc-item">Overkill for small/medium apps</div>
+        <div class="pc-item">Lots of files for simple features</div>
+        <div class="pc-item">Context API often sufficient instead</div>
+        <div class="pc-item">Async requires separate middleware setup</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🎯 Use Cases — When Redux Makes Sense</div>
+    <div class="chk">
+      <li>Large enterprise app with 10+ developers and complex shared state</li>
+      <li>State that needs to persist across many unrelated components</li>
+      <li>Complex state transitions that need audit trails / time-travel debugging</li>
+      <li>Real-time apps (chat, live dashboards) with frequent global updates</li>
+      <li>Apps that need offline support with optimistic updates</li>
+      <li>Teams that need strict, enforced data flow conventions</li>
+      <li class="warn">Shopping carts, user auth, notifications — shared across the whole app</li>
+      <li class="bad">Simple CRUD apps with 1–3 developers — overkill! Use Zustand or Context</li>
+      <li class="bad">Data that belongs to a single component — use useState instead</li>
+      <li class="bad">Server state (API data) — use React Query/RTK Query instead</li>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📊 Redux vs Alternatives — Decision Matrix</div>
+    <div class="comp-row" style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <div class="comp-hd">Tool</div><div class="comp-hd">Best For</div><div class="comp-hd">Learning Curve</div><div class="comp-hd">Bundle Size</div>
+      <div class="comp-cell" style="color:var(--rtk2)">Redux Toolkit</div><div class="comp-cell">Large app, complex global state</div><div class="comp-cell y">High</div><div class="comp-cell y">~47kb</div>
+      <div class="comp-cell" style="color:var(--cyan)">Zustand</div><div class="comp-cell">Medium app, simple global state</div><div class="comp-cell g">Low</div><div class="comp-cell g">~1kb</div>
+      <div class="comp-cell" style="color:var(--green)">Jotai</div><div class="comp-cell">Atomic state, fine-grained updates</div><div class="comp-cell g">Low</div><div class="comp-cell g">~3kb</div>
+      <div class="comp-cell" style="color:var(--orange)">Context API</div><div class="comp-cell">Auth, theme, rarely-changing data</div><div class="comp-cell g">Very Low</div><div class="comp-cell g">0kb</div>
+      <div class="comp-cell" style="color:var(--pink)">React Query</div><div class="comp-cell">Server/async state only</div><div class="comp-cell y">Medium</div><div class="comp-cell y">~13kb</div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('classic')">← Back</button>
+    <button class="btn-next" onclick="go('rtkintro')">Next: Redux Toolkit →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  05 · RTK INTRO
+══════════════════════════════════ -->
+<div id="s-rtkintro" class="sec">
+  <div class="sec-eye">05 · Redux Toolkit</div>
+  <div class="sec-title">What is Redux Toolkit & Why</div>
+  <div class="sec-desc">RTK is the official, opinionated toolset for Redux. It eliminates boilerplate, includes best practices, and is now THE recommended way to use Redux.</div>
+
+  <div class="card">
+    <div class="card-t">🔄 Classic vs RTK — Side by Side</div>
+    <div class="dd">
+      <div class="dn-c">
+        <div class="dt">❌ CLASSIC REDUX (~40 lines)</div>
+        <pre><span class="cmt">// 1. Action types</span>
+<span class="kw">const</span> <span class="cls">INCREMENT</span> = <span class="str">'counter/increment'</span>;
+<span class="kw">const</span> <span class="cls">DECREMENT</span> = <span class="str">'counter/decrement'</span>;
+<span class="kw">const</span> <span class="cls">ADD_BY</span>    = <span class="str">'counter/addBy'</span>;
+
+<span class="cmt">// 2. Action creators</span>
+<span class="kw">const</span> <span class="fn">increment</span> = () => ({ <span class="prop">type</span>: <span class="cls">INCREMENT</span> });
+<span class="kw">const</span> <span class="fn">decrement</span> = () => ({ <span class="prop">type</span>: <span class="cls">DECREMENT</span> });
+<span class="kw">const</span> <span class="fn">addBy</span>     = (<span class="var">n</span>) => ({ <span class="prop">type</span>: <span class="cls">ADD_BY</span>, <span class="prop">payload</span>: <span class="var">n</span> });
+
+<span class="cmt">// 3. Reducer</span>
+<span class="kw">function</span> <span class="fn">counterReducer</span>(<span class="var">state</span> = <span class="num">0</span>, <span class="var">action</span>) {
+  <span class="kw">switch</span> (<span class="var">action</span>.<span class="prop">type</span>) {
+    <span class="kw">case</span> <span class="cls">INCREMENT</span>: <span class="kw">return</span> <span class="var">state</span> + <span class="num">1</span>;
+    <span class="kw">case</span> <span class="cls">DECREMENT</span>: <span class="kw">return</span> <span class="var">state</span> - <span class="num">1</span>;
+    <span class="kw">case</span> <span class="cls">ADD_BY</span>:    <span class="kw">return</span> <span class="var">state</span> + <span class="var">action</span>.<span class="prop">payload</span>;
+    <span class="kw">default</span>: <span class="kw">return</span> <span class="var">state</span>;
+  }
+}</pre>
+      </div>
+      <div class="do-c">
+        <div class="dt">✅ RTK (~12 lines)</div>
+        <pre><span class="kw">import</span> { <span class="fn">createSlice</span> } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit'</span>;
+
+<span class="kw">const</span> <span class="var">counterSlice</span> = <span class="fn">createSlice</span>({
+  <span class="prop">name</span>: <span class="str">'counter'</span>,
+  <span class="prop">initialState</span>: <span class="num">0</span>,
+  <span class="prop">reducers</span>: {
+    <span class="fn">increment</span>: <span class="var">state</span> => <span class="var">state</span> + <span class="num">1</span>,
+    <span class="fn">decrement</span>: <span class="var">state</span> => <span class="var">state</span> - <span class="num">1</span>,
+    <span class="fn">addBy</span>: (<span class="var">state</span>, <span class="var">action</span>) =>
+      <span class="var">state</span> + <span class="var">action</span>.<span class="prop">payload</span>,
+  },
+});
+
+<span class="kw">export const</span> { <span class="fn">increment</span>, <span class="fn">decrement</span>, <span class="fn">addBy</span> }
+  = <span class="var">counterSlice</span>.<span class="prop">actions</span>;</pre>
+      </div>
+    </div>
+    <div class="tip">🚀 RTK generates action creators and action types automatically. Plus it uses Immer internally — you can write "mutating" code that's actually immutable under the hood!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📦 What RTK Includes</div>
+    <div class="g2">
+      <div class="mini"><div class="mini-t" style="color:var(--rtk2)">configureStore()</div><div class="mini-b">Replaces createStore. Sets up Redux DevTools, thunk middleware, and more automatically.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--rtk2)">createSlice()</div><div class="mini-b">Generates reducers + action creators from a single definition. The star of RTK.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">createAsyncThunk()</div><div class="mini-b">Standardizes async logic with pending/fulfilled/rejected lifecycle actions.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">createEntityAdapter()</div><div class="mini-b">Pre-built CRUD operations for normalized data (collections/lists of items).</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">createSelector() (Reselect)</div><div class="mini-b">Memoized selectors. Only recomputes when inputs change.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">RTK Query</div><div class="mini-b">Complete data fetching & caching solution. React Query competitor built into RTK.</div></div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('proscons')">← Back</button>
+    <button class="btn-next" onclick="go('slice')">Next: createSlice Deep Dive →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  06 · CREATESLICE
+══════════════════════════════════ -->
+<div id="s-slice" class="sec">
+  <div class="sec-eye">06 · Redux Toolkit</div>
+  <div class="sec-title">createSlice Deep Dive</div>
+  <div class="sec-desc">createSlice is the heart of RTK. Learn every feature — from basic usage to extraReducers and Immer mutations.</div>
+
+  <div class="card">
+    <div class="card-t">🍰 createSlice — Complete Feature Tour</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">usersSlice.js</span></div>
+      <textarea class="runner-ed" id="ed-slice">// Simulate RTK's createSlice behavior
+function createSlice({ name, initialState, reducers }) {
+  const actions = {};
+  const actionReducers = {};
+
+  Object.entries(reducers).forEach(([key, fn]) => {
+    const type = `${name}/${key}`;
+    // Generate action creator
+    actions[key] = (payload) => ({ type, payload });
+    actionReducers[type] = fn;
+  });
+
+  function reducer(state = initialState, action) {
+    const fn = actionReducers[action.type];
+    if (!fn) return state;
+    // Immer-like: work on a draft (simplified)
+    const draft = JSON.parse(JSON.stringify(state));
+    const result = fn(draft, action);
+    return result !== undefined ? result : draft;
+  }
+
+  return { actions, reducer, name };
+}
+
+// ─── DEFINE THE SLICE ──────────────────────────
+const usersSlice = createSlice({
+  name: 'users',
+  initialState: {
+    list: [],
+    selectedId: null,
+    loading: false,
+    error: null,
+  },
+  reducers: {
+    // Simple mutation (Immer allows this in real RTK)
+    addUser: (state, action) => {
+      state.list.push(action.payload);  // "mutation" ← Immer makes this safe
+    },
+    removeUser: (state, action) => {
+      state.list = state.list.filter(u => u.id !== action.payload);
+    },
+    updateUser: (state, action) => {
+      const idx = state.list.findIndex(u => u.id === action.payload.id);
+      if (idx !== -1) Object.assign(state.list[idx], action.payload);
+    },
+    selectUser: (state, action) => {
+      state.selectedId = action.payload;
+    },
+    clearError: (state) => {
+      state.error = null;
+    },
+  },
+});
+
+const { addUser, removeUser, updateUser, selectUser } = usersSlice.actions;
+
+// ─── TEST IT ───────────────────────────────────
+let state = usersSlice.reducer(undefined, {});
+console.log("Initial:", JSON.stringify(state));
+
+state = usersSlice.reducer(state, addUser({ id: 1, name: "Alice", role: "admin" }));
+state = usersSlice.reducer(state, addUser({ id: 2, name: "Bob", role: "user" }));
+state = usersSlice.reducer(state, selectUser(1));
+state = usersSlice.reducer(state, updateUser({ id: 2, name: "Bob Updated" }));
+
+console.log("After ops:", JSON.stringify(state));
+console.log("Action type:", addUser({ id: 3 }).type);</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('slice')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('slice')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-slice">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🔮 Immer — The Magic Inside RTK</div>
+    <div class="card-b">RTK uses Immer internally. You can write "mutating" code in reducers — Immer records the mutations and produces a new immutable state object automatically.</div>
+    <div class="dd" style="margin-top:14px">
+      <div class="dn-c">
+        <div class="dt">❌ CLASSIC (manual spread)</div>
+        <pre><span class="cmt">// Deeply nested state update = painful</span>
+<span class="kw">return</span> {
+  ...<span class="var">state</span>,
+  <span class="prop">users</span>: <span class="var">state</span>.<span class="prop">users</span>.<span class="fn">map</span>(<span class="var">u</span> =>
+    <span class="var">u</span>.<span class="prop">id</span> === <span class="var">id</span>
+      ? {
+          ...<span class="var">u</span>,
+          <span class="prop">profile</span>: {
+            ...<span class="var">u</span>.<span class="prop">profile</span>,
+            <span class="prop">address</span>: {
+              ...<span class="var">u</span>.<span class="prop">profile</span>.<span class="prop">address</span>,
+              <span class="prop">city</span>: <span class="var">newCity</span>
+            }
+          }
+        }
+      : <span class="var">u</span>
+  )
+};</pre>
+      </div>
+      <div class="do-c">
+        <div class="dt">✅ RTK WITH IMMER</div>
+        <pre><span class="cmt">// Just mutate — Immer handles immutability</span>
+<span class="fn">updateCity</span>: (<span class="var">state</span>, <span class="var">action</span>) => {
+  <span class="kw">const</span> { <span class="var">id</span>, <span class="var">city</span> } = <span class="var">action</span>.<span class="prop">payload</span>;
+  <span class="kw">const</span> <span class="var">user</span> = <span class="var">state</span>.<span class="prop">users</span>
+    .<span class="fn">find</span>(<span class="var">u</span> => <span class="var">u</span>.<span class="prop">id</span> === <span class="var">id</span>);
+
+  <span class="cmt">// Direct mutation — completely safe!</span>
+  <span class="var">user</span>.<span class="prop">profile</span>.<span class="prop">address</span>.<span class="prop">city</span> = <span class="var">city</span>;
+}</pre>
+      </div>
+    </div>
+    <div class="danger">⚠️ <strong>Immer Rule:</strong> Either mutate the draft OR return a new value — never both. If you return something from an Immer reducer, it replaces the state entirely.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📡 extraReducers — Responding to Other Actions</div>
+    <div class="code-hd"><span>Responding to thunk lifecycle actions</span><span class="file-tag">extraReducers</span></div>
+    <pre><span class="kw">const</span> <span class="var">usersSlice</span> = <span class="fn">createSlice</span>({
+  <span class="prop">name</span>: <span class="str">'users'</span>,
+  <span class="prop">initialState</span>: { <span class="prop">list</span>: [], <span class="prop">loading</span>: <span class="bool">false</span>, <span class="prop">error</span>: <span class="bool">null</span> },
+  <span class="prop">reducers</span>: {
+    <span class="fn">clearError</span>: (<span class="var">state</span>) => { <span class="var">state</span>.<span class="prop">error</span> = <span class="bool">null</span>; },
+  },
+  <span class="prop">extraReducers</span>: (<span class="var">builder</span>) => {
+    <span class="var">builder</span>
+      <span class="cmt">// Handle fetchUsers thunk lifecycle:</span>
+      .<span class="fn">addCase</span>(<span class="fn">fetchUsers</span>.<span class="prop">pending</span>, (<span class="var">state</span>) => {
+        <span class="var">state</span>.<span class="prop">loading</span> = <span class="bool">true</span>;
+        <span class="var">state</span>.<span class="prop">error</span>   = <span class="bool">null</span>;
+      })
+      .<span class="fn">addCase</span>(<span class="fn">fetchUsers</span>.<span class="prop">fulfilled</span>, (<span class="var">state</span>, <span class="var">action</span>) => {
+        <span class="var">state</span>.<span class="prop">loading</span> = <span class="bool">false</span>;
+        <span class="var">state</span>.<span class="prop">list</span>    = <span class="var">action</span>.<span class="prop">payload</span>; <span class="cmt">// data from thunk</span>
+      })
+      .<span class="fn">addCase</span>(<span class="fn">fetchUsers</span>.<span class="prop">rejected</span>, (<span class="var">state</span>, <span class="var">action</span>) => {
+        <span class="var">state</span>.<span class="prop">loading</span> = <span class="bool">false</span>;
+        <span class="var">state</span>.<span class="prop">error</span>   = <span class="var">action</span>.<span class="prop">error</span>.<span class="prop">message</span>;
+      })
+      <span class="cmt">// React to actions from OTHER slices:</span>
+      .<span class="fn">addCase</span>(<span class="fn">logout</span>, (<span class="var">state</span>) => {
+        <span class="var">state</span>.<span class="prop">list</span> = []; <span class="cmt">// clear users when auth logs out</span>
+      });
+  },
+});</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('rtkintro')">← Back</button>
+    <button class="btn-next" onclick="go('thunk')">Next: Async Thunks →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  07 · ASYNC THUNKS
+══════════════════════════════════ -->
+<div id="s-thunk" class="sec">
+  <div class="sec-eye">07 · Redux Toolkit</div>
+  <div class="sec-title">createAsyncThunk</div>
+  <div class="sec-desc">The standard way to handle async operations in RTK. Automatic pending/fulfilled/rejected action lifecycle.</div>
+
+  <div class="card">
+    <div class="card-t">⚡ createAsyncThunk — Complete Pattern</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">usersThunks.js</span></div>
+      <textarea class="runner-ed" id="ed-thunk">// Simulate createAsyncThunk
+function createAsyncThunk(typePrefix, payloadCreator) {
+  const pending   = { type: `${typePrefix}/pending` };
+  const fulfilled = (payload) => ({ type: `${typePrefix}/fulfilled`, payload });
+  const rejected  = (error)   => ({ type: `${typePrefix}/rejected`, error: { message: error.message } });
+
+  const thunk = (arg) => async (dispatch, getState) => {
+    dispatch(pending);
+    try {
+      const result = await payloadCreator(arg, { dispatch, getState, rejectWithValue: (v) => { throw { isRejectedWithValue: true, value: v }; } });
+      dispatch(fulfilled(result));
+      return result;
+    } catch (e) {
+      if (e.isRejectedWithValue) dispatch({ type: `${typePrefix}/rejected`, payload: e.value, error: { message: 'Rejected' } });
+      else dispatch(rejected(e));
+      throw e;
+    }
+  };
+
+  thunk.pending   = pending.type;
+  thunk.fulfilled = `${typePrefix}/fulfilled`;
+  thunk.rejected  = `${typePrefix}/rejected`;
+  return thunk;
+}
+
+// ─── DEFINE THUNKS ─────────────────────────────
+const fetchUsers = createAsyncThunk(
+  'users/fetchAll',
+  async (_, { rejectWithValue }) => {
+    // In real code: await fetch('/api/users').then(r => r.json())
+    const mockUsers = [
+      { id: 1, name: 'Alice', role: 'admin' },
+      { id: 2, name: 'Bob', role: 'user' },
+    ];
+    return mockUsers; // becomes action.payload in fulfilled
+  }
+);
+
+const createUser = createAsyncThunk(
+  'users/create',
+  async (userData, { rejectWithValue }) => {
+    if (!userData.name) return rejectWithValue('Name is required');
+    return { id: Date.now(), ...userData };
+  }
+);
+
+// ─── SIMULATE DISPATCH ─────────────────────────
+const log = [];
+const fakeDispatch = (a) => { log.push(a); return a; };
+const fakeGetState = () => ({ users: { list: [] } });
+
+async function simulate() {
+  await fetchUsers()(fakeDispatch, fakeGetState);
+  await createUser({ name: 'Carol', role: 'editor' })(fakeDispatch, fakeGetState);
+
+  log.forEach((a, i) => {
+    const payload = a.payload ? JSON.stringify(a.payload).slice(0,50) : '';
+    console.log(`${i+1}. ${a.type}${payload ? ' → ' + payload : ''}`);
+  });
+}
+
+simulate();</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('thunk')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('thunk')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-thunk">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🧠 Thunk Best Practices</div>
+    <div class="code-hd"><span>Advanced thunk patterns</span><span class="file-tag">patterns</span></div>
+    <pre><span class="cmt">// ✅ rejectWithValue — send custom error to reducer</span>
+<span class="kw">const</span> <span class="var">loginUser</span> = <span class="fn">createAsyncThunk</span>(
+  <span class="str">'auth/login'</span>,
+  <span class="kw">async</span> (<span class="var">credentials</span>, { <span class="fn">rejectWithValue</span> }) => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">api</span>.<span class="fn">login</span>(<span class="var">credentials</span>);
+      <span class="kw">return</span> <span class="var">res</span>.<span class="prop">data</span>;
+    } <span class="kw">catch</span> (<span class="var">err</span>) {
+      <span class="cmt">// err.response.data is your API error object</span>
+      <span class="kw">return</span> <span class="fn">rejectWithValue</span>(<span class="var">err</span>.<span class="prop">response</span>.<span class="prop">data</span>);
+    }
+  }
+);
+
+<span class="cmt">// ✅ condition — skip thunk if already loading</span>
+<span class="kw">const</span> <span class="var">fetchData</span> = <span class="fn">createAsyncThunk</span>(
+  <span class="str">'data/fetch'</span>,
+  <span class="kw">async</span> () => <span class="kw">await</span> <span class="fn">api</span>.<span class="fn">getData</span>(),
+  {
+    <span class="fn">condition</span>: (<span class="var">_</span>, { <span class="fn">getState</span> }) => {
+      <span class="kw">const</span> { <span class="var">loading</span> } = <span class="fn">getState</span>().<span class="prop">data</span>;
+      <span class="kw">return</span> !<span class="var">loading</span>; <span class="cmt">// skip if already fetching</span>
+    }
+  }
+);
+
+<span class="cmt">// ✅ Dispatch thunk and await result in component</span>
+<span class="kw">const</span> <span class="fn">handleLogin</span> = <span class="kw">async</span> () => {
+  <span class="kw">const</span> <span class="var">result</span> = <span class="kw">await</span> <span class="fn">dispatch</span>(<span class="fn">loginUser</span>(<span class="var">creds</span>));
+  <span class="kw">if</span> (<span class="fn">loginUser</span>.<span class="fn">fulfilled</span>.<span class="fn">match</span>(<span class="var">result</span>)) {
+    <span class="fn">navigate</span>(<span class="str">'/dashboard'</span>); <span class="cmt">// success</span>
+  } <span class="kw">else</span> {
+    <span class="fn">setError</span>(<span class="var">result</span>.<span class="prop">payload</span>); <span class="cmt">// custom error from rejectWithValue</span>
+  }
+};</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('slice')">← Back</button>
+    <button class="btn-next" onclick="go('selectors')">Next: Selectors & Reselect →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  08 · SELECTORS
+══════════════════════════════════ -->
+<div id="s-selectors" class="sec">
+  <div class="sec-eye">08 · Redux Toolkit</div>
+  <div class="sec-title">Selectors & Reselect</div>
+  <div class="sec-desc">Selectors are how you read from state. Memoized selectors prevent unnecessary re-renders. A senior React dev interviews with this.</div>
+
+  <div class="card">
+    <div class="card-t">🎯 Selectors — From Simple to Memoized</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">selectors.js</span></div>
+      <textarea class="runner-ed" id="ed-sel">// ─── SIMPLE SELECTORS (no memoization) ─────────
+// Co-locate with slice — always start with selectX
+const selectUsersState = (state) => state.users;
+const selectAllUsers   = (state) => state.users.list;
+const selectLoading    = (state) => state.users.loading;
+const selectError      = (state) => state.users.error;
+const selectById       = (id) => (state) => state.users.list.find(u => u.id === id);
+
+// ─── MEMOIZED SELECTORS (createSelector / Reselect) ──
+// Simulate createSelector
+function createSelector(...funcs) {
+  const resultFn = funcs.pop();
+  let lastArgs = null, lastResult = null;
+  return function(state) {
+    const args = funcs.map(f => f(state));
+    if (lastArgs && args.every((a, i) => a === lastArgs[i])) {
+      console.log("  [CACHE HIT] returning memoized result");
+      return lastResult;
+    }
+    lastArgs = args;
+    lastResult = resultFn(...args);
+    console.log("  [COMPUTE] recomputing...");
+    return lastResult;
+  };
+}
+
+// Expensive derived state — only recomputes if users.list changes
+const selectActiveAdmins = createSelector(
+  selectAllUsers,
+  (users) => users.filter(u => u.active && u.role === 'admin')
+);
+
+const selectUserCount = createSelector(
+  selectAllUsers,
+  (users) => ({ total: users.length, active: users.filter(u => u.active).length })
+);
+
+// ─── TEST ──────────────────────────────────────
+const state1 = {
+  users: { list: [
+    { id: 1, name: 'Alice', role: 'admin', active: true },
+    { id: 2, name: 'Bob', role: 'user', active: true },
+    { id: 3, name: 'Carol', role: 'admin', active: false },
+  ], loading: false }
+};
+
+console.log("=== First call ===");
+const admins = selectActiveAdmins(state1);
+console.log("Active admins:", admins.map(u => u.name));
+
+console.log("\n=== Same state (should cache) ===");
+selectActiveAdmins(state1);
+
+console.log("\n=== New state (same list ref) ===");
+const state2 = { ...state1 }; // same users.list reference!
+selectActiveAdmins(state2);   // still cached!
+
+console.log("\n=== Count selector ===");
+console.log(JSON.stringify(selectUserCount(state1)));</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('sel')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('sel')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-sel">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📌 Selector Best Practices</div>
+    <div class="chk">
+      <li>Name selectors <code style="color:var(--rtk2)">selectXxx</code> — consistent convention</li>
+      <li>Keep simple selectors in the slice file, complex ones in a separate <code style="color:var(--rtk2)">selectors.js</code></li>
+      <li>Use <code style="color:var(--rtk2)">createSelector</code> only when computation is expensive or you're passing object refs to React.memo'd children</li>
+      <li>Parameterized selectors: use a factory <code style="color:var(--rtk2)">const sel = (id) => createSelector(...)</code></li>
+      <li>RTK's <code style="color:var(--rtk2)">createEntityAdapter</code> generates selectors automatically for normalized state</li>
+      <li class="warn">Memoization only helps if the selector's input selectors return stable references</li>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('thunk')">← Back</button>
+    <button class="btn-next" onclick="go('middleware')">Next: Middleware →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  09 · MIDDLEWARE
+══════════════════════════════════ -->
+<div id="s-middleware" class="sec">
+  <div class="sec-eye">09 · Redux Toolkit</div>
+  <div class="sec-title">Middleware & Enhancers</div>
+  <div class="sec-desc">Middleware is the extension point in Redux. Every action flows through middleware before reaching the reducer.</div>
+
+  <div class="card">
+    <div class="card-t">🔗 Middleware Signature & Chain</div>
+    <div class="runner">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">middleware.js</span></div>
+      <textarea class="runner-ed" id="ed-mw">// Middleware signature: store => next => action => ...
+// Each middleware calls next(action) to pass it along the chain
+
+// 1. Logger middleware
+const loggerMiddleware = (store) => (next) => (action) => {
+  console.log("Before:", store.getState?.() ?? '(no store)');
+  console.log("Action:", action.type, action.payload ?? '');
+  const result = next(action);
+  console.log("After: state updated");
+  return result;
+};
+
+// 2. Error tracker middleware
+const errorMiddleware = (store) => (next) => (action) => {
+  try {
+    return next(action);
+  } catch (err) {
+    console.error("Redux error:", err.message, "Action:", action.type);
+    throw err;
+  }
+};
+
+// 3. Analytics middleware
+const analyticsMiddleware = (store) => (next) => (action) => {
+  if (action.type.endsWith('/fulfilled')) {
+    console.log(`📊 Track: ${action.type}`);
+  }
+  return next(action);
+};
+
+// 4. Custom: rate limiter
+function createRateLimiter(limit = 3) {
+  let count = 0;
+  return (store) => (next) => (action) => {
+    if (action.type === 'api/call') {
+      if (count >= limit) { console.warn("Rate limit hit!"); return; }
+      count++;
+    }
+    return next(action);
+  };
+}
+
+// Compose and simulate
+function applyMiddleware(...middlewares) {
+  return (reducer) => {
+    let state = reducer(undefined, {});
+    const store = {
+      getState: () => state,
+      dispatch: (action) => {
+        const chain = middlewares.map(m => m(store));
+        const dispatch = chain.reduceRight(
+          (next, mw) => mw(next),
+          (action) => { state = reducer(state, action); }
+        );
+        return dispatch(action);
+      }
+    };
+    return store;
+  };
+}
+
+const reducer = (state = 0, action) =>
+  action.type === 'INC' ? state + 1 : state;
+
+const store = applyMiddleware(loggerMiddleware, analyticsMiddleware)(reducer);
+
+store.dispatch({ type: 'INC' });
+store.dispatch({ type: 'users/fetch/fulfilled', payload: [] });</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('mw')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('mw')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-mw">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">⚙️ configureStore — The RTK Way</div>
+    <div class="code-hd"><span>store/index.ts</span><span class="file-tag">RTK</span></div>
+    <pre><span class="kw">import</span> { <span class="fn">configureStore</span> } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit'</span>;
+
+<span class="kw">const</span> <span class="var">store</span> = <span class="fn">configureStore</span>({
+  <span class="prop">reducer</span>: {
+    <span class="prop">auth</span>:  <span class="var">authSlice</span>.<span class="prop">reducer</span>,
+    <span class="prop">users</span>: <span class="var">usersSlice</span>.<span class="prop">reducer</span>,
+    [<span class="var">api</span>.<span class="prop">reducerPath</span>]: <span class="var">api</span>.<span class="prop">reducer</span>, <span class="cmt">// RTK Query</span>
+  },
+  <span class="prop">middleware</span>: (<span class="fn">getDefaultMiddleware</span>) =>
+    <span class="fn">getDefaultMiddleware</span>()
+      .<span class="fn">concat</span>(<span class="var">api</span>.<span class="prop">middleware</span>)     <span class="cmt">// RTK Query middleware (required!)</span>
+      .<span class="fn">concat</span>(<span class="var">loggerMiddleware</span>)     <span class="cmt">// custom logger</span>
+      .<span class="fn">concat</span>(<span class="var">analyticsMiddleware</span>), <span class="cmt">// analytics</span>
+  <span class="prop">devTools</span>: <span class="var">process</span>.<span class="prop">env</span>.<span class="cls">NODE_ENV</span> !== <span class="str">'production'</span>,
+});
+
+<span class="cmt">// TypeScript: infer types from store</span>
+<span class="kw">export type</span> <span class="cls">RootState</span>    = <span class="fn">ReturnType</span>&lt;<span class="kw">typeof</span> <span class="var">store</span>.<span class="prop">getState</span>&gt;;
+<span class="kw">export type</span> <span class="cls">AppDispatch</span>  = <span class="kw">typeof</span> <span class="var">store</span>.<span class="prop">dispatch</span>;
+<span class="kw">export const</span> <span class="fn">useAppSelector</span> = <span class="fn">useSelector</span>.<span class="fn">withTypes</span>&lt;<span class="cls">RootState</span>&gt;();
+<span class="kw">export const</span> <span class="fn">useAppDispatch</span> = <span class="fn">useDispatch</span>.<span class="fn">withTypes</span>&lt;<span class="cls">AppDispatch</span>&gt;();</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('selectors')">← Back</button>
+    <button class="btn-next" onclick="go('rtkq')">Next: RTK Query →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  10 · RTK QUERY OVERVIEW
+══════════════════════════════════ -->
+<div id="s-rtkq" class="sec">
+  <div class="sec-eye">10 · RTK Query</div>
+  <div class="sec-title">RTK Query Overview</div>
+  <div class="sec-desc">RTK Query is a full-featured data fetching and caching solution built INTO Redux Toolkit. It replaces manual thunks for server state.</div>
+
+  <div class="card">
+    <div class="card-t">💡 What RTK Query Replaces</div>
+    <div class="dd">
+      <div class="dn-c">
+        <div class="dt">❌ MANUAL APPROACH (per endpoint)</div>
+        <pre><span class="cmt">// For EVERY endpoint you need:</span>
+<span class="kw">const</span> <span class="var">fetchUsersThunk</span>   = <span class="fn">createAsyncThunk</span>...
+<span class="kw">const</span> <span class="var">createUserThunk</span>   = <span class="fn">createAsyncThunk</span>...
+<span class="kw">const</span> <span class="var">updateUserThunk</span>   = <span class="fn">createAsyncThunk</span>...
+<span class="kw">const</span> <span class="var">deleteUserThunk</span>   = <span class="fn">createAsyncThunk</span>...
+
+<span class="cmt">// Plus in slice:</span>
+<span class="prop">loading</span>: <span class="bool">false</span>,
+<span class="prop">error</span>: <span class="bool">null</span>,
+<span class="prop">data</span>: <span class="bool">null</span>,
+<span class="cmt">// extraReducers for each thunk...</span>
+<span class="cmt">// selectors for each piece...</span>
+<span class="cmt">// manual cache invalidation...</span>
+<span class="cmt">// ← 100+ lines per endpoint</span></pre>
+      </div>
+      <div class="do-c">
+        <div class="dt">✅ RTK QUERY</div>
+        <pre><span class="kw">const</span> <span class="var">api</span> = <span class="fn">createApi</span>({
+  <span class="prop">baseQuery</span>: <span class="fn">fetchBaseQuery</span>({
+    <span class="prop">baseUrl</span>: <span class="str">'/api'</span>
+  }),
+  <span class="prop">endpoints</span>: (<span class="var">build</span>) => ({
+    <span class="fn">getUsers</span>: <span class="var">build</span>.<span class="fn">query</span>({
+      <span class="prop">query</span>: () => <span class="str">'/users'</span>
+    }),
+    <span class="fn">createUser</span>: <span class="var">build</span>.<span class="fn">mutation</span>({
+      <span class="prop">query</span>: (<span class="var">body</span>) => ({
+        <span class="prop">url</span>: <span class="str">'/users'</span>, <span class="prop">method</span>: <span class="str">'POST'</span>, <span class="prop">body</span>
+      })
+    }),
+  })
+});
+<span class="cmt">// ← auto generates hooks, cache, loading,
+//   error, invalidation, and more!</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🎁 What RTK Query Gives You Automatically</div>
+    <div class="g3">
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">Auto-generated hooks</div><div class="mini-b"><code style="color:var(--rtk2)">useGetUsersQuery()</code>, <code style="color:var(--rtk2)">useCreateUserMutation()</code> — zero config.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">Request deduplication</div><div class="mini-b">Multiple components requesting the same data → one network call.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">Caching & lifetime</div><div class="mini-b">Cached for 60s by default. Keeps data for N seconds after last subscriber unmounts.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Background refetch</div><div class="mini-b">Re-fetches stale data on window focus, reconnect, or manual trigger.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Cache invalidation</div><div class="mini-b">Mutations can auto-invalidate related queries by tag. No manual state updates.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Optimistic updates</div><div class="mini-b">Update UI immediately, rollback on error. Built-in support.</div></div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('middleware')">← Back</button>
+    <button class="btn-next" onclick="go('endpoints')">Next: Queries & Mutations →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  11 · ENDPOINTS
+══════════════════════════════════ -->
+<div id="s-endpoints" class="sec">
+  <div class="sec-eye">11 · RTK Query</div>
+  <div class="sec-title">Queries & Mutations</div>
+  <div class="sec-desc">The two building blocks of RTK Query — queries fetch data, mutations modify it.</div>
+
+  <div class="card">
+    <div class="card-t">📡 Complete API Service</div>
+    <div class="code-hd"><span>services/usersApi.ts</span><span class="file-tag">RTK Query</span></div>
+    <pre><span class="kw">import</span> { <span class="fn">createApi</span>, <span class="fn">fetchBaseQuery</span> } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit/query/react'</span>;
+
+<span class="kw">export const</span> <span class="var">usersApi</span> = <span class="fn">createApi</span>({
+  <span class="prop">reducerPath</span>: <span class="str">'usersApi'</span>,         <span class="cmt">// key in Redux store</span>
+  <span class="prop">baseQuery</span>: <span class="fn">fetchBaseQuery</span>({
+    <span class="prop">baseUrl</span>: <span class="str">'/api/v1'</span>,
+    <span class="prop">prepareHeaders</span>: (<span class="var">headers</span>, { <span class="fn">getState</span> }) => {
+      <span class="kw">const</span> <span class="var">token</span> = <span class="fn">getState</span>().<span class="prop">auth</span>.<span class="prop">token</span>;
+      <span class="kw">if</span> (<span class="var">token</span>) <span class="var">headers</span>.<span class="fn">set</span>(<span class="str">'Authorization'</span>, <span class="str">`Bearer ${token}`</span>);
+      <span class="kw">return</span> <span class="var">headers</span>;
+    },
+  }),
+  <span class="prop">tagTypes</span>: [<span class="str">'User'</span>],              <span class="cmt">// for cache invalidation</span>
+  <span class="prop">endpoints</span>: (<span class="var">build</span>) => ({
+
+    <span class="cmt">// ── QUERIES (GET data) ─────────────────────────</span>
+    <span class="fn">getUsers</span>: <span class="var">build</span>.<span class="fn">query</span>&lt;<span class="cls">User</span>[], <span class="kw">void</span>&gt;({
+      <span class="prop">query</span>: () => <span class="str">'/users'</span>,
+      <span class="prop">providesTags</span>: (<span class="var">result</span>) =>            <span class="cmt">// tags this response</span>
+        <span class="var">result</span>
+          ? [
+              ...<span class="var">result</span>.<span class="fn">map</span>(({ <span class="var">id</span> }) => ({ <span class="prop">type</span>: <span class="str">'User'</span> <span class="kw">as const</span>, <span class="var">id</span> })),
+              { <span class="prop">type</span>: <span class="str">'User'</span>, <span class="prop">id</span>: <span class="str">'LIST'</span> },
+            ]
+          : [{ <span class="prop">type</span>: <span class="str">'User'</span>, <span class="prop">id</span>: <span class="str">'LIST'</span> }],
+    }),
+
+    <span class="fn">getUserById</span>: <span class="var">build</span>.<span class="fn">query</span>&lt;<span class="cls">User</span>, <span class="kw">number</span>&gt;({
+      <span class="prop">query</span>: (<span class="var">id</span>) => <span class="str">`/users/${id}`</span>,
+      <span class="prop">providesTags</span>: (<span class="var">_</span>, <span class="var">__</span>, <span class="var">id</span>) => [{ <span class="prop">type</span>: <span class="str">'User'</span>, <span class="var">id</span> }],
+    }),
+
+    <span class="cmt">// ── MUTATIONS (POST/PUT/DELETE data) ──────────</span>
+    <span class="fn">createUser</span>: <span class="var">build</span>.<span class="fn">mutation</span>&lt;<span class="cls">User</span>, <span class="cls">Partial</span>&lt;<span class="cls">User</span>&gt;&gt;({
+      <span class="prop">query</span>: (<span class="var">body</span>) => ({ <span class="prop">url</span>: <span class="str">'/users'</span>, <span class="prop">method</span>: <span class="str">'POST'</span>, <span class="var">body</span> }),
+      <span class="prop">invalidatesTags</span>: [{ <span class="prop">type</span>: <span class="str">'User'</span>, <span class="prop">id</span>: <span class="str">'LIST'</span> }], <span class="cmt">// refetch list</span>
+    }),
+
+    <span class="fn">updateUser</span>: <span class="var">build</span>.<span class="fn">mutation</span>&lt;<span class="cls">User</span>, <span class="cls">Partial</span>&lt;<span class="cls">User</span>&gt; & { <span class="prop">id</span>: <span class="kw">number</span> }&gt;({
+      <span class="prop">query</span>: ({ <span class="var">id</span>, ...<span class="var">body</span> }) => ({ <span class="prop">url</span>: <span class="str">`/users/${id}`</span>, <span class="prop">method</span>: <span class="str">'PATCH'</span>, <span class="var">body</span> }),
+      <span class="prop">invalidatesTags</span>: (<span class="var">_</span>, <span class="var">__</span>, { <span class="var">id</span> }) => [{ <span class="prop">type</span>: <span class="str">'User'</span>, <span class="var">id</span> }],
+    }),
+
+    <span class="fn">deleteUser</span>: <span class="var">build</span>.<span class="fn">mutation</span>&lt;<span class="kw">void</span>, <span class="kw">number</span>&gt;({
+      <span class="prop">query</span>: (<span class="var">id</span>) => ({ <span class="prop">url</span>: <span class="str">`/users/${id}`</span>, <span class="prop">method</span>: <span class="str">'DELETE'</span> }),
+      <span class="prop">invalidatesTags</span>: (<span class="var">_</span>, <span class="var">__</span>, <span class="var">id</span>) => [{ <span class="prop">type</span>: <span class="str">'User'</span>, <span class="var">id</span> }],
+    }),
+  }),
+});
+
+<span class="cmt">// Auto-generated hooks — use in components:</span>
+<span class="kw">export const</span> {
+  <span class="fn">useGetUsersQuery</span>,
+  <span class="fn">useGetUserByIdQuery</span>,
+  <span class="fn">useCreateUserMutation</span>,
+  <span class="fn">useUpdateUserMutation</span>,
+  <span class="fn">useDeleteUserMutation</span>,
+} = <span class="var">usersApi</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🖥️ Using RTK Query in Components</div>
+    <div class="code-hd"><span>UsersList.tsx</span><span class="file-tag">component</span></div>
+    <pre><span class="kw">function</span> <span class="cls">UsersList</span>() {
+  <span class="cmt">// ── QUERY: auto fetches, handles loading/error ──</span>
+  <span class="kw">const</span> {
+    <span class="prop">data</span>:    <span class="var">users</span>   = [],
+    <span class="prop">isLoading</span>,
+    <span class="prop">isFetching</span>,         <span class="cmt">// true during background refetch</span>
+    <span class="prop">isError</span>,
+    <span class="prop">error</span>,
+    <span class="fn">refetch</span>,            <span class="cmt">// manual refetch</span>
+  } = <span class="fn">useGetUsersQuery</span>(<span class="kw">undefined</span>, {
+    <span class="prop">pollingInterval</span>: <span class="num">30000</span>,  <span class="cmt">// refetch every 30s</span>
+    <span class="prop">skipPollingIfUnfocused</span>: <span class="bool">true</span>,
+    <span class="prop">refetchOnMountOrArgChange</span>: <span class="bool">true</span>,
+  });
+
+  <span class="cmt">// ── MUTATION: [trigger, result] tuple ───────────</span>
+  <span class="kw">const</span> [<span class="fn">deleteUser</span>, { <span class="prop">isLoading</span>: <span class="var">isDeleting</span> }]
+    = <span class="fn">useDeleteUserMutation</span>();
+
+  <span class="kw">const</span> <span class="fn">handleDelete</span> = <span class="kw">async</span> (<span class="var">id</span>) => {
+    <span class="kw">try</span> {
+      <span class="kw">await</span> <span class="fn">deleteUser</span>(<span class="var">id</span>).<span class="fn">unwrap</span>(); <span class="cmt">// .unwrap() throws on error</span>
+      <span class="fn">toast</span>.<span class="fn">success</span>(<span class="str">'Deleted!'</span>);
+    } <span class="kw">catch</span> (<span class="var">err</span>) {
+      <span class="fn">toast</span>.<span class="fn">error</span>(<span class="var">err</span>.<span class="prop">message</span>);
+    }
+  };
+
+  <span class="kw">if</span> (<span class="var">isLoading</span>) <span class="kw">return</span> <span class="tag">&lt;Spinner /&gt;</span>;
+  <span class="kw">if</span> (<span class="var">isError</span>)   <span class="kw">return</span> <span class="tag">&lt;Error</span> <span class="prop">msg</span>=<span class="jsx">{error.message}</span> <span class="tag">/&gt;</span>;
+
+  <span class="kw">return</span> <span class="var">users</span>.<span class="fn">map</span>(<span class="var">u</span> => (
+    <span class="tag">&lt;UserCard</span> <span class="prop">key</span>=<span class="jsx">{u.id}</span> <span class="prop">user</span>=<span class="jsx">{u}</span> <span class="prop">onDelete</span>=<span class="jsx">{handleDelete}</span> <span class="tag">/&gt;</span>
+  ));
+}</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('rtkq')">← Back</button>
+    <button class="btn-next" onclick="go('cache')">Next: Caching & Invalidation →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  12 · CACHING
+══════════════════════════════════ -->
+<div id="s-cache" class="sec">
+  <div class="sec-eye">12 · RTK Query</div>
+  <div class="sec-title">Caching & Invalidation</div>
+  <div class="sec-desc">RTK Query's tag-based cache invalidation system is its most powerful feature. Master this and you eliminate a whole category of bugs.</div>
+
+  <div class="card">
+    <div class="card-t">🏷️ How Tag-Based Invalidation Works</div>
+    <div class="flow">
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--rtk2);color:var(--rtk2)">1</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--rtk2)">Query runs & provides tags</h4><p>getUsers returns <code style="color:#aaa">['User/LIST']</code> + individual <code style="color:#aaa">['User/1', 'User/2', ...]</code> tags. Cached under these tags.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--yellow);color:var(--yellow)">2</div><div class="fl-line"></div></div>
+        <div class="fl-body"><h4 style="color:var(--yellow)">Mutation runs & invalidates tags</h4><p>deleteUser(5) invalidates <code style="color:#aaa">['User/5']</code>. Any query that provided that tag is now stale.</p></div>
+      </div>
+      <div class="fl-step">
+        <div class="fl-left"><div class="fl-c" style="border-color:var(--green);color:var(--green)">3</div></div>
+        <div class="fl-body"><h4 style="color:var(--green)">Stale queries refetch automatically</h4><p>Components using those queries automatically get fresh data. No manual state update needed!</p></div>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:8px">💡 This replaces the entire pattern of <code style="color:var(--rtk2)">dispatch(fetchUsers())</code> after every mutation. Tags handle it declaratively.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">⚡ Optimistic Updates</div>
+    <div class="code-hd"><span>Optimistic update pattern</span><span class="file-tag">advanced</span></div>
+    <pre><span class="fn">updateUser</span>: <span class="var">build</span>.<span class="fn">mutation</span>({
+  <span class="prop">query</span>: ({ <span class="var">id</span>, ...<span class="var">body</span> }) => ({ <span class="prop">url</span>: <span class="str">`/users/${id}`</span>, <span class="prop">method</span>: <span class="str">'PATCH'</span>, <span class="var">body</span> }),
+
+  <span class="kw">async</span> <span class="fn">onQueryStarted</span>({ <span class="var">id</span>, ...<span class="var">patch</span> }, { <span class="fn">dispatch</span>, <span class="fn">queryFulfilled</span> }) {
+    <span class="cmt">// 1. Optimistically update the cache BEFORE the request completes</span>
+    <span class="kw">const</span> <span class="var">patchResult</span> = <span class="fn">dispatch</span>(
+      <span class="var">usersApi</span>.<span class="fn">util</span>.<span class="fn">updateQueryData</span>(<span class="str">'getUsers'</span>, <span class="kw">undefined</span>, (<span class="var">draft</span>) => {
+        <span class="kw">const</span> <span class="var">user</span> = <span class="var">draft</span>.<span class="fn">find</span>(<span class="var">u</span> => <span class="var">u</span>.<span class="prop">id</span> === <span class="var">id</span>);
+        <span class="kw">if</span> (<span class="var">user</span>) <span class="cls">Object</span>.<span class="fn">assign</span>(<span class="var">user</span>, <span class="var">patch</span>); <span class="cmt">// Immer draft ✅</span>
+      })
+    );
+    <span class="kw">try</span> {
+      <span class="kw">await</span> <span class="fn">queryFulfilled</span>; <span class="cmt">// 2. Wait for server response</span>
+    } <span class="kw">catch</span> {
+      <span class="var">patchResult</span>.<span class="fn">undo</span>(); <span class="cmt">// 3. Rollback if request fails!</span>
+    }
+  },
+}),</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('endpoints')">← Back</button>
+    <button class="btn-next" onclick="go('advanced-rtkq')">Next: Advanced RTK Query →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  13 · ADVANCED RTK QUERY
+══════════════════════════════════ -->
+<div id="s-advanced-rtkq" class="sec">
+  <div class="sec-eye">13 · RTK Query</div>
+  <div class="sec-title">Advanced RTK Query</div>
+  <div class="sec-desc">Pagination, streaming, conditional fetching, custom base queries, and the patterns that senior devs use.</div>
+
+  <div class="card">
+    <div class="card-t">📄 Pagination & Infinite Scroll</div>
+    <div class="code-hd"><span>Pagination patterns</span></div>
+    <pre><span class="cmt">// ── OFFSET PAGINATION ──────────────────────────</span>
+<span class="fn">getUsers</span>: <span class="var">build</span>.<span class="fn">query</span>({
+  <span class="prop">query</span>: ({ <span class="prop">page</span> = <span class="num">1</span>, <span class="prop">limit</span> = <span class="num">10</span> }) =>
+    <span class="str">`/users?page=${page}&limit=${limit}`</span>,
+  <span class="cmt">// Merge pages for infinite scroll:</span>
+  <span class="fn">serializeQueryArgs</span>: ({ <span class="var">endpointName</span> }) => <span class="var">endpointName</span>,
+  <span class="fn">merge</span>: (<span class="var">currentCache</span>, <span class="var">newItems</span>) => {
+    <span class="var">currentCache</span>.<span class="prop">users</span>.<span class="fn">push</span>(...<span class="var">newItems</span>.<span class="prop">users</span>);
+  },
+  <span class="fn">forceRefetch</span>: ({ <span class="var">currentArg</span>, <span class="var">previousArg</span> }) =>
+    <span class="var">currentArg</span> !== <span class="var">previousArg</span>,
+}),
+
+<span class="cmt">// ── CONDITIONAL FETCH (skip) ────────────────────</span>
+<span class="fn">getUserById</span>: <span class="var">build</span>.<span class="fn">query</span>({ <span class="prop">query</span>: (<span class="var">id</span>) => <span class="str">`/users/${id}`</span> }),
+
+<span class="cmt">// In component — only fetch if id exists:</span>
+<span class="kw">const</span> { <span class="prop">data</span> } = <span class="fn">useGetUserByIdQuery</span>(<span class="var">userId</span>, {
+  <span class="prop">skip</span>: !<span class="var">userId</span>,  <span class="cmt">// ← don't fetch until userId is set</span>
+});
+
+<span class="cmt">// ── CUSTOM baseQuery (axios, error handling) ────</span>
+<span class="kw">const</span> <span class="fn">axiosBaseQuery</span> = ({ <span class="prop">baseUrl</span> }) =>
+  <span class="kw">async</span> ({ <span class="prop">url</span>, <span class="prop">method</span>, <span class="prop">data</span>, <span class="prop">params</span> }) => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> <span class="var">result</span> = <span class="kw">await</span> <span class="fn">axios</span>({ <span class="prop">url</span>: <span class="var">baseUrl</span> + <span class="var">url</span>, <span class="var">method</span>, <span class="var">data</span>, <span class="var">params</span> });
+      <span class="kw">return</span> { <span class="prop">data</span>: <span class="var">result</span>.<span class="prop">data</span> };
+    } <span class="kw">catch</span> (<span class="var">err</span>) {
+      <span class="kw">return</span> { <span class="prop">error</span>: { <span class="prop">status</span>: <span class="var">err</span>.<span class="prop">response</span>?.status, <span class="prop">data</span>: <span class="var">err</span>.<span class="prop">response</span>?.data } };
+    }
+  };
+
+<span class="cmt">// ── STREAMING with WebSocket ────────────────────</span>
+<span class="fn">getMessages</span>: <span class="var">build</span>.<span class="fn">query</span>({
+  <span class="prop">query</span>: (<span class="var">roomId</span>) => <span class="str">`/messages/${roomId}`</span>,
+  <span class="kw">async</span> <span class="fn">onCacheEntryAdded</span>(<span class="var">arg</span>, { <span class="fn">updateCachedData</span>, <span class="fn">cacheDataLoaded</span>, <span class="fn">cacheEntryRemoved</span> }) {
+    <span class="kw">const</span> <span class="var">ws</span> = <span class="kw">new</span> <span class="cls">WebSocket</span>(<span class="str">`/ws/messages/${arg}`</span>);
+    <span class="kw">await</span> <span class="fn">cacheDataLoaded</span>;
+    <span class="var">ws</span>.<span class="fn">onmessage</span> = (<span class="var">evt</span>) =>
+      <span class="fn">updateCachedData</span>(<span class="var">draft</span> => { <span class="var">draft</span>.<span class="fn">push</span>(<span class="cls">JSON</span>.<span class="fn">parse</span>(<span class="var">evt</span>.<span class="prop">data</span>)); });
+    <span class="kw">await</span> <span class="fn">cacheEntryRemoved</span>;
+    <span class="var">ws</span>.<span class="fn">close</span>();
+  },
+}),</pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('cache')">← Back</button>
+    <button class="btn-next" onclick="go('architecture')">Next: Production Architecture →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  14 · ARCHITECTURE
+══════════════════════════════════ -->
+<div id="s-architecture" class="sec">
+  <div class="sec-eye">14 · Architecture</div>
+  <div class="sec-title">Production Architecture</div>
+  <div class="sec-desc">How to structure a large Redux app that scales. Folder structure, state boundaries, and the patterns used in real production apps.</div>
+
+  <div class="card">
+    <div class="card-t">📁 Folder Structure — Feature-Based</div>
+    <div class="code-hd"><span>Recommended structure</span></div>
+    <pre><span class="str">src/</span>
+├── <span class="str">app/</span>
+│   ├── <span class="str">store.ts</span>                <span class="cmt">// configureStore</span>
+│   ├── <span class="str">hooks.ts</span>                <span class="cmt">// useAppDispatch, useAppSelector</span>
+│   └── <span class="str">rootReducer.ts</span>          <span class="cmt">// optional: combineReducers</span>
+│
+├── <span class="str">features/</span>                   <span class="cmt">// ← each feature is self-contained</span>
+│   ├── <span class="str">auth/</span>
+│   │   ├── <span class="str">authSlice.ts</span>        <span class="cmt">// state, reducers, actions</span>
+│   │   ├── <span class="str">authSelectors.ts</span>    <span class="cmt">// memoized selectors</span>
+│   │   ├── <span class="str">authThunks.ts</span>       <span class="cmt">// async thunks</span>
+│   │   ├── <span class="str">authApi.ts</span>          <span class="cmt">// RTK Query api if applicable</span>
+│   │   └── <span class="str">index.ts</span>            <span class="cmt">// barrel export</span>
+│   │
+│   ├── <span class="str">users/</span>
+│   │   ├── <span class="str">usersSlice.ts</span>
+│   │   ├── <span class="str">usersApi.ts</span>         <span class="cmt">// RTK Query</span>
+│   │   ├── <span class="str">usersSelectors.ts</span>
+│   │   └── <span class="str">index.ts</span>
+│   │
+│   └── <span class="str">todos/</span>
+│       └── ...
+│
+├── <span class="str">services/</span>                   <span class="cmt">// RTK Query API definitions</span>
+│   └── <span class="str">baseApi.ts</span>              <span class="cmt">// shared baseQuery + tags</span>
+│
+└── <span class="str">types/</span>                      <span class="cmt">// global TypeScript types</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🏛️ Layer Architecture Diagram</div>
+    <div class="arch">
+      <div class="layer"><div class="l-lbl">UI Layer</div><div class="l-items"><div class="chip">Components</div><div class="chip">Pages</div><div class="chip">useSelector</div><div class="chip">useDispatch</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="layer"><div class="l-lbl">Hooks Layer</div><div class="l-items"><div class="chip c">useGetUsersQuery</div><div class="chip c">useCreateUserMutation</div><div class="chip y">useAppSelector(selectX)</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="layer"><div class="l-lbl">State Layer</div><div class="l-items"><div class="chip">Slices</div><div class="chip">Selectors</div><div class="chip g">RTK Query Cache</div><div class="chip g">Thunks</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="layer"><div class="l-lbl">Service Layer</div><div class="l-items"><div class="chip o">baseApi.ts</div><div class="chip o">fetchBaseQuery</div><div class="chip o">prepareHeaders</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="layer"><div class="l-lbl">Network</div><div class="l-items"><div class="chip c">REST API</div><div class="chip c">WebSocket</div><div class="chip c">GraphQL</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📐 State Ownership Rules</div>
+    <div class="chk">
+      <li><strong style="color:#fff">Server state</strong> (API data) → RTK Query. Don't duplicate in a slice.</li>
+      <li><strong style="color:#fff">Shared UI state</strong> (modal open, selected tab) → Slice (if cross-feature) or useState (if local)</li>
+      <li><strong style="color:#fff">Auth state</strong> → authSlice (token, user, roles). Never in localStorage directly from components.</li>
+      <li><strong style="color:#fff">Form state</strong> → React Hook Form. Never in Redux unless the form data is truly global.</li>
+      <li><strong style="color:#fff">URL/filter state</strong> → URL params (React Router). Shareable and bookmarkable.</li>
+      <li class="warn">Don't put <strong style="color:#fff">everything</strong> in Redux. The question is: "who needs this data?" If only one component — use useState.</li>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('advanced-rtkq')">← Back</button>
+    <button class="btn-next" onclick="go('patterns')">Next: Patterns & Best Practices →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  15 · PATTERNS
+══════════════════════════════════ -->
+<div id="s-patterns" class="sec">
+  <div class="sec-eye">15 · Architecture</div>
+  <div class="sec-title">Patterns & Best Practices</div>
+  <div class="sec-desc">The patterns that separate junior from senior Redux developers.</div>
+
+  <div class="card">
+    <div class="card-t">✅ Best Practices Checklist</div>
+    <div class="chk">
+      <li><strong style="color:#fff">Feature-based slices</strong> — one slice per feature domain, not per component</li>
+      <li><strong style="color:#fff">Typed hooks</strong> — use <code style="color:var(--rtk2)">useAppSelector</code>/<code style="color:var(--rtk2)">useAppDispatch</code> for TypeScript inference</li>
+      <li><strong style="color:#fff">Selector co-location</strong> — put selectors in the same file as the slice (or selectors.ts)</li>
+      <li><strong style="color:#fff">RTK Query for all server state</strong> — never create manual thunks for data fetching</li>
+      <li><strong style="color:#fff">normalizeState</strong> — use <code style="color:var(--rtk2)">createEntityAdapter</code> for collections of items</li>
+      <li><strong style="color:#fff">Action naming</strong> — <code style="color:var(--rtk2)">domain/action</code> e.g. <code style="color:var(--rtk2)">users/add</code>, <code style="color:var(--rtk2)">auth/login</code></li>
+      <li><strong style="color:#fff">Avoid logic in reducers</strong> — reducers update state only, business logic goes in thunks/services</li>
+      <li class="warn">Never access <code style="color:#fff">store.getState()</code> directly in components — always use selectors</li>
+      <li class="bad">Don't dispatch actions from reducers — use thunks or <code style="color:#fff">listenerMiddleware</code></li>
+      <li class="bad">Don't put non-serializable values (functions, class instances, Dates) in Redux state</li>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🧩 createEntityAdapter — Normalized State</div>
+    <div class="code-hd"><span>Auto-CRUD operations for lists</span></div>
+    <pre><span class="kw">import</span> { <span class="fn">createEntityAdapter</span> } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit'</span>;
+
+<span class="cmt">// Normalized state: { ids: [1,2,3], entities: { 1: {...}, 2: {...} } }</span>
+<span class="kw">const</span> <span class="var">usersAdapter</span> = <span class="fn">createEntityAdapter</span>({
+  <span class="prop">selectId</span>: (<span class="var">user</span>) => <span class="var">user</span>.<span class="prop">id</span>,   <span class="cmt">// default: entity.id</span>
+  <span class="prop">sortComparer</span>: (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span>.<span class="prop">name</span>.<span class="fn">localeCompare</span>(<span class="var">b</span>.<span class="prop">name</span>),
+});
+
+<span class="kw">const</span> <span class="var">usersSlice</span> = <span class="fn">createSlice</span>({
+  <span class="prop">name</span>: <span class="str">'users'</span>,
+  <span class="prop">initialState</span>: <span class="var">usersAdapter</span>.<span class="fn">getInitialState</span>({ <span class="prop">loading</span>: <span class="bool">false</span> }),
+  <span class="prop">reducers</span>: {
+    <span class="cmt">// All CRUD pre-built:</span>
+    <span class="fn">addUser</span>:     <span class="var">usersAdapter</span>.<span class="prop">addOne</span>,
+    <span class="fn">addUsers</span>:    <span class="var">usersAdapter</span>.<span class="prop">addMany</span>,
+    <span class="fn">updateUser</span>:  <span class="var">usersAdapter</span>.<span class="prop">updateOne</span>,
+    <span class="fn">removeUser</span>:  <span class="var">usersAdapter</span>.<span class="prop">removeOne</span>,
+    <span class="fn">setAllUsers</span>: <span class="var">usersAdapter</span>.<span class="prop">setAll</span>,
+  },
+});
+
+<span class="cmt">// Auto-generated selectors:</span>
+<span class="kw">const</span> <span class="var">userSelectors</span> = <span class="var">usersAdapter</span>.<span class="fn">getSelectors</span>(
+  (<span class="var">state</span>) => <span class="var">state</span>.<span class="prop">users</span>
+);
+<span class="cmt">// userSelectors.selectAll(state)   — array of all users
+// userSelectors.selectById(state, id) — find by id
+// userSelectors.selectIds(state)    — array of ids</span></pre>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('architecture')">← Back</button>
+    <button class="btn-next" onclick="go('comparison')">Next: Redux vs Alternatives →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  16 · COMPARISON
+══════════════════════════════════ -->
+<div id="s-comparison" class="sec">
+  <div class="sec-eye">16 · Architecture</div>
+  <div class="sec-title">Redux vs Alternatives</div>
+  <div class="sec-desc">Understanding the landscape — when to choose Redux and when a lighter option makes more sense.</div>
+
+  <div class="card">
+    <div class="card-t">⚖️ Full Comparison</div>
+    <table>
+      <tr><th>Feature</th><th>RTK</th><th>Zustand</th><th>Jotai</th><th>Context</th></tr>
+      <tr><td>Bundle size</td><td style="color:var(--yellow)">~47kb</td><td style="color:var(--green)">~1kb</td><td style="color:var(--green)">~3kb</td><td style="color:var(--green)">0kb</td></tr>
+      <tr><td>Learning curve</td><td style="color:var(--red)">High</td><td style="color:var(--green)">Low</td><td style="color:var(--green)">Low</td><td style="color:var(--green)">Very Low</td></tr>
+      <tr><td>DevTools</td><td style="color:var(--green)">Excellent ⭐</td><td style="color:var(--yellow)">Basic</td><td style="color:var(--yellow)">Good</td><td style="color:var(--red)">None</td></tr>
+      <tr><td>Boilerplate</td><td style="color:var(--yellow)">Medium (RTK)</td><td style="color:var(--green)">Minimal</td><td style="color:var(--green)">Minimal</td><td style="color:var(--green)">Minimal</td></tr>
+      <tr><td>Time-travel debug</td><td style="color:var(--green)">✅ Yes</td><td style="color:var(--red)">No</td><td style="color:var(--red)">No</td><td style="color:var(--red)">No</td></tr>
+      <tr><td>Server state</td><td style="color:var(--green)">RTK Query ⭐</td><td style="color:var(--red)">External lib</td><td style="color:var(--red)">External lib</td><td style="color:var(--red)">External lib</td></tr>
+      <tr><td>Team size fit</td><td style="color:var(--green)">Large teams</td><td style="color:var(--yellow)">Small-medium</td><td style="color:var(--yellow)">Small-medium</td><td style="color:var(--yellow)">Small</td></tr>
+      <tr><td>Enterprise use</td><td style="color:var(--green)">✅ Standard</td><td style="color:var(--yellow)">Growing</td><td style="color:var(--yellow)">Niche</td><td style="color:var(--red)">Limited</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🎯 The Real Answer: Use Both</div>
+    <div class="card-b">Modern production apps often use multiple tools together:</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini"><div class="mini-t" style="color:var(--rtk2)">RTK Query</div><div class="mini-b">All server state — user data, posts, products. Handles caching, loading, sync.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--rtk2)">RTK Slices</div><div class="mini-b">Client state that's complex — auth, cart, multi-step forms, real-time updates.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--cyan)">useState / useReducer</div><div class="mini-b">Local component state — form fields, toggles, UI flags.</div></div>
+      <div class="mini"><div class="mini-t" style="color:var(--green)">Context</div><div class="mini-b">Theme, locale, auth at the app boundary. Rarely changes.</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">📌 <strong>Interview answer:</strong> "I use RTK Query for server state, RTK slices for complex shared client state, and useState for local component state. The key is not using Redux for everything — each tool has its domain."</div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('patterns')">← Back</button>
+    <button class="btn-next" onclick="go('int1')">Next: Interview Q&A →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  17 · INTERVIEW 1
+══════════════════════════════════ -->
+<div id="s-int1" class="sec">
+  <div class="sec-eye">17 · Interview Prep</div>
+  <div class="sec-title">Interview Q&A — Core Redux</div>
+  <div class="sec-desc">The most common Redux interview questions — answered the way senior engineers answer them.</div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Fundamental</div>
+    <div class="iq-q">What problem does Redux solve? Why not just use React state?</div>
+    <div class="iq-a">Redux solves the problem of shared state at scale. React state is great for local component state, but when many unrelated components need the same data, prop drilling becomes painful and state gets duplicated/desynchronized. Redux provides a single source of truth with a predictable update mechanism. However — Redux is NOT always the answer. For small-medium apps, Context + useState or Zustand is often better. Redux makes sense when you need time-travel debugging, strict enforced patterns across a large team, or very complex state transitions.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Fundamental</div>
+    <div class="iq-q">Explain the Redux data flow — what happens when you dispatch an action?</div>
+    <div class="iq-a">When you call <code>dispatch(action)</code>: (1) The action is passed through each middleware in order. If it's a function (thunk), the thunk middleware intercepts and calls it. (2) The action reaches the reducer, which is a pure function that returns a new state based on (prevState, action). (3) The store saves the new state. (4) The store notifies all subscribers. (5) React-Redux re-renders any component using <code>useSelector</code> if the selected slice changed (shallow comparison). This unidirectional flow makes every state change traceable and predictable.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Fundamental</div>
+    <div class="iq-q">What is a reducer? What are the rules it must follow?</div>
+    <div class="iq-a">A reducer is a pure function with signature <code>(state, action) => newState</code>. Rules it MUST follow: (1) <strong>No mutations</strong> — never modify the existing state, always return a new object/array. (2) <strong>No side effects</strong> — no API calls, random numbers, or Date.now() inside reducers. (3) <strong>Always return state</strong> — for unknown actions, return the current state unchanged. (4) <strong>Synchronous only</strong> — reducers are always synchronous. These rules make reducers testable and predictable. RTK uses Immer to let you write "mutating" code that's actually immutable.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Must Know</div>
+    <div class="iq-q">What is middleware in Redux? How does it work? Name some examples.</div>
+    <div class="iq-a">Middleware is a way to extend Redux's dispatch functionality. The signature is <code>store => next => action => ...</code> — a chain of curried functions. Each middleware can: inspect actions before they reach the reducer, transform actions, dispatch additional actions, or delay/cancel dispatch. The most important: <code>redux-thunk</code> (enables async action creators), <code>redux-logger</code> (logs actions), custom analytics, error tracking. RTK includes thunk by default via <code>configureStore</code>. Middleware is called in the order it's applied, and each must call <code>next(action)</code> to pass to the next one.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Must Know</div>
+    <div class="iq-q">What is Redux Toolkit? Why was it created?</div>
+    <div class="iq-a">RTK is the official, opinionated toolset for Redux, created to address the three main complaints: (1) Too much boilerplate — action types, action creators, reducers all separate. (2) Too many packages — needed redux, react-redux, redux-thunk, immer, reselect separately. (3) Manual immutability was error-prone. RTK provides <code>createSlice</code> (generates action creators + reducers in one), <code>configureStore</code> (sets up middleware/devtools), <code>createAsyncThunk</code> (standardizes async), <code>createEntityAdapter</code> (normalized state), and RTK Query (data fetching). It is now THE recommended way to write Redux.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🎯 Must Know</div>
+    <div class="iq-q">What is createSlice and what does it generate?</div>
+    <div class="iq-a"><code>createSlice</code> takes a name, initialState, and reducers object. It generates: (1) A reducer function. (2) Action creator functions for each reducer key. (3) Action type strings in the format <code>name/reducerKey</code>. (4) The slice integrates Immer, so you can write mutating code in reducers. It also provides <code>extraReducers</code> builder for responding to actions from other slices or async thunks. The key insight: you no longer need separate action type constants, action creator files, or switch/case reducers.</div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('comparison')">← Back</button>
+    <button class="btn-next" onclick="go('int2')">Next: Advanced Interview Q&A →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  18 · INTERVIEW 2
+══════════════════════════════════ -->
+<div id="s-int2" class="sec">
+  <div class="sec-eye">18 · Interview Prep</div>
+  <div class="sec-title">Interview Q&A — Advanced</div>
+  <div class="sec-desc">Senior and lead-level Redux questions. These distinguish candidates who've used Redux in production.</div>
+
+  <div class="iq">
+    <div class="iq-lbl">🔥 Senior Level</div>
+    <div class="iq-q">Explain RTK Query's caching and invalidation system</div>
+    <div class="iq-a">RTK Query uses a tag-based cache invalidation system. Queries declare <code>providesTags</code> — tags they "own" in the cache. Mutations declare <code>invalidatesTags</code> — tags they will invalidate. When a mutation runs and invalidates a tag, any active query that provided that tag automatically refetches. The cache also has a <code>keepUnusedDataFor</code> setting (default 60s) — data is kept for this long after the last subscriber unmounts, then garbage collected. This system elegantly handles the common pattern of "refresh the list after creating/updating/deleting an item" with zero manual code.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🔥 Senior Level</div>
+    <div class="iq-q">What are selectors and why should you memoize them?</div>
+    <div class="iq-a">Selectors are functions that extract/derive data from Redux state. Simple selectors like <code>state => state.users.list</code> are fine but can cause performance issues if they derive complex data (filtering, mapping, sorting) because they recompute on every re-render. <code>createSelector</code> (from Reselect, included in RTK) creates memoized selectors that only recompute when their input selectors return different values (by reference). Key: memoization only helps if the input references are stable. An unmemoized selector returning a new array on every call will prevent <code>React.memo</code> from working and cause infinite loops in <code>useEffect</code> dependency arrays.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🔥 Senior Level</div>
+    <div class="iq-q">How do you handle optimistic updates in RTK Query?</div>
+    <div class="iq-a">Using <code>onQueryStarted</code> in the endpoint definition. You get <code>dispatch</code> and <code>queryFulfilled</code>. Before the request: use <code>dispatch(api.util.updateQueryData(...))</code> to optimistically update the cache using an Immer draft. Save the patch result. Await <code>queryFulfilled</code> — if it resolves, the optimistic update stays. If it rejects (network error, server error): call <code>patchResult.undo()</code> to rollback the cache to its previous state. This creates instant UI feedback with automatic rollback — critical for good UX in mutation-heavy apps.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🔥 Senior Level</div>
+    <div class="iq-q">When would you use createAsyncThunk vs RTK Query?</div>
+    <div class="iq-a">Use <strong>RTK Query</strong> for: standard CRUD operations, data that should be cached, any endpoint where you want auto caching/invalidation/polling. Basically all server state. Use <strong>createAsyncThunk</strong> for: non-REST operations (complex business logic spanning multiple API calls), mutations that need to update multiple slice states simultaneously, operations that shouldn't be cached (like auth flows, file uploads, or actions that trigger non-standard side effects), or when integrating with non-HTTP data sources. Rule of thumb: if it's "get or modify a resource" — RTK Query. If it's "perform a business operation" — thunk.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iq-lbl">🔥 Coding Round</div>
+    <div class="iq-q">Implement a shopping cart slice with RTK</div>
+    <div class="runner" style="margin-top:10px">
+      <div class="runner-hd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="runner-fn">cartSlice.js (interview answer)</span></div>
+      <textarea class="runner-ed" id="ed-int">// Simulate RTK's createSlice
+function createSlice({ name, initialState, reducers }) {
+  const actions = {};
+  Object.keys(reducers).forEach(key => {
+    actions[key] = (payload) => ({ type: `${name}/${key}`, payload });
+  });
+  function reducer(state = JSON.parse(JSON.stringify(initialState)), action) {
+    const type = action.type.replace(`${name}/`, '');
+    if (reducers[type]) {
+      const draft = JSON.parse(JSON.stringify(state));
+      const res = reducers[type](draft, action);
+      return res !== undefined ? res : draft;
+    }
+    return state;
+  }
+  return { actions, reducer };
+}
+
+// ─── CART SLICE ────────────────────────────────
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState: { items: [], coupon: null },
+  reducers: {
+    addToCart: (state, { payload: product }) => {
+      const existing = state.items.find(i => i.id === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.items.push({ ...product, qty: 1 });
+      }
+    },
+    removeFromCart: (state, { payload: id }) => {
+      state.items = state.items.filter(i => i.id !== id);
+    },
+    updateQty: (state, { payload: { id, qty } }) => {
+      if (qty <= 0) {
+        state.items = state.items.filter(i => i.id !== id);
+        return;
+      }
+      const item = state.items.find(i => i.id === id);
+      if (item) item.qty = qty;
+    },
+    clearCart: (state) => {
+      state.items = [];
+      state.coupon = null;
+    },
+    applyCoupon: (state, { payload }) => {
+      state.coupon = payload;
+    },
+  },
+});
+
+// ─── SELECTORS ─────────────────────────────────
+const selectItems    = (s) => s.items;
+const selectTotal    = (s) => s.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+const selectCount    = (s) => s.items.reduce((sum, i) => sum + i.qty, 0);
+const selectDiscount = (s) => s.coupon === 'SAVE20' ? selectTotal(s) * 0.2 : 0;
+
+const { addToCart, removeFromCart, updateQty, clearCart, applyCoupon } = cartSlice.actions;
+
+// ─── TEST ──────────────────────────────────────
+let state = { items: [], coupon: null };
+const dispatch = (action) => { state = cartSlice.reducer(state, action); };
+
+dispatch(addToCart({ id: 1, name: 'Shoes', price: 50 }));
+dispatch(addToCart({ id: 2, name: 'Shirt', price: 25 }));
+dispatch(addToCart({ id: 1, name: 'Shoes', price: 50 }));  // qty++
+dispatch(applyCoupon('SAVE20'));
+
+console.log("Items:", state.items.map(i => `${i.name} x${i.qty}`).join(', '));
+console.log("Subtotal: $" + selectTotal(state));
+console.log("Discount: $" + selectDiscount(state));
+console.log("Total: $" + (selectTotal(state) - selectDiscount(state)));
+console.log("Item count:", selectCount(state));</textarea>
+      <div class="runner-ft">
+        <button class="btn-run" onclick="run('int')">▶ Run</button>
+        <button class="btn-clr" onclick="clr('int')">Clear</button>
+      </div>
+      <div class="runner-out" id="out-int">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('int1')">← Back</button>
+    <button class="btn-next" onclick="go('cheatsheet')">Next: Cheat Sheet →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  19 · CHEAT SHEET
+══════════════════════════════════ -->
+<div id="s-cheatsheet" class="sec">
+  <div class="sec-eye">19 · Reference</div>
+  <div class="sec-title">Complete Cheat Sheet</div>
+  <div class="sec-desc">Everything condensed. Your go-to reference before interviews or code reviews.</div>
+
+  <div class="card">
+    <div class="card-t">⚡ RTK — Complete Quick Reference</div>
+    <div class="code-hd"><span>Everything RTK in one place</span></div>
+    <pre><span class="cmt">// ── 1. STORE SETUP ──────────────────────────────</span>
+<span class="kw">const</span> <span class="var">store</span> = <span class="fn">configureStore</span>({
+  <span class="prop">reducer</span>: { <span class="prop">auth</span>: <span class="var">authSlice</span>.<span class="prop">reducer</span>, [<span class="var">api</span>.<span class="prop">reducerPath</span>]: <span class="var">api</span>.<span class="prop">reducer</span> },
+  <span class="prop">middleware</span>: (<span class="var">gDM</span>) => <span class="var">gDM</span>().<span class="fn">concat</span>(<span class="var">api</span>.<span class="prop">middleware</span>),
+});
+
+<span class="cmt">// ── 2. SLICE ────────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">mySlice</span> = <span class="fn">createSlice</span>({
+  <span class="prop">name</span>: <span class="str">'domain'</span>, <span class="prop">initialState</span>: { <span class="prop">items</span>: [], <span class="prop">loading</span>: <span class="bool">false</span> },
+  <span class="prop">reducers</span>: { <span class="fn">addItem</span>: (<span class="var">s</span>, <span class="var">a</span>) => { <span class="var">s</span>.<span class="prop">items</span>.<span class="fn">push</span>(<span class="var">a</span>.<span class="prop">payload</span>); } },
+  <span class="prop">extraReducers</span>: (<span class="var">b</span>) => {
+    <span class="var">b</span>.<span class="fn">addCase</span>(<span class="var">myThunk</span>.<span class="prop">pending</span>,   (<span class="var">s</span>) => { <span class="var">s</span>.<span class="prop">loading</span> = <span class="bool">true</span>; })
+     .<span class="fn">addCase</span>(<span class="var">myThunk</span>.<span class="prop">fulfilled</span>, (<span class="var">s</span>, <span class="var">a</span>) => { <span class="var">s</span>.<span class="prop">items</span> = <span class="var">a</span>.<span class="prop">payload</span>; <span class="var">s</span>.<span class="prop">loading</span> = <span class="bool">false</span>; });
+  },
+});
+
+<span class="cmt">// ── 3. THUNK ────────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">myThunk</span> = <span class="fn">createAsyncThunk</span>(<span class="str">'domain/fetch'</span>,
+  <span class="kw">async</span> (<span class="var">arg</span>, { <span class="fn">rejectWithValue</span>, <span class="fn">getState</span> }) => {
+    <span class="kw">try</span> { <span class="kw">return await</span> <span class="fn">api</span>.<span class="fn">get</span>(<span class="var">arg</span>); }
+    <span class="kw">catch</span> (<span class="var">e</span>) { <span class="kw">return</span> <span class="fn">rejectWithValue</span>(<span class="var">e</span>.<span class="prop">response</span>.<span class="prop">data</span>); }
+  }
+);
+
+<span class="cmt">// ── 4. SELECTOR ─────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">selectActiveItems</span> = <span class="fn">createSelector</span>(
+  (<span class="var">s</span>) => <span class="var">s</span>.<span class="prop">domain</span>.<span class="prop">items</span>,
+  (<span class="var">items</span>) => <span class="var">items</span>.<span class="fn">filter</span>(<span class="var">i</span> => <span class="var">i</span>.<span class="prop">active</span>)
+);
+
+<span class="cmt">// ── 5. RTK QUERY API ────────────────────────────</span>
+<span class="kw">const</span> <span class="var">api</span> = <span class="fn">createApi</span>({
+  <span class="prop">reducerPath</span>: <span class="str">'api'</span>,
+  <span class="prop">baseQuery</span>: <span class="fn">fetchBaseQuery</span>({ <span class="prop">baseUrl</span>: <span class="str">'/api'</span> }),
+  <span class="prop">tagTypes</span>: [<span class="str">'Item'</span>],
+  <span class="prop">endpoints</span>: (<span class="var">b</span>) => ({
+    <span class="fn">getItems</span>:   <span class="var">b</span>.<span class="fn">query</span>({   <span class="prop">query</span>: () => <span class="str">'/items'</span>,   <span class="prop">providesTags</span>: [<span class="str">'Item'</span>] }),
+    <span class="fn">addItem</span>:    <span class="var">b</span>.<span class="fn">mutation</span>({ <span class="prop">query</span>: (<span class="var">b</span>) => ({ <span class="prop">url</span>: <span class="str">'/items'</span>, <span class="prop">method</span>: <span class="str">'POST'</span>, <span class="var">body</span>: <span class="var">b</span> }), <span class="prop">invalidatesTags</span>: [<span class="str">'Item'</span>] }),
+  }),
+});
+
+<span class="cmt">// ── 6. IN COMPONENT ─────────────────────────────</span>
+<span class="kw">const</span> { <span class="prop">data</span>, <span class="prop">isLoading</span>, <span class="prop">isError</span> } = <span class="fn">useGetItemsQuery</span>();
+<span class="kw">const</span> [<span class="fn">addItem</span>, { <span class="prop">isLoading</span>: <span class="var">adding</span> }] = <span class="fn">useAddItemMutation</span>();
+<span class="kw">const</span> <span class="var">items</span> = <span class="fn">useAppSelector</span>(<span class="var">selectActiveItems</span>);
+<span class="kw">const</span> <span class="var">dispatch</span> = <span class="fn">useAppDispatch</span>();</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🎯 Decision Quick Reference</div>
+    <div class="code-hd"><span>What to use when</span></div>
+    <pre><span class="kw">Is it fetched from a server?</span>
+  → <span class="cls">RTK Query</span> (createApi, build.query / build.mutation)
+
+<span class="kw">Is it shared global client state?</span>
+  → Complex (auth, cart, real-time)? → <span class="cls">RTK slice</span>
+  → Simple (modal open, theme)?     → <span class="cls">useState</span> / <span class="cls">Context</span>
+
+<span class="kw">Is it local to one component?</span>
+  → <span class="cls">useState</span> / <span class="cls">useReducer</span>
+
+<span class="kw">Need to derive/compute from state?</span>
+  → <span class="cls">createSelector</span> (memoized)
+
+<span class="kw">Async operation (non-data-fetch)?</span>
+  → <span class="cls">createAsyncThunk</span>
+
+<span class="kw">Big list of items (users, posts)?</span>
+  → <span class="cls">createEntityAdapter</span> (normalized)
+
+<span class="kw">Cross-slice reactions to actions?</span>
+  → <span class="cls">extraReducers</span> or <span class="cls">listenerMiddleware</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📋 Interview Answer Templates</div>
+    <div class="g2">
+      <div class="mini">
+        <div class="mini-t" style="color:var(--yellow)">"Why Redux?"</div>
+        <div class="mini-b">"Single source of truth, predictable state, excellent DevTools. But only for genuinely shared complex state — not everything needs Redux."</div>
+      </div>
+      <div class="mini">
+        <div class="mini-t" style="color:var(--yellow)">"RTK vs classic?"</div>
+        <div class="mini-b">"RTK eliminates 70% of boilerplate, includes Immer for safe mutations, ships with createAsyncThunk and RTK Query. It IS the recommended way now."</div>
+      </div>
+      <div class="mini">
+        <div class="mini-t" style="color:var(--yellow)">"RTK Query vs React Query?"</div>
+        <div class="mini-b">"RTK Query integrates directly with Redux store. React Query is framework-agnostic. If you're using Redux, RTK Query is the natural choice."</div>
+      </div>
+      <div class="mini">
+        <div class="mini-t" style="color:var(--yellow)">"When NOT to use Redux?"</div>
+        <div class="mini-b">"Small apps, local UI state, server state (use RTK Query instead), form state (React Hook Form). Don't Redux everything."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background:rgba(124,58,237,.04);border-color:rgba(124,58,237,.2)">
+    <div class="card-t" style="color:var(--rtk2)">🎉 You're Redux Interview Ready!</div>
+    <div class="card-b">
+      <strong style="color:var(--white)">Classic Redux:</strong> Actions, Reducers, Store, Middleware, one-way data flow<br>
+      <strong style="color:var(--white)">RTK:</strong> createSlice, createAsyncThunk, configureStore, Immer, createEntityAdapter, createSelector<br>
+      <strong style="color:var(--white)">RTK Query:</strong> createApi, queries, mutations, tag caching, optimistic updates<br>
+      <strong style="color:var(--white)">Architecture:</strong> Feature-based folders, state ownership, when to use what<br>
+      <strong style="color:var(--white)">Interview:</strong> 10 Q&As + live shopping cart coding challenge<br><br>
+      <span style="color:var(--muted2)">Every section has live runners — go back and experiment. That's the fastest path to mastery.</span>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <button class="btn-back" onclick="go('int2')">← Back</button>
+    <button class="btn-next" onclick="go('why')">↑ Back to Start</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+const SECS = ['why','core','classic','proscons','rtkintro','slice','thunk','selectors','middleware','rtkq','endpoints','cache','advanced-rtkq','architecture','patterns','comparison','int1','int2','cheatsheet'];
+const BADGES = {
+  why:'bg-redux',core:'bg-redux',classic:'bg-redux',proscons:'bg-redux',
+  rtkintro:'bg-rtk',slice:'bg-rtk',thunk:'bg-rtk',selectors:'bg-rtk',middleware:'bg-rtk',
+  rtkq:'bg-rtkq',endpoints:'bg-rtkq',cache:'bg-rtkq','advanced-rtkq':'bg-rtkq',
+  architecture:'bg-arch',patterns:'bg-arch',comparison:'bg-arch',
+  int1:'bg-int',int2:'bg-int',cheatsheet:'bg-int'
+};
+const LABELS = {
+  why:'Redux Classic',core:'Redux Classic',classic:'Redux Classic',proscons:'Redux Classic',
+  rtkintro:'RTK',slice:'RTK',thunk:'RTK',selectors:'RTK',middleware:'RTK',
+  rtkq:'RTK Query',endpoints:'RTK Query',cache:'RTK Query','advanced-rtkq':'RTK Query',
+  architecture:'Architecture',patterns:'Architecture',comparison:'Architecture',
+  int1:'Interview',int2:'Interview',cheatsheet:'Reference'
+};
+
+function go(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  document.getElementById('s-' + id).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n => {
+    if (n.getAttribute('onclick') === `go('${id}')`) n.classList.add('on');
+  });
+  const idx = SECS.indexOf(id);
+  document.getElementById('curSec').textContent = id;
+  document.getElementById('progTxt').textContent = `${idx+1} / ${SECS.length}`;
+  document.getElementById('progFill').style.width = `${((idx+1)/SECS.length)*100}%`;
+  const badgeEl = document.getElementById('curBadge');
+  badgeEl.className = 'tb-badge ' + (BADGES[id] || 'bg-redux');
+  badgeEl.textContent = LABELS[id] || 'Redux';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function run(id) {
+  const code = document.getElementById('ed-' + id)?.value;
+  if (!code) return;
+  const out = document.getElementById('out-' + id);
+  const lines = [];
+  const _l = console.log, _e = console.error, _w = console.warn, _t = console.time, _te = console.timeEnd;
+  const timers = {};
+  const fmt = v => {
+    if (v === null) return 'null';
+    if (v === undefined) return 'undefined';
+    if (typeof v === 'object') { try { return JSON.stringify(v,null,0); } catch { return String(v); } }
+    return String(v);
+  };
+  console.log   = (...a) => lines.push({t:'ok',  s: a.map(fmt).join(' ')});
+  console.error = (...a) => lines.push({t:'err', s: a.map(fmt).join(' ')});
+  console.warn  = (...a) => lines.push({t:'warn',s: a.map(fmt).join(' ')});
+  console.time  = (l)    => { timers[l] = performance.now(); };
+  console.timeEnd=(l)    => lines.push({t:'inf', s:`${l}: ${(performance.now()-(timers[l]||0)).toFixed(3)}ms`});
+  try { new Function(code)(); }
+  catch(e) { lines.push({t:'err', s:'⚠ ' + e.message}); }
+  console.log=_l; console.error=_e; console.warn=_w; console.time=_t; console.timeEnd=_te;
+  out.innerHTML = lines.length
+    ? lines.map(l => `<span class="${l.t}">${esc(l.s)}</span>\n`).join('')
+    : '<span style="color:var(--muted)">// No output</span>';
+}
+
+function clr(id) {
+  const el = document.getElementById('out-' + id);
+  if (el) el.innerHTML = '<span style="color:var(--muted)">// Cleared</span>';
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

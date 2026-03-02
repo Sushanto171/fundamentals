@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How the Internet Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --border: #1e1e2e;
+    --accent: #00e5ff;
+    --accent2: #ff6b6b;
+    --accent3: #a8ff78;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --yellow: #ffd166;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,229,255,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 80%, rgba(168,255,120,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+
+  .tab-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .card h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card p { color: #b0b0c8; line-height: 1.7; font-size: 0.95rem; font-weight: 400; }
+  .card p + p { margin-top: 10px; }
+
+  /* ANALOGY BOX */
+  .analogy {
+    background: rgba(255,209,102,0.06);
+    border: 1px solid rgba(255,209,102,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--yellow);
+  }
+
+  .analogy strong { color: #ffe066; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #080810;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .code-block .label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .key { color: var(--accent); }
+  .val { color: var(--accent3); }
+  .comment { color: var(--muted); }
+  .method { color: var(--accent2); font-weight: 700; }
+  .status-ok { color: var(--accent3); }
+  .status-err { color: var(--accent2); }
+  .status-warn { color: var(--yellow); }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    padding-bottom: 0;
+  }
+
+  .flow-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 48px;
+  }
+
+  .flow-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid;
+    position: relative;
+    z-index: 1;
+  }
+
+  .flow-line {
+    width: 2px;
+    flex: 1;
+    min-height: 20px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+    margin: 4px 0;
+  }
+
+  .flow-body {
+    padding: 12px 0 28px 0;
+    flex: 1;
+  }
+
+  .flow-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .flow-body p { color: #8888aa; font-size: 0.88rem; line-height: 1.6; font-weight: 400; }
+
+  /* GRID */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .mini-card h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .mini-card p { font-size: 0.82rem; color: #8888aa; line-height: 1.5; font-weight: 400; }
+
+  /* STATUS CODES */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .status-item {
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid;
+  }
+
+  .status-item .code {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .status-item p { font-size: 0.8rem; color: #9999bb; font-weight: 400; }
+  .status-item strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+
+  .s2xx { background: rgba(168,255,120,0.05); border-color: rgba(168,255,120,0.2); }
+  .s2xx .code { color: var(--accent3); }
+  .s3xx { background: rgba(0,229,255,0.05); border-color: rgba(0,229,255,0.2); }
+  .s3xx .code { color: var(--accent); }
+  .s4xx { background: rgba(255,107,107,0.05); border-color: rgba(255,107,107,0.2); }
+  .s4xx .code { color: var(--accent2); }
+  .s5xx { background: rgba(255,209,102,0.05); border-color: rgba(255,209,102,0.2); }
+  .s5xx .code { color: var(--yellow); }
+
+  /* INTERACTIVE REQUEST BUILDER */
+  .builder {
+    background: #080810;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  .builder-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .method-select {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .url-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    outline: none;
+    min-width: 150px;
+  }
+
+  .url-input:focus { border-color: var(--accent); }
+
+  .send-btn {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .send-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .send-btn:active { transform: translateY(0); }
+
+  .builder-output {
+    padding: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    min-height: 120px;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .loading { color: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .pill {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    color: var(--accent);
+    margin: 2px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Beginner's Guide</div>
+    <h1>How the Internet Works</h1>
+    <p class="subtitle">Requests, Responses, Headers, and everything in between — explained simply.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview')">🌐 The Big Picture</button>
+    <button class="tab-btn" onclick="switchTab('request')">📤 Request</button>
+    <button class="tab-btn" onclick="switchTab('response')">📥 Response</button>
+    <button class="tab-btn" onclick="switchTab('headers')">🏷️ Headers</button>
+    <button class="tab-btn" onclick="switchTab('statuscodes')">🚦 Status Codes</button>
+    <button class="tab-btn" onclick="switchTab('methods')">🔧 HTTP Methods</button>
+    <button class="tab-btn" onclick="switchTab('try')">🧪 Try It</button>
+  </div>
+
+  <!-- TAB: OVERVIEW -->
+  <div id="tab-overview" class="tab-content active">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(0,229,255,0.1)">🌐</span> What is a Network?</h2>
+      <p>A <strong style="color:var(--accent)">network</strong> is just computers talking to each other. When you open a website, your computer (the <strong style="color:var(--accent)">client</strong>) sends a message to another computer somewhere in the world (the <strong style="color:var(--accent)">server</strong>) asking for content.</p>
+      <div class="analogy">
+        <strong>📮 Analogy:</strong> Think of it like ordering pizza. You (client) call the pizza place (server), tell them what you want (request), and they send it back (response). The phone call follows certain rules so both sides understand each other — that's the <strong>protocol (HTTP/HTTPS)</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(168,255,120,0.1)">🔁</span> The Request-Response Cycle</h2>
+      <p>Every time you visit a website, this cycle happens in milliseconds:</p>
+      <div class="flow" style="margin-top:24px">
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:var(--accent);color:var(--accent)">1</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:var(--accent)">You type a URL</h3>
+            <p>e.g. <code style="color:#aaa">https://google.com</code> — your browser needs to find the server at that address.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:var(--yellow);color:var(--yellow)">2</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:var(--yellow)">DNS Lookup</h3>
+            <p>Your computer asks a DNS server "what's the IP address of google.com?" — like looking up a phone number in a directory.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:var(--accent2);color:var(--accent2)">3</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:var(--accent2)">Connection (TCP Handshake)</h3>
+            <p>Your computer and the server "shake hands" — a quick 3-step greeting to confirm they can talk to each other.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:var(--accent3);color:var(--accent3)">4</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:var(--accent3)">HTTP Request Sent</h3>
+            <p>Your browser sends a structured message: "GET me the homepage please." This is the <strong>request</strong>.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:#c084fc;color:#c084fc">5</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:#c084fc">Server Processes & Responds</h3>
+            <p>The server reads the request, prepares the HTML/CSS/JS, and sends it back. This is the <strong>response</strong>.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-circle" style="border-color:var(--accent);color:var(--accent)">6</div>
+          </div>
+          <div class="flow-body">
+            <h3 style="color:var(--accent)">Browser Renders the Page</h3>
+            <p>Your browser reads the HTML and draws the website on your screen. Done!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(255,209,102,0.1)">🔒</span> HTTP vs HTTPS</h2>
+      <p><span style="color:var(--accent2)"><strong>HTTP</strong></span> = HyperText Transfer Protocol — the language browsers and servers use to talk.</p>
+      <p><span style="color:var(--accent3)"><strong>HTTPS</strong></span> = HTTP + <strong>S</strong>ecure. The same thing but encrypted. Nobody can snoop on what you're sending. Always prefer HTTPS — the padlock in your browser means it's active.</p>
+    </div>
+  </div>
+
+  <!-- TAB: REQUEST -->
+  <div id="tab-request" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(255,107,107,0.1)">📤</span> What is an HTTP Request?</h2>
+      <p>A request is the message your browser sends to a server. It has 3 main parts: a <strong style="color:var(--accent)">request line</strong>, <strong style="color:var(--yellow)">headers</strong>, and optionally a <strong style="color:var(--accent3)">body</strong>.</p>
+      <div class="analogy">
+        <strong>📮 Analogy:</strong> Like a letter — the envelope has the address & stamps (headers), and inside is your message (body).
+      </div>
+      <div class="code-block">
+        <span class="label">// A Real HTTP Request</span>
+        <span class="method">GET</span> <span class="val">/products/shoes</span> HTTP/1.1<br>
+        <span class="comment">──── Headers ────────────────────</span><br>
+        <span class="key">Host:</span>            <span class="val">www.shop.com</span><br>
+        <span class="key">Accept:</span>          <span class="val">text/html</span><br>
+        <span class="key">Accept-Language:</span> <span class="val">en-US</span><br>
+        <span class="key">Cookie:</span>          <span class="val">session=abc123</span><br>
+        <span class="key">User-Agent:</span>      <span class="val">Mozilla/5.0 (Chrome)</span><br>
+        <br>
+        <span class="comment">──── Body (empty for GET) ───────</span><br>
+        <span class="comment">// No body needed — we're just asking for data</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Parts of a Request</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Method</h4>
+          <p>What action to take — GET, POST, PUT, DELETE. Like verbs: "fetch me this", "create this", "update this".</p>
+        </div>
+        <div class="mini-card">
+          <h4>URL / Path</h4>
+          <p>Where on the server you want to go. Like a file path — <code style="color:#aaa">/users/profile</code> or <code style="color:#aaa">/search?q=cats</code>.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Headers</h4>
+          <p>Extra metadata about the request — who you are, what language you speak, cookies, auth tokens.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Body</h4>
+          <p>Data you're sending TO the server — like form data when you sign up or JSON when you post a tweet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(168,255,120,0.1)">📦</span> Request with a Body (POST)</h2>
+      <p>When you submit a form or create something, you send data in the body:</p>
+      <div class="code-block">
+        <span class="label">// POST Request — Creating a new user</span>
+        <span class="method">POST</span> <span class="val">/api/users</span> HTTP/1.1<br>
+        <span class="key">Host:</span>         <span class="val">api.example.com</span><br>
+        <span class="key">Content-Type:</span> <span class="val">application/json</span><br>
+        <span class="key">Authorization:</span> <span class="val">Bearer eyJhbGci...</span><br>
+        <br>
+        <span class="comment">──── Body ────────────────────────</span><br>
+        {<br>
+        &nbsp;&nbsp;<span class="key">"name":</span>  <span class="val">"Alice"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"email":</span> <span class="val">"alice@email.com"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"age":</span>   <span class="val">28</span><br>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: RESPONSE -->
+  <div id="tab-response" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(168,255,120,0.1)">📥</span> What is an HTTP Response?</h2>
+      <p>After receiving your request, the server sends back a response. It contains a <strong style="color:var(--accent)">status line</strong> (did it work?), <strong style="color:var(--yellow)">headers</strong> (metadata), and a <strong style="color:var(--accent3)">body</strong> (the actual content).</p>
+      <div class="code-block">
+        <span class="label">// A Real HTTP Response</span>
+        HTTP/1.1 <span class="status-ok">200 OK</span><br>
+        <span class="comment">──── Response Headers ────────────</span><br>
+        <span class="key">Content-Type:</span>   <span class="val">text/html; charset=UTF-8</span><br>
+        <span class="key">Content-Length:</span> <span class="val">3456</span><br>
+        <span class="key">Cache-Control:</span>  <span class="val">max-age=3600</span><br>
+        <span class="key">Set-Cookie:</span>     <span class="val">session=xyz789; HttpOnly</span><br>
+        <span class="key">Date:</span>           <span class="val">Fri, 27 Feb 2026 10:00:00 GMT</span><br>
+        <br>
+        <span class="comment">──── Body ────────────────────────</span><br>
+        <span class="val">&lt;!DOCTYPE html&gt;</span><br>
+        <span class="val">&lt;html&gt;&lt;head&gt;...&lt;/head&gt;&lt;body&gt;...&lt;/body&gt;&lt;/html&gt;</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Parts of a Response</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Status Code</h4>
+          <p>A 3-digit number telling you if the request worked. 200 = great! 404 = not found. 500 = server broke.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Headers</h4>
+          <p>Info about the response — content type, caching rules, cookies to store, server info.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Body</h4>
+          <p>The actual content — HTML page, JSON data, an image, a file. This is what you came for.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Content-Type</h4>
+          <p>Tells the browser what it's receiving: HTML, JSON, image, PDF, etc. so it knows how to handle it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: HEADERS -->
+  <div id="tab-headers" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(255,209,102,0.1)">🏷️</span> What are Headers?</h2>
+      <p>Headers are key-value pairs of <strong>metadata</strong> — extra information sent alongside the request or response. They don't appear on the page but control how things work behind the scenes.</p>
+      <div class="analogy">
+        <strong>📦 Analogy:</strong> Headers are like the label on a package — they describe the contents, who sent it, how to handle it (fragile!), and when it expires — without being the actual package itself.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Common Request Headers</h2>
+      <div class="code-block">
+        <span class="key">Host:</span>             <span class="val">google.com</span>          <span class="comment">← which website?</span><br>
+        <span class="key">Accept:</span>           <span class="val">text/html, image/*</span>  <span class="comment">← what formats I understand</span><br>
+        <span class="key">Accept-Language:</span>  <span class="val">en-US, en;q=0.9</span>    <span class="comment">← my preferred language</span><br>
+        <span class="key">User-Agent:</span>       <span class="val">Chrome/120 on Mac</span>   <span class="comment">← my browser & OS</span><br>
+        <span class="key">Authorization:</span>    <span class="val">Bearer abc123token</span>  <span class="comment">← prove who I am</span><br>
+        <span class="key">Cookie:</span>           <span class="val">user_id=42; theme=dark</span> <span class="comment">← stored info</span><br>
+        <span class="key">Content-Type:</span>     <span class="val">application/json</span>    <span class="comment">← body format I'm sending</span><br>
+        <span class="key">Referer:</span>          <span class="val">https://prev-site.com</span> <span class="comment">← where I came from</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Common Response Headers</h2>
+      <div class="code-block">
+        <span class="key">Content-Type:</span>     <span class="val">application/json</span>      <span class="comment">← here's what I'm sending you</span><br>
+        <span class="key">Content-Length:</span>   <span class="val">1234</span>                  <span class="comment">← how many bytes</span><br>
+        <span class="key">Cache-Control:</span>    <span class="val">max-age=86400</span>         <span class="comment">← save this for 1 day</span><br>
+        <span class="key">Set-Cookie:</span>       <span class="val">session=xyz; Secure</span>   <span class="comment">← store this cookie</span><br>
+        <span class="key">Location:</span>         <span class="val">https://new-url.com</span>   <span class="comment">← go here instead (redirect)</span><br>
+        <span class="key">Access-Control:</span>   <span class="val">Allow-Origin: *</span>       <span class="comment">← CORS: who can read this</span><br>
+        <span class="key">X-RateLimit:</span>      <span class="val">Remaining: 99</span>         <span class="comment">← 99 requests left this hour</span><br>
+        <span class="key">Strict-Transport:</span> <span class="val">max-age=31536000</span>      <span class="comment">← always use HTTPS</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🍪 Cookies — A Special Header</h2>
+      <p>Cookies are small pieces of data stored in your browser and sent with every request to that site. They're used for sessions (staying logged in), preferences (dark mode), and tracking.</p>
+      <div class="analogy">
+        <strong>🎟️ Analogy:</strong> Like a wristband at a concert. The venue gives it to you on entry (Set-Cookie). Every time you go to the bar, you show your wrist (Cookie header) so they know you've already paid.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: STATUS CODES -->
+  <div id="tab-statuscodes" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(0,229,255,0.1)">🚦</span> HTTP Status Codes</h2>
+      <p>Every response starts with a 3-digit code. The first digit tells you the category:</p>
+      <div class="status-grid">
+        <div class="status-item s2xx">
+          <span class="code">2xx</span>
+          <strong style="color:var(--accent3)">✅ Success</strong>
+          <p>Everything worked perfectly.</p>
+        </div>
+        <div class="status-item s3xx">
+          <span class="code">3xx</span>
+          <strong style="color:var(--accent)">↪️ Redirect</strong>
+          <p>Go somewhere else instead.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">4xx</span>
+          <strong style="color:var(--accent2)">❌ Client Error</strong>
+          <p>You did something wrong.</p>
+        </div>
+        <div class="status-item s5xx">
+          <span class="code">5xx</span>
+          <strong style="color:var(--yellow)">💥 Server Error</strong>
+          <p>The server messed up.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The Most Common Ones</h2>
+      <div class="status-grid">
+        <div class="status-item s2xx">
+          <span class="code">200</span>
+          <strong>OK</strong>
+          <p>Request worked, here's your data.</p>
+        </div>
+        <div class="status-item s2xx">
+          <span class="code">201</span>
+          <strong>Created</strong>
+          <p>New resource was made (after POST).</p>
+        </div>
+        <div class="status-item s3xx">
+          <span class="code">301</span>
+          <strong>Moved Permanently</strong>
+          <p>URL changed forever, go here.</p>
+        </div>
+        <div class="status-item s3xx">
+          <span class="code">304</span>
+          <strong>Not Modified</strong>
+          <p>Use your cached version, nothing changed.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">400</span>
+          <strong>Bad Request</strong>
+          <p>Your request was malformed/invalid.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">401</span>
+          <strong>Unauthorized</strong>
+          <p>You need to log in first.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">403</span>
+          <strong>Forbidden</strong>
+          <p>You're logged in but not allowed.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">404</span>
+          <strong>Not Found</strong>
+          <p>This page/resource doesn't exist.</p>
+        </div>
+        <div class="status-item s4xx">
+          <span class="code">429</span>
+          <strong>Too Many Requests</strong>
+          <p>Slow down! You're being rate-limited.</p>
+        </div>
+        <div class="status-item s5xx">
+          <span class="code">500</span>
+          <strong>Internal Server Error</strong>
+          <p>The server crashed/had a bug.</p>
+        </div>
+        <div class="status-item s5xx">
+          <span class="code">502</span>
+          <strong>Bad Gateway</strong>
+          <p>A middle-server got a bad response.</p>
+        </div>
+        <div class="status-item s5xx">
+          <span class="code">503</span>
+          <strong>Service Unavailable</strong>
+          <p>Server is down / overloaded.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: HTTP METHODS -->
+  <div id="tab-methods" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(255,107,107,0.1)">🔧</span> HTTP Methods (Verbs)</h2>
+      <p>HTTP methods tell the server <strong>what action to perform</strong>. Think of them as verbs — the same URL can mean different things depending on the method.</p>
+      <div class="analogy">
+        <strong>🗂️ Analogy:</strong> Think of a library. The book's location (URL) is fixed, but you can <strong>read</strong> a book (GET), <strong>donate</strong> a new one (POST), <strong>replace</strong> one (PUT), <strong>update</strong> a page (PATCH), or <strong>throw it away</strong> (DELETE).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The Main Methods</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4 style="color:var(--accent3)">GET</h4>
+          <p><strong>Fetch data.</strong> "Give me this thing." No body. Used when you load pages, images, any data. Safe & repeatable.</p>
+          <div style="margin-top:8px"><span class="pill">GET /users/42</span></div>
+        </div>
+        <div class="mini-card">
+          <h4 style="color:var(--accent2)">POST</h4>
+          <p><strong>Create something new.</strong> Sends a body with data. Used for forms, sign-up, sending a message.</p>
+          <div style="margin-top:8px"><span class="pill">POST /users</span></div>
+        </div>
+        <div class="mini-card">
+          <h4 style="color:var(--yellow)">PUT</h4>
+          <p><strong>Replace entirely.</strong> Replace the whole resource. Like overwriting a file from scratch.</p>
+          <div style="margin-top:8px"><span class="pill">PUT /users/42</span></div>
+        </div>
+        <div class="mini-card">
+          <h4 style="color:#c084fc">PATCH</h4>
+          <p><strong>Update partially.</strong> Only change specific fields, not the whole thing. Like editing one line in a document.</p>
+          <div style="margin-top:8px"><span class="pill">PATCH /users/42</span></div>
+        </div>
+        <div class="mini-card">
+          <h4 style="color:var(--accent2)">DELETE</h4>
+          <p><strong>Remove something.</strong> Permanently delete a resource. Usually no body needed.</p>
+          <div style="margin-top:8px"><span class="pill">DELETE /users/42</span></div>
+        </div>
+        <div class="mini-card">
+          <h4 style="color:var(--accent)">OPTIONS</h4>
+          <p><strong>What can I do?</strong> Ask the server which methods are allowed. Used in CORS preflight checks.</p>
+          <div style="margin-top:8px"><span class="pill">OPTIONS /users</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>REST API — Methods in Action</h2>
+      <p>Here's how one URL can support all actions for a resource:</p>
+      <div class="code-block">
+        <span class="label">// All actions on /api/posts</span>
+        <span class="method">GET</span>    <span class="val">/api/posts</span>     <span class="comment">→ list all posts</span><br>
+        <span class="method">POST</span>   <span class="val">/api/posts</span>     <span class="comment">→ create a new post</span><br>
+        <span class="method">GET</span>    <span class="val">/api/posts/5</span>   <span class="comment">→ get post #5</span><br>
+        <span class="method">PUT</span>    <span class="val">/api/posts/5</span>   <span class="comment">→ replace post #5</span><br>
+        <span class="method">PATCH</span>  <span class="val">/api/posts/5</span>   <span class="comment">→ update part of post #5</span><br>
+        <span class="method">DELETE</span> <span class="val">/api/posts/5</span>   <span class="comment">→ delete post #5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: TRY IT -->
+  <div id="tab-try" class="tab-content">
+    <div class="card">
+      <h2><span class="icon" style="background:rgba(168,255,120,0.1)">🧪</span> See a Request in Action</h2>
+      <p>Simulate sending an HTTP request and see what it looks like. This shows you exactly what gets sent and received.</p>
+      <div class="builder">
+        <div class="builder-bar">
+          <select class="method-select" id="methodSelect">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+          </select>
+          <input class="url-input" id="urlInput" value="/api/users/1" placeholder="/api/endpoint" />
+          <button class="send-btn" onclick="simulateRequest()">▶ SEND</button>
+        </div>
+        <div class="builder-output" id="builderOutput">
+          <span style="color:var(--muted)">// Press SEND to simulate a request and response ↑</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💡 Quick Reference Cheat Sheet</h2>
+      <div class="code-block">
+        <span class="label">// Networking Cheat Sheet</span>
+        <span class="key">Client</span>        → the browser / app making the request<br>
+        <span class="key">Server</span>        → the computer that responds with data<br>
+        <span class="key">URL</span>           → the address of a resource<br>
+        <span class="key">HTTP/HTTPS</span>    → the language/protocol they speak<br>
+        <span class="key">Request</span>       → message from client to server<br>
+        <span class="key">Response</span>      → reply from server to client<br>
+        <span class="key">Headers</span>       → metadata on requests & responses<br>
+        <span class="key">Body</span>          → the actual data payload<br>
+        <span class="key">Status Code</span>   → did it work? (200=yes, 404=not found)<br>
+        <span class="key">GET</span>           → fetch data<br>
+        <span class="key">POST</span>          → create data<br>
+        <span class="key">PUT/PATCH</span>     → update data<br>
+        <span class="key">DELETE</span>        → remove data<br>
+        <span class="key">Cookie</span>        → small data stored in your browser<br>
+        <span class="key">DNS</span>           → converts domain names to IP addresses<br>
+        <span class="key">API</span>           → a server designed to be used by code
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built for learning · HTTP/1.1 · HTTPS · REST · Made with Claude
+  </footer>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const responses = {
+  GET: {
+    status: '200 OK',
+    statusClass: 'status-ok',
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'max-age=3600',
+      'X-Request-ID': 'req_' + Math.random().toString(36).slice(2,8)
+    },
+    body: '{\n  "id": 1,\n  "name": "Alice",\n  "email": "alice@example.com"\n}'
+  },
+  POST: {
+    status: '201 Created',
+    statusClass: 'status-ok',
+    headers: {
+      'Content-Type': 'application/json',
+      'Location': '/api/users/42'
+    },
+    body: '{\n  "id": 42,\n  "message": "User created successfully"\n}'
+  },
+  PUT: {
+    status: '200 OK',
+    statusClass: 'status-ok',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: '{\n  "id": 1,\n  "updated": true\n}'
+  },
+  DELETE: {
+    status: '204 No Content',
+    statusClass: 'status-ok',
+    headers: {
+      'X-Request-ID': 'req_' + Math.random().toString(36).slice(2,8)
+    },
+    body: '// No body returned (204 = success, no content)'
+  }
+};
+
+function simulateRequest() {
+  const method = document.getElementById('methodSelect').value;
+  const url = document.getElementById('urlInput').value || '/api/resource';
+  const output = document.getElementById('builderOutput');
+
+  output.innerHTML = '<span class="loading">// Sending request...</span>';
+
+  setTimeout(() => {
+    const r = responses[method];
+    const headerLines = Object.entries(r.headers).map(([k,v]) =>
+      `<span class="key">${k}:</span> <span class="val">${v}</span>`
+    ).join('<br>');
+
+    output.innerHTML = `
+<span class="comment">━━━ REQUEST ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="method">${method}</span> <span class="val">${url}</span> HTTP/1.1
+<span class="key">Host:</span> <span class="val">api.example.com</span>
+<span class="key">User-Agent:</span> <span class="val">YourBrowser/1.0</span>
+${method === 'POST' || method === 'PUT' ? '<span class="key">Content-Type:</span> <span class="val">application/json</span>' : ''}
+
+<span class="comment">━━━ RESPONSE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+HTTP/1.1 <span class="${r.statusClass}">${r.status}</span>
+${headerLines}
+
+<span class="comment">━━━ BODY ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="val">${r.body}</span>`;
+  }, 600);
+}
+</script>
+</body>
+</html>

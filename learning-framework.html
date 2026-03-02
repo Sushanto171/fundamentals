@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn Deeply — Personal Learning Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1610;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c9973a;
+    --gold-light: #e8c97a;
+    --rust: #b84c2a;
+    --sage: #5a7a5c;
+    --muted: #8a7f6e;
+    --border: rgba(26,22,16,0.12);
+    --shadow: 0 4px 24px rgba(26,22,16,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 3rem 2rem 2rem;
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-area h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .logo-area p {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .progress-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    transition: background 0.4s, border-color 0.4s;
+  }
+
+  .dot.active { background: var(--gold); border-color: var(--gold); }
+  .dot.done { background: var(--sage); border-color: var(--sage); }
+
+  /* ── Nav steps ── */
+  nav.steps {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  nav.steps::-webkit-scrollbar { display: none; }
+
+  .step-btn {
+    flex: 1;
+    min-width: 100px;
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.8rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    transition: opacity 0.2s;
+  }
+
+  .step-btn:not(.active):not(.done) { opacity: 0.4; }
+  .step-btn.done { opacity: 0.65; }
+  .step-btn.active { opacity: 1; }
+
+  .step-btn:hover { opacity: 1 !important; }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .step-name {
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .step-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .step-btn.active .step-name { color: var(--gold); font-weight: 600; }
+
+  .step-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .step-btn.active .step-line { background: var(--gold); }
+  .step-btn.done .step-line { background: var(--sage); }
+
+  /* ── Main content ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 2rem 4rem;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-header {
+    margin-bottom: 2rem;
+  }
+
+  .panel-header .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .panel-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .panel-header p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 520px;
+  }
+
+  /* Card grids */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+
+  .card.selected {
+    border-color: var(--gold);
+    background: #fffdf5;
+    box-shadow: 0 0 0 3px rgba(201,151,58,0.15);
+  }
+
+  .card-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .check-indicator {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    color: white;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .card.selected .check-indicator { opacity: 1; transform: scale(1); }
+
+  /* Text inputs */
+  .field-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .field-group label span {
+    font-weight: 300;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  textarea:focus, input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,151,58,0.12);
+  }
+
+  textarea { min-height: 80px; }
+
+  /* Slider */
+  .slider-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .slider-label-row label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .slider-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--gold);
+    min-width: 3rem;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--cream);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .checklist li:hover { background: #fffcf5; }
+  .checklist li.checked { background: #f0faf0; border-color: rgba(90,122,92,0.3); }
+
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .checklist li.checked .check-box {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+
+  .checklist .item-text { font-size: 0.88rem; line-height: 1.5; }
+  .checklist .item-text strong { display: block; font-weight: 600; font-size: 0.88rem; }
+  .checklist .item-text span { color: var(--muted); font-size: 0.8rem; }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+    nav.steps { padding: 1rem; }
+    .step-btn { min-width: 80px; }
+  }
+
+  /* Action buttons */
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.8rem 1.6rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: white;
+  }
+
+  .btn-primary:hover { background: #b8862a; transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Summary output */
+  .summary-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem;
+    margin-bottom: 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .summary-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--gold);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .summary-block.sage::before { background: var(--sage); }
+  .summary-block.rust::before { background: var(--rust); }
+
+  .summary-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .summary-block p, .summary-block li {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .summary-block ul { padding-left: 1.2rem; }
+  .summary-block li { margin-bottom: 0.3rem; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin: 2px;
+  }
+
+  .tag-gold { background: rgba(201,151,58,0.12); color: var(--gold); }
+  .tag-sage { background: rgba(90,122,92,0.12); color: var(--sage); }
+  .tag-rust { background: rgba(184,76,42,0.12); color: var(--rust); }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .tl-marker {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .tl-content { padding-top: 4px; }
+  .tl-content strong { font-size: 0.88rem; font-weight: 600; display: block; }
+  .tl-content span { font-size: 0.8rem; color: var(--muted); }
+
+  .print-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-top: 1rem;
+  }
+
+  .print-btn:hover { color: var(--ink); }
+
+  /* Decorative accent */
+  .accent-line {
+    width: 40px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Pill selector for habits */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .pill {
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink);
+  }
+
+  .pill:hover { border-color: var(--gold); color: var(--gold); }
+  .pill.selected { background: var(--gold); border-color: var(--gold); color: white; }
+
+  /* Insight box */
+  .insight {
+    background: linear-gradient(135deg, #fffdf5, #fff9eb);
+    border: 1px solid rgba(201,151,58,0.25);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: #6a5a30;
+    line-height: 1.6;
+  }
+
+  .insight strong { color: var(--gold); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>Learn <em>Deeply</em></h1>
+    <p>Personal Learning Framework</p>
+  </div>
+  <div class="progress-badge">
+    <span class="progress-label">Your journey</span>
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+</header>
+
+<nav class="steps" id="stepsNav"></nav>
+
+<main>
+  <!-- STEP 1: What to Learn -->
+  <div class="panel" id="panel-1">
+    <div class="panel-header">
+      <div class="eyebrow">Step 1 of 5 · Foundation</div>
+      <h2>What do you want to learn?</h2>
+      <p>Start with a clear intention. The sharper your target, the faster you grow.</p>
+    </div>
+    <div class="accent-line"></div>
+
+    <div class="field-group">
+      <label>Subject or skill <span>— be as specific as possible</span></label>
+      <input type="text" id="subject" placeholder="e.g. Spanish for travel, Python data analysis, watercolor painting…">
+    </div>
+
+    <div class="field-group">
+      <label>Why does this matter to you? <span>— your personal motivation</span></label>
+      <textarea id="motivation" placeholder="Describe why you want to learn this. What will change in your life once you do?"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Where are you now? <span>— honest starting point</span></label>
+      <div class="card-grid" id="levelGrid">
+        <div class="card" onclick="selectCard(this, 'level', 'Complete beginner')">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🌱</div>
+          <h3>Complete beginner</h3>
+          <p>No prior knowledge or experience in this area</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'level', 'Some exposure')">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🌿</div>
+          <h3>Some exposure</h3>
+          <p>I've dabbled but don't have solid foundations yet</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'level', 'Intermediate')">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🌳</div>
+          <h3>Intermediate</h3>
+          <p>Functional knowledge, looking to go deeper</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'level', 'Advanced')">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🏔️</div>
+          <h3>Advanced</h3>
+          <p>Strong base, refining or expanding expertise</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goTo(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Learning Style & Time -->
+  <div class="panel" id="panel-2">
+    <div class="panel-header">
+      <div class="eyebrow">Step 2 of 5 · Style & Capacity</div>
+      <h2>How do you learn best?</h2>
+      <p>Understanding your natural style helps you pick the right methods—not just the popular ones.</p>
+    </div>
+    <div class="accent-line"></div>
+
+    <div class="field-group">
+      <label>Learning style <span>— pick all that resonate</span></label>
+      <div class="card-grid" id="styleGrid">
+        <div class="card" onclick="selectCard(this, 'style', 'Visual', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">👁️</div>
+          <h3>Visual</h3>
+          <p>Diagrams, mind maps, videos, colour coding</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'style', 'Auditory', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🎧</div>
+          <h3>Auditory</h3>
+          <p>Podcasts, lectures, talking through ideas</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'style', 'Reading/Writing', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">📖</div>
+          <h3>Reading/Writing</h3>
+          <p>Books, articles, notes, written summaries</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'style', 'Kinaesthetic', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🤲</div>
+          <h3>Kinaesthetic</h3>
+          <p>Hands-on practice, projects, making things</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'style', 'Social', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🧑‍🤝‍🧑</div>
+          <h3>Social</h3>
+          <p>Study groups, teaching others, discussion</p>
+        </div>
+        <div class="card" onclick="selectCard(this, 'style', 'Solitary', true)">
+          <div class="check-indicator">✓</div>
+          <div class="card-icon">🕯️</div>
+          <h3>Solitary</h3>
+          <p>Deep focus, self-pacing, reflection</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <label>Weekly time available</label>
+          <span class="slider-value" id="timeVal">5 hrs/wk</span>
+        </div>
+        <input type="range" min="1" max="20" value="5" id="timeSlider"
+          oninput="document.getElementById('timeVal').textContent = this.value + ' hrs/wk'">
+        <div class="slider-labels"><span>1 hr</span><span>10 hrs</span><span>20 hrs</span></div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <label>Target timeframe</label>
+          <span class="slider-value" id="monthsVal">3 months</span>
+        </div>
+        <input type="range" min="1" max="24" value="3" id="monthsSlider"
+          oninput="document.getElementById('monthsVal').textContent = this.value + ' months'">
+        <div class="slider-labels"><span>1 mo</span><span>12 mo</span><span>24 mo</span></div>
+      </div>
+    </div>
+
+    <div class="insight" id="timeInsight">
+      <strong>📊 Capacity snapshot:</strong> You're planning <span id="totalHours">60</span> hours of study over your timeframe. That's enough for <strong>solid foundational to intermediate progress</strong> on most skills.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Goals & Milestones -->
+  <div class="panel" id="panel-3">
+    <div class="panel-header">
+      <div class="eyebrow">Step 3 of 5 · Outcomes</div>
+      <h2>Define your success</h2>
+      <p>Vague goals create vague results. Let's make yours concrete and measurable.</p>
+    </div>
+    <div class="accent-line"></div>
+
+    <div class="field-group">
+      <label>Ultimate goal <span>— what does "done" look like?</span></label>
+      <textarea id="goal" placeholder="e.g. Hold a 10-minute conversation in Spanish with a native speaker. Complete a data analysis project from scratch. Paint a landscape I'm proud to frame."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>3 milestones <span>— early, mid, and late checkpoints</span></label>
+      <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+        <input type="text" id="m1" placeholder="🌱 Early win — e.g. after 2 weeks…">
+        <input type="text" id="m2" placeholder="📈 Midpoint check — e.g. halfway through…">
+        <input type="text" id="m3" placeholder="🎯 Near the end — e.g. one month before finish…">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>How will you measure progress? <span>— select all that apply</span></label>
+      <div class="pill-group" id="measurePills">
+        <div class="pill" onclick="togglePill(this, 'measure', 'Track hours logged')">Track hours logged</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'Regular self-quizzes')">Regular self-quizzes</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'Project completion')">Project completion</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'External feedback')">External feedback</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'Weekly reflection journal')">Weekly reflection journal</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'Portfolio or artefacts')">Portfolio or artefacts</div>
+        <div class="pill" onclick="togglePill(this, 'measure', 'Teach someone else')">Teach someone else</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Habits & Resources -->
+  <div class="panel" id="panel-4">
+    <div class="panel-header">
+      <div class="eyebrow">Step 4 of 5 · Systems</div>
+      <h2>Build your learning system</h2>
+      <p>Motivation is unreliable. Systems and habits are what actually carry you through.</p>
+    </div>
+    <div class="accent-line"></div>
+
+    <div class="field-group">
+      <label>Techniques to use <span>— proven methods for deeper retention</span></label>
+      <ul class="checklist" id="techniquesList">
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Spaced Repetition</strong><span>Review material at increasing intervals. Ideal for languages, facts, formulas.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Active Recall</strong><span>Close your notes and try to retrieve what you learned from memory.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>The Feynman Technique</strong><span>Explain what you learned as if teaching a complete beginner.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Deliberate Practice</strong><span>Focus on specific weaknesses with immediate feedback, not just repetition.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Interleaving</strong><span>Mix different topics or problem types in one session rather than blocking.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Project-Based Learning</strong><span>Build something real. Applying knowledge forces you to fill every gap.</span></div>
+        </li>
+        <li onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="item-text"><strong>Reflection Journaling</strong><span>Write what clicked, what didn't, and what to explore next after every session.</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="two-col">
+      <div class="field-group">
+        <label>Main resources <span>— books, courses, tools</span></label>
+        <textarea id="resources" placeholder="List the main books, courses, apps, or people you'll learn from…" style="min-height: 100px;"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Potential obstacles <span>— be honest</span></label>
+        <textarea id="obstacles" placeholder="What's most likely to derail you? Time? Energy? Boredom? Access?" style="min-height: 100px;"></textarea>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Your accountability system <span>— pick one or more</span></label>
+      <div class="pill-group" id="accountPills">
+        <div class="pill" onclick="togglePill(this, 'account', 'Accountability partner')">Accountability partner</div>
+        <div class="pill" onclick="togglePill(this, 'account', 'Public commitment')">Public commitment</div>
+        <div class="pill" onclick="togglePill(this, 'account', 'Weekly calendar blocks')">Weekly calendar blocks</div>
+        <div class="pill" onclick="togglePill(this, 'account', 'Habit tracker app')">Habit tracker app</div>
+        <div class="pill" onclick="togglePill(this, 'account', 'Reward system')">Reward system</div>
+        <div class="pill" onclick="togglePill(this, 'account', 'Learning community')">Learning community</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Generate my plan →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Your Framework -->
+  <div class="panel" id="panel-5">
+    <div class="panel-header">
+      <div class="eyebrow">Step 5 of 5 · Your Framework</div>
+      <h2>Your personal learning plan</h2>
+      <p>Here's everything synthesised into a framework you can act on today.</p>
+    </div>
+    <div class="accent-line"></div>
+
+    <div id="summaryOutput"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Refine</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+      <button class="btn btn-secondary" onclick="resetAll()">↺ Start over</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const steps = [
+    { num: 1, icon: '🎯', name: 'What to learn' },
+    { num: 2, icon: '⚡', name: 'How you learn' },
+    { num: 3, icon: '📍', name: 'Your goals' },
+    { num: 4, icon: '🔧', name: 'Your system' },
+    { num: 5, icon: '✨', name: 'Your plan' },
+  ];
+
+  const state = {
+    currentStep: 1,
+    level: '',
+    style: [],
+    measure: [],
+    account: [],
+  };
+
+  function buildNav() {
+    const nav = document.getElementById('stepsNav');
+    const dots = document.getElementById('progressDots');
+    nav.innerHTML = '';
+    dots.innerHTML = '';
+
+    steps.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'step-btn';
+      btn.dataset.step = s.num;
+      btn.onclick = () => goTo(s.num);
+      btn.innerHTML = `
+        <span class="step-num">0${s.num}</span>
+        <span class="step-icon">${s.icon}</span>
+        <span class="step-name">${s.name}</span>
+        <span class="step-line"></span>`;
+      nav.appendChild(btn);
+
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dot.id = `dot-${s.num}`;
+      dots.appendChild(dot);
+    });
+
+    updateNav();
+  }
+
+  function updateNav() {
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      const n = parseInt(btn.dataset.step);
+      btn.className = 'step-btn' +
+        (n === state.currentStep ? ' active' : n < state.currentStep ? ' done' : '');
+    });
+
+    document.querySelectorAll('.dot').forEach((dot, i) => {
+      const n = i + 1;
+      dot.className = 'dot' +
+        (n === state.currentStep ? ' active' : n < state.currentStep ? ' done' : '');
+    });
+  }
+
+  function goTo(n) {
+    if (n === 5) buildSummary();
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${n}`).classList.add('active');
+    state.currentStep = n;
+    updateNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectCard(el, key, value, multi = false) {
+    if (multi) {
+      el.classList.toggle('selected');
+      if (!state[key]) state[key] = [];
+      const idx = state[key].indexOf(value);
+      if (idx > -1) state[key].splice(idx, 1);
+      else state[key].push(value);
+    } else {
+      el.closest('.card-grid').querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      state[key] = value;
+    }
+  }
+
+  function togglePill(el, key, value) {
+    el.classList.toggle('selected');
+    if (!state[key]) state[key] = [];
+    const idx = state[key].indexOf(value);
+    if (idx > -1) state[key].splice(idx, 1);
+    else state[key].push(value);
+  }
+
+  function toggleCheck(li) {
+    li.classList.toggle('checked');
+  }
+
+  // Time insight update
+  function updateTimeInsight() {
+    const hrs = parseInt(document.getElementById('timeSlider').value);
+    const months = parseInt(document.getElementById('monthsSlider').value);
+    const total = hrs * 4.33 * months;
+    document.getElementById('totalHours').textContent = Math.round(total);
+    const insight = document.getElementById('timeInsight');
+    let level = total < 50 ? 'basic familiarity' : total < 150 ? 'solid foundational to intermediate progress' : total < 400 ? 'strong intermediate to advanced progress' : 'deep expertise';
+    insight.querySelector('strong + span, strong').nextSibling && null;
+    insight.innerHTML = `<strong>📊 Capacity snapshot:</strong> You're planning <strong>${Math.round(total)} total hours</strong> over your timeframe. That's enough for <strong>${level}</strong> on most skills.`;
+  }
+
+  document.getElementById('timeSlider').addEventListener('input', updateTimeInsight);
+  document.getElementById('monthsSlider').addEventListener('input', updateTimeInsight);
+
+  function buildSummary() {
+    const subject = document.getElementById('subject').value || 'your chosen subject';
+    const motivation = document.getElementById('motivation').value;
+    const goal = document.getElementById('goal').value;
+    const m1 = document.getElementById('m1').value;
+    const m2 = document.getElementById('m2').value;
+    const m3 = document.getElementById('m3').value;
+    const resources = document.getElementById('resources').value;
+    const obstacles = document.getElementById('obstacles').value;
+    const time = document.getElementById('timeSlider').value;
+    const months = document.getElementById('monthsSlider').value;
+    const techniques = [...document.querySelectorAll('#techniquesList li.checked')].map(li => li.querySelector('strong').textContent);
+    const measures = state.measure;
+    const accounts = state.account;
+    const styles = state.style;
+
+    const out = document.getElementById('summaryOutput');
+    out.innerHTML = `
+      <div class="summary-block">
+        <h3>🎯 Your Learning Mission</h3>
+        <p><strong>Subject:</strong> ${subject}</p>
+        ${state.level ? `<p><strong>Starting level:</strong> <span class="tag tag-gold">${state.level}</span></p>` : ''}
+        ${motivation ? `<p style="margin-top:0.6rem;"><em>"${motivation}"</em></p>` : ''}
+      </div>
+
+      <div class="summary-block sage">
+        <h3>⚡ How You Learn</h3>
+        <p><strong>Preferred styles:</strong> ${styles.length ? styles.map(s => `<span class="tag tag-sage">${s}</span>`).join('') : '<span class="tag tag-sage">Open to all styles</span>'}</p>
+        <p style="margin-top:0.6rem;"><strong>Capacity:</strong> ${time} hrs/week × ${months} months = <strong>${Math.round(parseInt(time) * 4.33 * parseInt(months))} total hours</strong></p>
+      </div>
+
+      <div class="summary-block">
+        <h3>📍 Goals & Milestones</h3>
+        ${goal ? `<p style="margin-bottom:0.8rem;"><strong>End goal:</strong> ${goal}</p>` : ''}
+        ${(m1 || m2 || m3) ? `
+        <div class="timeline">
+          ${m1 ? `<div class="timeline-item"><div class="tl-marker">W1</div><div class="tl-content"><strong>Early win</strong><span>${m1}</span></div></div>` : ''}
+          ${m2 ? `<div class="timeline-item"><div class="tl-marker">MID</div><div class="tl-content"><strong>Midpoint</strong><span>${m2}</span></div></div>` : ''}
+          ${m3 ? `<div class="timeline-item"><div class="tl-marker">END</div><div class="tl-content"><strong>Final check</strong><span>${m3}</span></div></div>` : ''}
+        </div>` : ''}
+        ${measures.length ? `<p style="margin-top:0.8rem;"><strong>Progress tracking:</strong> ${measures.map(m => `<span class="tag tag-gold">${m}</span>`).join('')}</p>` : ''}
+      </div>
+
+      <div class="summary-block rust">
+        <h3>🔧 Your Learning System</h3>
+        ${techniques.length ? `<p><strong>Techniques:</strong></p><ul>${techniques.map(t => `<li>${t}</li>`).join('')}</ul>` : '<p>No specific techniques selected yet — consider adding some in Step 4.</p>'}
+        ${resources ? `<p style="margin-top:0.8rem;"><strong>Resources:</strong> ${resources}</p>` : ''}
+        ${obstacles ? `<p style="margin-top:0.5rem;"><strong>Watch out for:</strong> ${obstacles}</p>` : ''}
+        ${accounts.length ? `<p style="margin-top:0.5rem;"><strong>Accountability:</strong> ${accounts.map(a => `<span class="tag tag-rust">${a}</span>`).join('')}</p>` : ''}
+      </div>
+
+      <div class="insight" style="margin-bottom: 1.5rem;">
+        <strong>💡 Your first step:</strong> Don't wait for the perfect moment. Block ${time >= 5 ? Math.ceil(parseInt(time)/5) : 1} session(s) in your calendar this week. Your first session should be 20 minutes of pure exploration — no pressure, just curiosity.
+      </div>`;
+  }
+
+  function resetAll() {
+    if (confirm('Reset everything and start over?')) location.reload();
+  }
+
+  // Init
+  buildNav();
+  goTo(1);
+</script>
+
+</body>
+</html>

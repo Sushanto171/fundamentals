@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript: Zero to Advanced</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface2: #1a1a1a;
+  --border: #222;
+  --js: #f7df1e;
+  --js-dark: #c9b400;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --purple: #c084fc;
+  --orange: #fb923c;
+  --cyan: #22d3ee;
+  --text: #e5e5e5;
+  --muted: #555;
+  --muted2: #777;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SIDEBAR NAV */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-badge {
+  background: var(--js);
+  color: #000;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.logo-text {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nav-section {
+  padding: 16px 0 8px;
+}
+
+.nav-section-title {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 20px;
+  margin-bottom: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted2);
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--js); border-left-color: var(--js); background: rgba(247,223,30,0.05); }
+
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* MAIN CONTENT */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 99;
+}
+
+.topbar-title {
+  font-size: 13px;
+  color: var(--muted2);
+}
+
+.topbar-title span { color: var(--js); }
+
+.progress-bar {
+  height: 2px;
+  background: var(--border);
+  width: 200px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--js);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 5%;
+}
+
+.content {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 32px 100px;
+}
+
+/* SECTION */
+.section { display: none; }
+.section.active { display: block; animation: slideIn 0.3s ease; }
+
+@keyframes slideIn {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.section-header {
+  margin-bottom: 36px;
+}
+
+.section-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--js);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.section-title {
+  font-family: 'Clash Display', 'JetBrains Mono', monospace;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--muted2);
+  line-height: 1.8;
+  font-weight: 300;
+  max-width: 600px;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.card-body {
+  font-size: 12.5px;
+  color: #aaa;
+  line-height: 1.8;
+}
+
+/* ANALOGY */
+.analogy {
+  background: rgba(247,223,30,0.05);
+  border: 1px solid rgba(247,223,30,0.15);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 12px;
+  color: #c9b400;
+  line-height: 1.7;
+  margin: 16px 0;
+}
+
+/* CODE BLOCKS */
+.code-wrap {
+  position: relative;
+  margin: 16px 0;
+}
+
+.code-label {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  padding: 8px 16px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.run-badge {
+  background: rgba(74,222,128,0.1);
+  border: 1px solid rgba(74,222,128,0.2);
+  color: var(--green);
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.run-badge:hover { background: rgba(74,222,128,0.2); }
+
+pre {
+  background: #080808;
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  padding: 20px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+
+.code-label + pre { border-top: none; }
+pre:only-child { border-radius: 8px; }
+
+/* Syntax colors */
+.kw { color: #c084fc; }        /* keywords */
+.str { color: #4ade80; }       /* strings */
+.num { color: #fb923c; }       /* numbers */
+.fn { color: #60a5fa; }        /* functions */
+.cmt { color: #444; font-style:italic; } /* comments */
+.var { color: var(--cyan); }   /* variables */
+.op { color: #f87171; }        /* operators */
+.cls { color: var(--js); }     /* classes */
+.bool { color: #fb923c; }      /* booleans */
+
+/* LIVE RUNNER */
+.runner {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+
+.runner-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.runner-dot { width: 10px; height: 10px; border-radius: 50%; }
+.d-red { background: #ff5f57; }
+.d-yellow { background: #ffbd2e; }
+.d-green { background: #28ca41; }
+
+.runner-title {
+  font-size: 11px;
+  color: var(--muted2);
+  margin-left: 4px;
+}
+
+.runner-editor {
+  width: 100%;
+  min-height: 120px;
+  background: #060606;
+  border: none;
+  outline: none;
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  padding: 16px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+.runner-footer {
+  padding: 10px 16px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  align-items: center;
+}
+
+.btn-run {
+  background: var(--js);
+  color: #000;
+  border: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+.btn-run:hover { opacity: 0.85; }
+
+.btn-clear {
+  background: transparent;
+  color: var(--muted2);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-clear:hover { color: var(--text); border-color: #444; }
+
+.runner-output {
+  background: #040404;
+  min-height: 60px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--muted2);
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.output-line { margin-bottom: 2px; }
+.output-ok { color: var(--green); }
+.output-err { color: var(--red); }
+.output-warn { color: var(--js); }
+.output-info { color: var(--cyan); }
+
+/* FLOW DIAGRAMS */
+.flow-h {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.flow-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 11px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.flow-arrow {
+  color: var(--muted);
+  font-size: 16px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* GRID */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+@media (max-width: 680px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+.mini-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.mini-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--js);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.mini-body {
+  font-size: 11.5px;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* LEVEL BADGE */
+.level {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.lvl-beginner { background: rgba(74,222,128,0.1); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+.lvl-intermediate { background: rgba(96,165,250,0.1); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+.lvl-advanced { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.lvl-deep { background: rgba(192,132,252,0.1); color: var(--purple); border: 1px solid rgba(192,132,252,0.2); }
+
+/* NAV ARROWS */
+.nav-arrows {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-arrow-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-arrow-btn:hover { border-color: var(--js); color: var(--js); }
+.nav-arrow-btn.primary { background: var(--js); color: #000; border-color: var(--js); font-weight: 700; }
+.nav-arrow-btn.primary:hover { opacity: 0.9; }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12px; }
+th { background: var(--surface2); padding: 10px 14px; text-align: left; color: var(--js); font-size: 11px; letter-spacing: 0.5px; }
+td { padding: 9px 14px; border-top: 1px solid var(--border); color: #aaa; }
+tr:hover td { background: rgba(255,255,255,0.01); }
+
+.highlight-box {
+  background: rgba(96,165,250,0.05);
+  border: 1px solid rgba(96,165,250,0.15);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.7;
+  margin: 14px 0;
+}
+
+.engine-diagram {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.engine-box {
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 11.5px;
+}
+
+.e-parse { background: rgba(192,132,252,0.07); border: 1px solid rgba(192,132,252,0.2); }
+.e-compile { background: rgba(96,165,250,0.07); border: 1px solid rgba(96,165,250,0.2); }
+.e-opt { background: rgba(247,223,30,0.07); border: 1px solid rgba(247,223,30,0.2); }
+.e-exec { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); }
+.engine-box h4 { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.engine-box p { color: #777; line-height: 1.6; }
+.e-parse h4 { color: var(--purple); }
+.e-compile h4 { color: var(--blue); }
+.e-opt h4 { color: var(--js); }
+.e-exec h4 { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-badge">JS</span>
+      <span class="logo-text">Zero → Advanced</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">How JS Works</div>
+    <div class="nav-item active" onclick="goto('engine')"><span class="nav-dot"></span> Engine & Execution</div>
+    <div class="nav-item" onclick="goto('compile')"><span class="nav-dot"></span> Compile vs Interpret</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Beginner</div>
+    <div class="nav-item" onclick="goto('variables')"><span class="nav-dot"></span> Variables & Data Types</div>
+    <div class="nav-item" onclick="goto('operators')"><span class="nav-dot"></span> Operators</div>
+    <div class="nav-item" onclick="goto('conditionals')"><span class="nav-dot"></span> Conditionals</div>
+    <div class="nav-item" onclick="goto('loops')"><span class="nav-dot"></span> Loops</div>
+    <div class="nav-item" onclick="goto('functions')"><span class="nav-dot"></span> Functions</div>
+    <div class="nav-item" onclick="goto('arrays')"><span class="nav-dot"></span> Arrays</div>
+    <div class="nav-item" onclick="goto('objects')"><span class="nav-dot"></span> Objects</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Intermediate</div>
+    <div class="nav-item" onclick="goto('scope')"><span class="nav-dot"></span> Scope & Closures</div>
+    <div class="nav-item" onclick="goto('hof')"><span class="nav-dot"></span> Higher-Order Functions</div>
+    <div class="nav-item" onclick="goto('proto')"><span class="nav-dot"></span> Prototype & Classes</div>
+    <div class="nav-item" onclick="goto('dom')"><span class="nav-dot"></span> DOM & Events</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Advanced</div>
+    <div class="nav-item" onclick="goto('async')"><span class="nav-dot"></span> Async / Promises</div>
+    <div class="nav-item" onclick="goto('eventloop')"><span class="nav-dot"></span> Event Loop</div>
+    <div class="nav-item" onclick="goto('modules')"><span class="nav-dot"></span> Modules & Patterns</div>
+    <div class="nav-item" onclick="goto('memory')"><span class="nav-dot"></span> Memory & Performance</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">JavaScript · <span id="currentSection">Engine & Execution</span></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font-size:10px;color:var(--muted2)" id="progressText">1 / 15</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: ENGINE -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-engine" class="section active">
+      <div class="section-header">
+        <span class="section-tag">How It Works · Foundation</span>
+        <div class="section-title">The JavaScript Engine</div>
+        <div class="section-desc">Before writing a single line of code, understand what actually happens when JavaScript runs. This changes everything.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔥 What is a JS Engine?</div>
+        <div class="card-body">
+          A JavaScript engine is a program that reads your JS code and runs it. Every browser has one built in:
+          <br><br>
+          <table>
+            <tr><th>Browser / Runtime</th><th>Engine</th><th>Made By</th></tr>
+            <tr><td>Chrome, Node.js, Edge</td><td style="color:var(--js)">V8</td><td>Google</td></tr>
+            <tr><td>Firefox</td><td style="color:var(--blue)">SpiderMonkey</td><td>Mozilla</td></tr>
+            <tr><td>Safari</td><td style="color:var(--orange)">JavaScriptCore</td><td>Apple</td></tr>
+          </table>
+          <div class="analogy">
+            📖 <strong>Analogy:</strong> Your JS code is like a recipe written in English. The engine is the chef who reads the recipe and actually cooks the food. Without the chef, the recipe is just words on paper.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ What Happens When You Run JS?</div>
+        <div class="card-body">
+          The engine does several things in sequence:
+        </div>
+        <div class="engine-diagram" style="margin-top:16px">
+          <div class="engine-box e-parse">
+            <h4>① Parsing</h4>
+            <p>Reads your code text and converts it into an <strong>AST</strong> (Abstract Syntax Tree) — a structured map of your code.</p>
+          </div>
+          <div class="engine-box e-compile">
+            <h4>② Compilation</h4>
+            <p>Converts the AST into <strong>bytecode</strong> (simplified instructions) using an interpreter like Ignition (V8).</p>
+          </div>
+          <div class="engine-box e-opt">
+            <h4>③ Optimization (JIT)</h4>
+            <p>Hot code (ran many times) gets compiled to super-fast <strong>machine code</strong> by the JIT (Just-In-Time) compiler.</p>
+          </div>
+          <div class="engine-box e-exec">
+            <h4>④ Execution</h4>
+            <p>The CPU runs the final machine code. Results appear. Memory is allocated and freed.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧠 Memory: Stack vs Heap</div>
+        <div class="card-body">
+          JS stores data in two places:
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="mini-card">
+            <div class="mini-title">📚 Call Stack</div>
+            <div class="mini-body">Stores <strong>function calls</strong> and <strong>primitive values</strong> (numbers, strings, booleans). Fast, organized, limited size. LIFO — last in, first out.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">🗃️ Heap</div>
+            <div class="mini-body">Stores <strong>objects, arrays, functions</strong> — complex data. Large, unorganized memory. Variables just hold a <em>reference</em> to heap data.</div>
+          </div>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">MEMORY EXAMPLE</div>
+          <pre><span class="cmt">// Primitives → stored directly in Stack</span>
+<span class="kw">let</span> <span class="var">age</span> = <span class="num">25</span>;           <span class="cmt">// 25 goes INTO the stack</span>
+<span class="kw">let</span> <span class="var">name</span> = <span class="str">"Alice"</span>;      <span class="cmt">// "Alice" goes INTO the stack</span>
+
+<span class="cmt">// Objects → stored in Heap, variable holds REFERENCE</span>
+<span class="kw">let</span> <span class="var">user</span> = { <span class="var">name</span>: <span class="str">"Alice"</span> };  <span class="cmt">// object in HEAP, user = pointer</span>
+<span class="kw">let</span> <span class="var">user2</span> = <span class="var">user</span>;              <span class="cmt">// user2 points to SAME heap object!</span>
+
+<span class="var">user2</span>.<span class="fn">name</span> = <span class="str">"Bob"</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">user</span>.<span class="fn">name</span>); <span class="cmt">// "Bob" — same object!</span></pre>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn primary" onclick="goto('compile')">Next: Compile vs Interpret →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: COMPILE -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-compile" class="section">
+      <div class="section-header">
+        <span class="section-tag">How It Works · Core Concept</span>
+        <div class="section-title">Compile vs Interpret vs JIT</div>
+        <div class="section-desc">JavaScript is unique — it started as interpreted but became JIT-compiled. Here's what that means.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 Interpreted Language (Old JS)</div>
+        <div class="card-body">
+          Early JS was purely <strong>interpreted</strong> — the engine read and executed code line by line, immediately.
+          <div class="analogy">📖 Like reading a book out loud word-by-word. Slow but immediate. No preparation.</div>
+          <br>
+          <strong style="color:var(--red)">Problem:</strong> Every time you ran the code, it re-read and re-processed everything. Slow!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ JIT Compilation (Modern JS)</div>
+        <div class="card-body">
+          Modern engines use <strong>Just-In-Time (JIT)</strong> compilation — a hybrid approach:
+          <br><br>
+          1. Code starts as interpreted (fast startup)<br>
+          2. Engine tracks "hot" code (functions called many times)<br>
+          3. Hot code gets compiled to machine code on-the-fly<br>
+          4. Next time that code runs → super fast machine instructions
+        </div>
+        <div class="flow-h" style="margin-top:16px">
+          <div class="flow-box" style="border-color:rgba(192,132,252,0.3);color:var(--purple)">Source Code</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="border-color:rgba(96,165,250,0.3);color:var(--blue)">Parser (AST)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="border-color:rgba(247,223,30,0.3);color:var(--js)">Ignition (bytecode)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="border-color:rgba(251,146,60,0.3);color:var(--orange)">TurboFan (JIT)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="border-color:rgba(74,222,128,0.3);color:var(--green)">Machine Code</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌍 Execution Context</div>
+        <div class="card-body">
+          Every time code runs, JS creates an <strong>Execution Context</strong> — an environment with variables and scope.
+          <br><br>
+          There are 2 main types:
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="mini-card">
+            <div class="mini-title">Global Execution Context</div>
+            <div class="mini-body">Created first. Represents the whole file. In browsers = <code style="color:#aaa">window</code> object. Only ONE exists.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">Function Execution Context</div>
+            <div class="mini-body">Created every time a function is called. Has its own variables. Pushed onto the Call Stack.</div>
+          </div>
+        </div>
+        <div class="code-wrap" style="margin-top:16px">
+          <div class="code-label">EXECUTION CONTEXT IN ACTION</div>
+          <pre><span class="cmt">// 1. Global context created → x, greet defined</span>
+<span class="kw">var</span> <span class="var">x</span> = <span class="num">10</span>;
+
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">name</span>) {
+  <span class="cmt">// 2. New function context created → name, msg defined</span>
+  <span class="kw">var</span> <span class="var">msg</span> = <span class="str">"Hello, "</span> + <span class="var">name</span>;
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">msg</span>);
+  <span class="cmt">// 3. Function context destroyed after return</span>
+}
+
+<span class="fn">greet</span>(<span class="str">"Alice"</span>); <span class="cmt">// → "Hello, Alice"</span>
+
+<span class="cmt">// Call Stack at peak:
+// [ greet() context ]  ← top
+// [ global context  ]  ← bottom</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏗️ Hoisting — JS's Weird Trick</div>
+        <div class="card-body">
+          During the <strong>creation phase</strong> of an execution context, JS scans your code and "hoists" (moves to top) variable and function declarations BEFORE running.
+        </div>
+        <div class="code-wrap" style="margin-top:14px">
+          <div class="code-label">HOISTING EXAMPLE</div>
+          <pre><span class="cmt">// What YOU write:</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">name</span>); <span class="cmt">// undefined (not error!)</span>
+<span class="kw">var</span> <span class="var">name</span> = <span class="str">"Alice"</span>;
+<span class="fn">sayHi</span>();             <span class="cmt">// Works! Functions fully hoisted</span>
+<span class="kw">function</span> <span class="fn">sayHi</span>() { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Hi!"</span>); }
+
+<span class="cmt">// What JS SEES (after hoisting):</span>
+<span class="kw">var</span> <span class="var">name</span>;           <span class="cmt">// declared but = undefined</span>
+<span class="kw">function</span> <span class="fn">sayHi</span>() { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Hi!"</span>); }
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">name</span>); <span class="cmt">// undefined</span>
+<span class="var">name</span> = <span class="str">"Alice"</span>;
+<span class="fn">sayHi</span>();
+
+<span class="cmt">// ⚠️ let/const are hoisted but NOT initialized (TDZ)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">x</span>); <span class="cmt">// ReferenceError! (Temporal Dead Zone)</span>
+<span class="kw">let</span> <span class="var">x</span> = <span class="num">5</span>;</pre>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('engine')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('variables')">Next: Variables →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: VARIABLES -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-variables" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Variables & Data Types</div>
+        <div class="section-desc">Variables are named containers for data. JS has 8 data types — 7 primitive and 1 complex.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 var, let, const — What's the Difference?</div>
+        <div class="card-body">
+          <table>
+            <tr><th>Keyword</th><th>Re-assignable</th><th>Scope</th><th>Use When</th></tr>
+            <tr><td style="color:var(--red)">var</td><td>✅ Yes</td><td>Function</td><td>Avoid — outdated, confusing</td></tr>
+            <tr><td style="color:var(--blue)">let</td><td>✅ Yes</td><td>Block { }</td><td>Value will change</td></tr>
+            <tr><td style="color:var(--green)">const</td><td>❌ No</td><td>Block { }</td><td>Value won't change (default)</td></tr>
+          </table>
+          <div class="analogy">📦 <strong>Analogy:</strong> <code>const</code> is a locked box. <code>let</code> is an open box. <code>var</code> is a box with no lid and a weird shape that rolls around.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔢 The 8 Data Types</div>
+        <div class="code-wrap">
+          <div class="code-label">ALL DATA TYPES IN JS</div>
+          <pre><span class="cmt">// 7 PRIMITIVES (stored by value)</span>
+<span class="kw">let</span> <span class="var">num</span>     = <span class="num">42</span>;             <span class="cmt">// Number</span>
+<span class="kw">let</span> <span class="var">big</span>     = <span class="num">9007199254740993n</span>; <span class="cmt">// BigInt</span>
+<span class="kw">let</span> <span class="var">txt</span>     = <span class="str">"Hello"</span>;          <span class="cmt">// String</span>
+<span class="kw">let</span> <span class="var">flag</span>    = <span class="bool">true</span>;             <span class="cmt">// Boolean</span>
+<span class="kw">let</span> <span class="var">nothing</span> = <span class="bool">null</span>;             <span class="cmt">// Null (intentionally empty)</span>
+<span class="kw">let</span> <span class="var">undef</span>   = <span class="bool">undefined</span>;        <span class="cmt">// Undefined (not yet assigned)</span>
+<span class="kw">let</span> <span class="var">id</span>      = <span class="fn">Symbol</span>(<span class="str">"id"</span>);      <span class="cmt">// Symbol (unique identifier)</span>
+
+<span class="cmt">// 1 COMPLEX (stored by reference)</span>
+<span class="kw">let</span> <span class="var">obj</span>     = { <span class="var">name</span>: <span class="str">"Alice"</span> };  <span class="cmt">// Object (includes arrays, functions)</span>
+
+<span class="cmt">// Check type with typeof</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="num">42</span>);       <span class="cmt">// "number"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="str">"hi"</span>);     <span class="cmt">// "string"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="bool">null</span>);     <span class="cmt">// "object" ← famous JS bug!</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="bool">undefined</span>);<span class="cmt">// "undefined"</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💻 Try It — Variables</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div>
+            <div class="runner-dot d-yellow"></div>
+            <div class="runner-dot d-green"></div>
+            <span class="runner-title">Live JavaScript Runner</span>
+          </div>
+          <textarea class="runner-editor" id="editor-vars">// Try variables and types!
+let name = "Alice";
+const age = 25;
+let score = 99.5;
+let active = true;
+
+console.log(name);
+console.log("Age:", age);
+console.log("Type of age:", typeof age);
+console.log("Type of name:", typeof name);
+
+// Template literals (backtick strings)
+console.log(`Hello, ${name}! You are ${age} years old.`);</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('vars')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('vars')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-vars">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('compile')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('operators')">Next: Operators →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: OPERATORS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-operators" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Operators</div>
+        <div class="section-desc">Operators let you do math, compare values, and combine logic.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔢 Arithmetic & Assignment</div>
+        <div class="code-wrap">
+          <div class="code-label">ARITHMETIC</div>
+          <pre><span class="kw">let</span> <span class="var">a</span> = <span class="num">10</span>, <span class="var">b</span> = <span class="num">3</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">+</span> <span class="var">b</span>);  <span class="cmt">// 13 (add)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">-</span> <span class="var">b</span>);  <span class="cmt">// 7  (subtract)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">*</span> <span class="var">b</span>);  <span class="cmt">// 30 (multiply)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">/</span> <span class="var">b</span>);  <span class="cmt">// 3.33 (divide)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">%</span> <span class="var">b</span>);  <span class="cmt">// 1  (remainder)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">**</span> <span class="var">b</span>); <span class="cmt">// 1000 (power: 10³)</span>
+
+<span class="kw">let</span> <span class="var">x</span> = <span class="num">5</span>;
+<span class="var">x</span><span class="op">++</span>;   <span class="cmt">// x = 6 (increment)</span>
+<span class="var">x</span><span class="op">--</span>;   <span class="cmt">// x = 5 (decrement)</span>
+<span class="var">x</span> <span class="op">+=</span> <span class="num">3</span>; <span class="cmt">// x = 8 (same as x = x + 3)</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚖️ Comparison Operators — == vs ===</div>
+        <div class="card-body">This is one of the biggest beginner traps in JavaScript!</div>
+        <div class="code-wrap" style="margin-top:14px">
+          <div class="code-label">== vs ===</div>
+          <pre><span class="cmt">// == (loose equality) — converts types first!</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">==</span>  <span class="str">"5"</span>); <span class="cmt">// true  ← converts string to number</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">0</span> <span class="op">==</span>  <span class="bool">false</span>);<span class="cmt">// true  ← dangerous!</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">""</span> <span class="op">==</span> <span class="bool">false</span>);<span class="cmt">// true  ← dangerous!</span>
+
+<span class="cmt">// === (strict equality) — checks type AND value</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">===</span> <span class="str">"5"</span>); <span class="cmt">// false ← different types</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">5</span> <span class="op">===</span> <span class="num">5</span>);  <span class="cmt">// true ✅</span>
+
+<span class="cmt">// ✅ Rule: ALWAYS use === unless you have a specific reason</span>
+
+<span class="cmt">// Other comparisons</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">></span>  <span class="num">5</span>);  <span class="cmt">// true</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">&lt;</span>  <span class="num">5</span>);  <span class="cmt">// false</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">>=</span> <span class="num">10</span>); <span class="cmt">// true</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">!=</span> <span class="num">5</span>);  <span class="cmt">// true</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔀 Logical Operators</div>
+        <div class="code-wrap">
+          <div class="code-label">AND, OR, NOT, Nullish</div>
+          <pre><span class="kw">let</span> <span class="var">a</span> = <span class="bool">true</span>, <span class="var">b</span> = <span class="bool">false</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">&&</span> <span class="var">b</span>);   <span class="cmt">// false (AND — both must be true)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">a</span> <span class="op">||</span> <span class="var">b</span>);   <span class="cmt">// true  (OR — one must be true)</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="op">!</span><span class="var">a</span>);        <span class="cmt">// false (NOT — flips it)</span>
+
+<span class="cmt">// Nullish coalescing (??) — use default if null/undefined</span>
+<span class="kw">let</span> <span class="var">user</span> = <span class="bool">null</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">user</span> <span class="op">??</span> <span class="str">"Guest"</span>); <span class="cmt">// "Guest"</span>
+
+<span class="cmt">// Optional chaining (?.) — safe property access</span>
+<span class="kw">let</span> <span class="var">profile</span> = <span class="bool">null</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">profile</span><span class="op">?.</span><span class="var">name</span>);   <span class="cmt">// undefined (no error!)</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💻 Try It — Operators</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Live JavaScript Runner</span>
+          </div>
+          <textarea class="runner-editor" id="editor-ops">let price = 100;
+let discount = 20;
+let final = price - discount;
+
+console.log("Final price:", final);
+console.log("Is it free?", final === 0);
+console.log("Affordable?", final < 150 && final > 0);
+
+// Ternary operator (short if-else)
+let msg = final > 50 ? "Expensive" : "Cheap";
+console.log(msg);</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('ops')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('ops')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-ops">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('variables')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('conditionals')">Next: Conditionals →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: CONDITIONALS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-conditionals" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Conditionals</div>
+        <div class="section-desc">Make decisions in your code. Run different code based on conditions.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔀 if / else if / else</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-cond">let score = 75;
+
+if (score >= 90) {
+  console.log("Grade: A");
+} else if (score >= 80) {
+  console.log("Grade: B");
+} else if (score >= 70) {
+  console.log("Grade: C");
+} else {
+  console.log("Grade: F");
+}
+
+// Ternary (one-liner)
+let pass = score >= 60 ? "PASS" : "FAIL";
+console.log(pass);
+
+// Switch statement
+let day = "Monday";
+switch(day) {
+  case "Saturday":
+  case "Sunday":
+    console.log("Weekend!");
+    break;
+  default:
+    console.log("Weekday");
+}</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('cond')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('cond')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-cond">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💡 Truthy & Falsy Values</div>
+        <div class="card-body">In JS, values have a "truthiness". These are all FALSY:</div>
+        <div class="code-wrap" style="margin-top:14px">
+          <pre><span class="cmt">// All of these are FALSY (treated as false in if conditions)</span>
+<span class="bool">false</span>, <span class="num">0</span>, <span class="num">-0</span>, <span class="str">""</span>, <span class="str">''</span>, <span class="bool">null</span>, <span class="bool">undefined</span>, <span class="fn">NaN</span>
+
+<span class="cmt">// Everything else is TRUTHY, including:</span>
+<span class="str">"0"</span>, <span class="str">" "</span>, <span class="num">-1</span>, [], {}, <span class="kw">function</span>(){}
+
+<span class="kw">if</span> (<span class="str">"hello"</span>) <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Truthy!"</span>);  <span class="cmt">// ← runs</span>
+<span class="kw">if</span> ([])      <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Empty array is truthy!"</span>); <span class="cmt">// ← runs!</span></pre>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('operators')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('loops')">Next: Loops →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: LOOPS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-loops" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Loops</div>
+        <div class="section-desc">Repeat code without writing it over and over. JS has several loop types for different situations.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔁 All the Loops</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-loops">// FOR loop — when you know how many times
+for (let i = 0; i < 3; i++) {
+  console.log("for:", i);
+}
+
+// WHILE loop — keep going while condition is true
+let count = 0;
+while (count < 3) {
+  console.log("while:", count);
+  count++;
+}
+
+// FOR...OF — iterate over array values
+let fruits = ["apple", "banana", "mango"];
+for (let fruit of fruits) {
+  console.log("fruit:", fruit);
+}
+
+// FOR...IN — iterate over object keys
+let person = { name: "Alice", age: 25 };
+for (let key in person) {
+  console.log(key, "→", person[key]);
+}</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('loops')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('loops')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-loops">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('conditionals')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('functions')">Next: Functions →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: FUNCTIONS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-functions" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Functions</div>
+        <div class="section-desc">Functions are reusable blocks of code. They're the single most important concept in JavaScript.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧩 All the Ways to Write Functions</div>
+        <div class="code-wrap">
+          <div class="code-label">FUNCTION SYNTAX</div>
+          <pre><span class="cmt">// 1. Function Declaration (hoisted)</span>
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">name</span>) {
+  <span class="kw">return</span> <span class="str">"Hello, "</span> + <span class="var">name</span>;
+}
+
+<span class="cmt">// 2. Function Expression (NOT hoisted)</span>
+<span class="kw">const</span> <span class="var">greet2</span> = <span class="kw">function</span>(<span class="var">name</span>) {
+  <span class="kw">return</span> <span class="str">"Hello, "</span> + <span class="var">name</span>;
+};
+
+<span class="cmt">// 3. Arrow Function (modern, concise)</span>
+<span class="kw">const</span> <span class="var">greet3</span> = (<span class="var">name</span>) => <span class="str">"Hello, "</span> + <span class="var">name</span>;
+
+<span class="cmt">// 4. Default Parameters</span>
+<span class="kw">const</span> <span class="fn">welcome</span> = (<span class="var">name</span> = <span class="str">"Guest"</span>) => <span class="str">`Welcome, <span class="var">${<span class="var">name</span>}</span>!`</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">welcome</span>());       <span class="cmt">// "Welcome, Guest!"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">welcome</span>(<span class="str">"Ali"</span>));  <span class="cmt">// "Welcome, Ali!"</span>
+
+<span class="cmt">// 5. Rest Parameters (...args)</span>
+<span class="kw">const</span> <span class="fn">sum</span> = (<span class="op">...</span><span class="var">nums</span>) => <span class="var">nums</span>.<span class="fn">reduce</span>((<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>, <span class="num">0</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">sum</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>)); <span class="cmt">// 10</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💻 Try It — Functions</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-fn">// Arrow functions
+const add = (a, b) => a + b;
+const square = n => n * n;
+const isEven = n => n % 2 === 0;
+
+console.log(add(3, 4));
+console.log(square(5));
+console.log(isEven(8));
+
+// Functions calling functions
+const circleArea = radius => {
+  const PI = 3.14159;
+  return PI * square(radius);
+};
+
+console.log("Circle area:", circleArea(5).toFixed(2));</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('fn')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('fn')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-fn">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('loops')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('arrays')">Next: Arrays →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: ARRAYS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-arrays" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Arrays</div>
+        <div class="section-desc">Arrays store ordered lists of values. Master these methods and you can do almost anything with data.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Essential Array Methods</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-arr">let nums = [3, 1, 4, 1, 5, 9, 2, 6];
+
+// Access
+console.log(nums[0]);          // 3 (first)
+console.log(nums.at(-1));      // 6 (last)
+console.log(nums.length);      // 8
+
+// Add / Remove
+nums.push(7);                  // add to end
+nums.pop();                    // remove from end
+nums.unshift(0);               // add to start
+nums.shift();                  // remove from start
+
+// Transform
+let doubled = nums.map(n => n * 2);
+console.log("doubled:", doubled);
+
+let evens = nums.filter(n => n % 2 === 0);
+console.log("evens:", evens);
+
+let total = nums.reduce((sum, n) => sum + n, 0);
+console.log("total:", total);
+
+// Find
+console.log(nums.find(n => n > 5));     // first > 5
+console.log(nums.includes(4));           // true/false
+console.log(nums.indexOf(5));            // index of 5
+
+// Sort and slice
+let sorted = [...nums].sort((a, b) => a - b);
+console.log("sorted:", sorted);</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('arr')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('arr')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-arr">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('functions')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('objects')">Next: Objects →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: OBJECTS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-objects" class="section">
+      <div class="section-header">
+        <span class="level lvl-beginner">Beginner</span>
+        <div class="section-title">Objects</div>
+        <div class="section-desc">Objects are collections of key-value pairs. Almost everything in JS is an object.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗂️ Objects & Destructuring</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-obj">const user = {
+  name: "Alice",
+  age: 28,
+  address: { city: "Dhaka", country: "BD" },
+  greet() { return `Hi, I'm ${this.name}`; }
+};
+
+// Access
+console.log(user.name);
+console.log(user["age"]);
+console.log(user.address.city);
+console.log(user.greet());
+
+// Destructuring (extract to variables)
+const { name, age } = user;
+console.log(name, age);
+
+// Spread operator
+const updated = { ...user, age: 29, role: "Admin" };
+console.log(updated);
+
+// Object methods
+console.log(Object.keys(user));
+console.log(Object.values(user));
+console.log(Object.entries(user));</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('obj')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('obj')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-obj">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('arrays')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('scope')">Next: Scope & Closures →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: SCOPE -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-scope" class="section">
+      <div class="section-header">
+        <span class="level lvl-intermediate">Intermediate</span>
+        <div class="section-title">Scope & Closures</div>
+        <div class="section-desc">Scope controls WHERE variables are accessible. Closures let functions remember the world they were born in.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔭 Scope Levels</div>
+        <div class="code-wrap">
+          <div class="code-label">SCOPE LEVELS</div>
+          <pre><span class="kw">let</span> <span class="var">global</span> = <span class="str">"I'm global"</span>; <span class="cmt">// accessible everywhere</span>
+
+<span class="kw">function</span> <span class="fn">outer</span>() {
+  <span class="kw">let</span> <span class="var">outerVar</span> = <span class="str">"outer"</span>;  <span class="cmt">// accessible in outer + inner</span>
+
+  <span class="kw">function</span> <span class="fn">inner</span>() {
+    <span class="kw">let</span> <span class="var">innerVar</span> = <span class="str">"inner"</span>; <span class="cmt">// ONLY in inner</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">global</span>);   <span class="cmt">// ✅ accessible</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">outerVar</span>); <span class="cmt">// ✅ accessible (scope chain)</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">innerVar</span>); <span class="cmt">// ✅ accessible</span>
+  }
+
+  <span class="cmt">// console.log(innerVar) ← ❌ ReferenceError!</span>
+}
+
+<span class="cmt">// Block scope with let/const</span>
+{
+  <span class="kw">let</span> <span class="var">blockVar</span> = <span class="str">"block"</span>;
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">blockVar</span>); <span class="cmt">// ✅ inside block</span>
+}
+<span class="cmt">// console.log(blockVar) ← ❌ ReferenceError!</span></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔒 Closures — One of JS's Most Powerful Features</div>
+        <div class="card-body">A closure is a function that "closes over" (remembers) variables from its outer scope, even after that outer function has returned.</div>
+        <div class="analogy">
+          🎒 <strong>Analogy:</strong> Imagine a function packs a backpack with variables before it leaves. Even after leaving its home (outer function), it still has access to everything in that backpack.
+        </div>
+        <div class="runner" style="margin-top:16px">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-scope">// CLOSURE: makeCounter remembers 'count'
+function makeCounter() {
+  let count = 0;       // this lives in closure
+  return function() {
+    count++;           // still accessible!
+    return count;
+  };
+}
+
+const counter = makeCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2
+console.log(counter()); // 3
+
+// Each call gets its OWN closure
+const counter2 = makeCounter();
+console.log(counter2()); // 1 (independent!)
+
+// Practical: private data
+function createWallet(initial) {
+  let balance = initial; // private!
+  return {
+    deposit: (n) => { balance += n; return balance; },
+    withdraw: (n) => { balance -= n; return balance; },
+    getBalance: () => balance
+  };
+}
+
+const wallet = createWallet(100);
+console.log(wallet.deposit(50));  // 150
+console.log(wallet.withdraw(30)); // 120</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('scope')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('scope')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-scope">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('objects')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('hof')">Next: Higher-Order Functions →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: HOF -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-hof" class="section">
+      <div class="section-header">
+        <span class="level lvl-intermediate">Intermediate</span>
+        <div class="section-title">Higher-Order Functions</div>
+        <div class="section-desc">Functions that take functions as arguments or return functions. This unlocks functional programming.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 Functions as First-Class Citizens</div>
+        <div class="card-body">In JS, functions are values — they can be stored in variables, passed as arguments, and returned from other functions.</div>
+        <div class="runner" style="margin-top:16px">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-hof">// Function taking a function as argument
+function applyTwice(fn, value) {
+  return fn(fn(value));
+}
+
+const double = x => x * 2;
+console.log(applyTwice(double, 3)); // 12 (3→6→12)
+
+// Function returning a function (currying)
+const multiply = a => b => a * b;
+const triple = multiply(3);
+console.log(triple(5));   // 15
+console.log(triple(10));  // 30
+
+// Real-world: compose functions
+const pipe = (...fns) => x => fns.reduce((v, f) => f(v), x);
+
+const process = pipe(
+  x => x * 2,
+  x => x + 10,
+  x => x.toString()
+);
+console.log(process(5)); // "20" (5*2=10, +10=20, →"20")</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('hof')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('hof')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-hof">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('scope')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('proto')">Next: Prototype & Classes →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: PROTO -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-proto" class="section">
+      <div class="section-header">
+        <span class="level lvl-intermediate">Intermediate</span>
+        <div class="section-title">Prototype & Classes</div>
+        <div class="section-desc">How JS handles object-oriented programming — through a prototype chain, with classes as syntactic sugar on top.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⛓️ The Prototype Chain</div>
+        <div class="card-body">Every JS object has a hidden <code style="color:#aaa">[[Prototype]]</code> link to another object. When you access a property, JS walks up this chain until it finds it.</div>
+        <div class="analogy">👪 <strong>Analogy:</strong> Like family inheritance. If you don't have something, JS asks your parent object. Then grandparent. All the way up to <code>Object.prototype</code>.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏗️ Classes (ES6+)</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-class">class Animal {
+  constructor(name, sound) {
+    this.name = name;
+    this.sound = sound;
+  }
+
+  speak() {
+    return `${this.name} says ${this.sound}!`;
+  }
+
+  // Static method — belongs to class, not instance
+  static create(name, sound) {
+    return new Animal(name, sound);
+  }
+}
+
+// Inheritance
+class Dog extends Animal {
+  constructor(name) {
+    super(name, "Woof"); // call parent constructor
+    this.tricks = [];
+  }
+
+  learn(trick) {
+    this.tricks.push(trick);
+    return this;  // enables chaining
+  }
+
+  showTricks() {
+    return `${this.name} knows: ${this.tricks.join(", ")}`;
+  }
+}
+
+const dog = new Dog("Rex");
+dog.learn("sit").learn("shake").learn("roll over");
+console.log(dog.speak());
+console.log(dog.showTricks());
+console.log(dog instanceof Animal); // true (inheritance check)</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('class')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('class')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-class">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('hof')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('dom')">Next: DOM & Events →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: DOM -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-dom" class="section">
+      <div class="section-header">
+        <span class="level lvl-intermediate">Intermediate</span>
+        <div class="section-title">DOM & Events</div>
+        <div class="section-desc">The Document Object Model is how JS interacts with HTML. Events let you respond to user actions.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌳 DOM Basics</div>
+        <div class="code-wrap">
+          <div class="code-label">SELECTING & MANIPULATING THE DOM</div>
+          <pre><span class="cmt">// SELECT elements</span>
+<span class="kw">const</span> <span class="var">el</span>    = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">'myId'</span>);
+<span class="kw">const</span> <span class="var">el2</span>   = <span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">'.myClass'</span>);
+<span class="kw">const</span> <span class="var">all</span>   = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">'p'</span>);
+
+<span class="cmt">// READ / WRITE content</span>
+<span class="var">el</span>.<span class="var">textContent</span> = <span class="str">"Hello!"</span>;
+<span class="var">el</span>.<span class="var">innerHTML</span>   = <span class="str">"&lt;strong&gt;Bold!&lt;/strong&gt;"</span>;
+
+<span class="cmt">// STYLES</span>
+<span class="var">el</span>.<span class="var">style</span>.<span class="var">color</span>      = <span class="str">"red"</span>;
+<span class="var">el</span>.<span class="var">classList</span>.<span class="fn">add</span>(<span class="str">"active"</span>);
+<span class="var">el</span>.<span class="var">classList</span>.<span class="fn">toggle</span>(<span class="str">"hidden"</span>);
+
+<span class="cmt">// ATTRIBUTES</span>
+<span class="var">el</span>.<span class="fn">setAttribute</span>(<span class="str">"href"</span>, <span class="str">"#"</span>);
+<span class="var">el</span>.<span class="fn">getAttribute</span>(<span class="str">"class"</span>);
+
+<span class="cmt">// CREATE & INSERT</span>
+<span class="kw">const</span> <span class="var">div</span> = <span class="var">document</span>.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+<span class="var">div</span>.<span class="var">textContent</span> = <span class="str">"New!"</span>;
+<span class="var">document</span>.<span class="var">body</span>.<span class="fn">appendChild</span>(<span class="var">div</span>);</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 Events</div>
+        <div class="code-wrap">
+          <div class="code-label">EVENT LISTENERS</div>
+          <pre><span class="kw">const</span> <span class="var">btn</span> = <span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">'button'</span>);
+
+<span class="cmt">// Add event listener</span>
+<span class="var">btn</span>.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (<span class="var">event</span>) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Clicked!'</span>, <span class="var">event</span>.<span class="var">target</span>);
+  <span class="var">event</span>.<span class="fn">preventDefault</span>(); <span class="cmt">// stop default behavior</span>
+  <span class="var">event</span>.<span class="fn">stopPropagation</span>(); <span class="cmt">// stop bubbling up</span>
+});
+
+<span class="cmt">// Common events</span>
+<span class="var">el</span>.<span class="fn">addEventListener</span>(<span class="str">'input'</span>,       <span class="var">handler</span>); <span class="cmt">// typing</span>
+<span class="var">el</span>.<span class="fn">addEventListener</span>(<span class="str">'submit'</span>,      <span class="var">handler</span>); <span class="cmt">// form submit</span>
+<span class="var">el</span>.<span class="fn">addEventListener</span>(<span class="str">'mouseover'</span>,   <span class="var">handler</span>); <span class="cmt">// hover</span>
+<span class="var">el</span>.<span class="fn">addEventListener</span>(<span class="str">'keydown'</span>,     <span class="var">handler</span>); <span class="cmt">// key press</span>
+<span class="var">el</span>.<span class="fn">addEventListener</span>(<span class="str">'DOMContentLoaded'</span>, <span class="var">init</span>); <span class="cmt">// page ready</span>
+
+<span class="cmt">// Event Delegation — one listener for many elements</span>
+<span class="var">document</span>.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (<span class="var">e</span>) => {
+  <span class="kw">if</span> (<span class="var">e</span>.<span class="var">target</span>.<span class="fn">matches</span>(<span class="str">'.btn'</span>)) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Button clicked'</span>);
+  }
+});</pre>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('proto')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('async')">Next: Async / Promises →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: ASYNC -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-async" class="section">
+      <div class="section-header">
+        <span class="level lvl-advanced">Advanced</span>
+        <div class="section-title">Async / Promises / Await</div>
+        <div class="section-desc">JavaScript runs one thing at a time — but async operations let you wait for things (network calls, timers) without blocking everything.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 The Evolution of Async</div>
+        <div class="grid-2">
+          <div class="mini-card">
+            <div class="mini-title">1. Callbacks (old)</div>
+            <div class="mini-body">Pass a function to be called later. Works but leads to "callback hell" — deeply nested code.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">2. Promises (ES6)</div>
+            <div class="mini-body">An object representing a future value. Chainable with <code>.then()</code> and <code>.catch()</code>. Much cleaner.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">3. async/await (ES8)</div>
+            <div class="mini-body">Syntactic sugar over Promises. Makes async code look and read like synchronous code. Best practice today.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">Promise States</div>
+            <div class="mini-body"><strong style="color:var(--js)">Pending</strong> → <strong style="color:var(--green)">Fulfilled</strong> or <strong style="color:var(--red)">Rejected</strong>. A settled Promise never changes state.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💻 Async in Practice</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-async">// Creating a Promise
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Promise chains
+const fetchUser = (id) => new Promise((resolve, reject) => {
+  if (id > 0) {
+    resolve({ id, name: "Alice", role: "admin" });
+  } else {
+    reject(new Error("Invalid ID"));
+  }
+});
+
+// async/await style (cleanest!)
+async function main() {
+  try {
+    const user = await fetchUser(1);
+    console.log("User:", user.name, "| Role:", user.role);
+
+    // Run multiple promises in parallel
+    const [a, b, c] = await Promise.all([
+      fetchUser(1),
+      fetchUser(2),
+      fetchUser(3)
+    ]);
+    console.log("Parallel:", a.name, b.name, c.name);
+
+  } catch (error) {
+    console.error("Error:", error.message);
+  }
+}
+
+main();</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('async')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('async')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-async">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('dom')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('eventloop')">Next: Event Loop →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: EVENT LOOP -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-eventloop" class="section">
+      <div class="section-header">
+        <span class="level lvl-advanced">Advanced</span>
+        <div class="section-title">The Event Loop</div>
+        <div class="section-desc">The engine behind JS's non-blocking nature. Understanding this makes you a much better developer.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 How It Works</div>
+        <div class="card-body">JS is single-threaded — it can only do one thing at a time. The Event Loop lets it handle async operations without getting stuck.</div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="mini-card">
+            <div class="mini-title">📚 Call Stack</div>
+            <div class="mini-body">Where synchronous code runs. Functions are pushed on entry, popped on return. One at a time.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">🌐 Web APIs</div>
+            <div class="mini-body">setTimeout, fetch, DOM events live here — handled by the browser, NOT the JS engine.</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">📬 Callback Queue</div>
+            <div class="mini-body">Completed async callbacks wait here to run (setTimeout, event handlers).</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">⚡ Microtask Queue</div>
+            <div class="mini-body">Promise callbacks go here. HIGHER priority than callback queue — always runs first!</div>
+          </div>
+        </div>
+        <div class="analogy" style="margin-top:16px">
+          🍔 <strong>Analogy:</strong> You're a chef (call stack) cooking one dish at a time. You put bread in the toaster (Web API). While it toasts, you do other prep. When toast pops, it goes to the pickup window (queue). Between dishes, you check the window — that's the Event Loop.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💻 Event Loop Order</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Predict the output before running!</span>
+          </div>
+          <textarea class="runner-editor" id="editor-loop">console.log("1: Start");
+
+setTimeout(() => console.log("2: setTimeout"), 0);
+
+Promise.resolve()
+  .then(() => console.log("3: Promise .then"));
+
+queueMicrotask(() => console.log("4: microtask"));
+
+console.log("5: End");
+
+// Expected order: 1, 5, 3, 4, 2
+// Why? Sync first → microtasks → callback queue</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('loop')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('loop')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-loop">// Predict the order, then run!</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('async')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('modules')">Next: Modules & Patterns →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: MODULES -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-modules" class="section">
+      <div class="section-header">
+        <span class="level lvl-advanced">Advanced</span>
+        <div class="section-title">Modules & Patterns</div>
+        <div class="section-desc">Split code into files, share functionality, and organize large applications.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 ES Modules</div>
+        <div class="code-wrap">
+          <div class="code-label">EXPORT / IMPORT</div>
+          <pre><span class="cmt">// math.js — named exports</span>
+<span class="kw">export const</span> <span class="fn">add</span>      = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>;
+<span class="kw">export const</span> <span class="fn">subtract</span> = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> - <span class="var">b</span>;
+<span class="kw">export default</span> <span class="kw">class</span> <span class="cls">Calculator</span> { <span class="cmt">/* ... */</span> }
+
+<span class="cmt">// app.js — import</span>
+<span class="kw">import</span> <span class="cls">Calculator</span>, { <span class="fn">add</span>, <span class="fn">subtract</span> } <span class="kw">from</span> <span class="str">'./math.js'</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="var">Math</span> <span class="kw">from</span> <span class="str">'./math.js'</span>; <span class="cmt">// import all</span>
+
+<span class="cmt">// Dynamic import (lazy loading)</span>
+<span class="kw">const</span> { <span class="fn">add</span> } = <span class="kw">await</span> <span class="kw">import</span>(<span class="str">'./math.js'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏛️ Design Patterns</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-mod">// SINGLETON — only one instance
+const AppState = (() => {
+  let instance = null;
+  return {
+    getInstance: () => {
+      if (!instance) instance = { count: 0, user: null };
+      return instance;
+    }
+  };
+})();
+
+const s1 = AppState.getInstance();
+const s2 = AppState.getInstance();
+s1.count = 42;
+console.log(s2.count); // 42 — same object!
+
+// OBSERVER — pub/sub pattern
+class EventEmitter {
+  constructor() { this.events = {}; }
+  on(event, fn) {
+    (this.events[event] = this.events[event] || []).push(fn);
+  }
+  emit(event, data) {
+    (this.events[event] || []).forEach(fn => fn(data));
+  }
+}
+
+const emitter = new EventEmitter();
+emitter.on('login', user => console.log("User logged in:", user));
+emitter.on('login', user => console.log("Send welcome email to", user));
+emitter.emit('login', 'Alice');</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('mod')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('mod')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-mod">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('eventloop')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('memory')">Next: Memory & Performance →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION: MEMORY -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="sec-memory" class="section">
+      <div class="section-header">
+        <span class="level lvl-deep">Deep Dive</span>
+        <div class="section-title">Memory & Performance</div>
+        <div class="section-desc">How JS manages memory automatically — and what can go wrong. The last piece of the puzzle.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗑️ Garbage Collection</div>
+        <div class="card-body">JS automatically frees memory that's no longer reachable. The engine uses a <strong>Mark-and-Sweep</strong> algorithm — it marks everything reachable from root, then sweeps away the rest.</div>
+        <div class="code-wrap" style="margin-top:14px">
+          <div class="code-label">MEMORY LIFECYCLE</div>
+          <pre><span class="cmt">// 1. Allocate — memory given automatically</span>
+<span class="kw">let</span> <span class="var">obj</span> = { <span class="var">data</span>: <span class="kw">new</span> <span class="fn">Array</span>(<span class="num">1000</span>).<span class="fn">fill</span>(<span class="num">0</span>) };
+
+<span class="cmt">// 2. Use</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">obj</span>.<span class="var">data</span>.<span class="var">length</span>);
+
+<span class="cmt">// 3. Release — nothing points to obj anymore → GC frees it</span>
+<span class="var">obj</span> = <span class="bool">null</span>;
+
+<span class="cmt">// ⚠️ Memory Leak: holding references you don't need</span>
+<span class="kw">const</span> <span class="var">cache</span> = <span class="kw">new</span> <span class="fn">Map</span>();
+<span class="kw">function</span> <span class="fn">process</span>(<span class="var">key</span>, <span class="var">data</span>) {
+  <span class="var">cache</span>.<span class="fn">set</span>(<span class="var">key</span>, <span class="var">data</span>); <span class="cmt">// ← grows forever if never cleared!</span>
+}
+
+<span class="cmt">// ✅ Use WeakMap — keys auto-removed when GC'd</span>
+<span class="kw">const</span> <span class="var">weakCache</span> = <span class="kw">new</span> <span class="fn">WeakMap</span>();</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Performance Tips</div>
+        <div class="runner">
+          <div class="runner-header">
+            <div class="runner-dot d-red"></div><div class="runner-dot d-yellow"></div><div class="runner-dot d-green"></div>
+            <span class="runner-title">Edit & Run</span>
+          </div>
+          <textarea class="runner-editor" id="editor-mem">// MEMOIZATION — cache expensive results
+function memoize(fn) {
+  const cache = new Map();
+  return function(...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) {
+      console.log("Cache hit!");
+      return cache.get(key);
+    }
+    const result = fn.apply(this, args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+const slowFib = n => n <= 1 ? n : slowFib(n-1) + slowFib(n-2);
+const fastFib = memoize(n => n <= 1 ? n : fastFib(n-1) + fastFib(n-2));
+
+console.time("slow"); slowFib(35); console.timeEnd("slow");
+console.time("fast"); fastFib(35); console.timeEnd("fast");
+
+// DEBOUNCE — delay execution until stopped calling
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+const search = debounce(q => console.log("Searching:", q), 300);
+search("j"); search("ja"); search("jav"); search("javascript");
+// Only "javascript" runs after 300ms pause</textarea>
+          <div class="runner-footer">
+            <button class="btn-run" onclick="runCode('mem')">▶ Run</button>
+            <button class="btn-clear" onclick="clearOutput('mem')">Clear</button>
+          </div>
+          <div class="runner-output" id="output-mem">// Output appears here...</div>
+        </div>
+      </div>
+
+      <div class="card" style="background:rgba(247,223,30,0.04); border-color:rgba(247,223,30,0.2)">
+        <div class="card-title" style="color:var(--js)">🎉 You've Covered Everything!</div>
+        <div class="card-body">
+          <strong style="color:#fff">Beginner:</strong> Variables, Operators, Conditionals, Loops, Functions, Arrays, Objects<br><br>
+          <strong style="color:#fff">Intermediate:</strong> Scope, Closures, Higher-Order Functions, Prototype, Classes, DOM, Events<br><br>
+          <strong style="color:#fff">Advanced:</strong> Async/Await, Event Loop, Modules, Patterns, Memory, Performance<br><br>
+          <strong style="color:#fff">Deep Dive:</strong> How JS Engines work, JIT Compilation, Execution Contexts, Hoisting<br><br>
+          <span style="color:var(--muted2)">Keep practicing — every concept above has a live code runner. Go back and experiment!</span>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="nav-arrow-btn" onclick="goto('modules')">← Back</button>
+        <button class="nav-arrow-btn primary" onclick="goto('engine')">↑ Back to Start</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const sections = ['engine','compile','variables','operators','conditionals','loops','functions','arrays','objects','scope','hof','proto','dom','async','eventloop','modules','memory'];
+const titles = {
+  engine:'Engine & Execution', compile:'Compile vs Interpret',
+  variables:'Variables & Data Types', operators:'Operators',
+  conditionals:'Conditionals', loops:'Loops', functions:'Functions',
+  arrays:'Arrays', objects:'Objects', scope:'Scope & Closures',
+  hof:'Higher-Order Functions', proto:'Prototype & Classes',
+  dom:'DOM & Events', async:'Async / Promises', eventloop:'Event Loop',
+  modules:'Modules & Patterns', memory:'Memory & Performance'
+};
+
+function goto(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.includes(titles[id]?.split(' ')[0])) n.classList.add('active');
+  });
+  const idx = sections.indexOf(id);
+  document.getElementById('currentSection').textContent = titles[id];
+  document.getElementById('progressText').textContent = `${idx+1} / ${sections.length}`;
+  document.getElementById('progressFill').style.width = `${((idx+1)/sections.length)*100}%`;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Override console for the runners
+function runCode(id) {
+  const code = document.getElementById('editor-' + id).value;
+  const out = document.getElementById('output-' + id);
+  const lines = [];
+
+  const origLog = console.log;
+  const origError = console.error;
+  const origWarn = console.warn;
+  const origTime = console.time;
+  const origTimeEnd = console.timeEnd;
+  const timers = {};
+
+  console.log = (...args) => {
+    lines.push({ type:'ok', text: args.map(a => {
+      if (typeof a === 'object' && a !== null) {
+        try { return JSON.stringify(a, null, 0); } catch { return String(a); }
+      }
+      return String(a);
+    }).join(' ') });
+  };
+  console.error = (...args) => lines.push({ type:'err', text: args.map(String).join(' ') });
+  console.warn = (...args) => lines.push({ type:'warn', text: args.map(String).join(' ') });
+  console.time = (label) => { timers[label] = performance.now(); };
+  console.timeEnd = (label) => {
+    const elapsed = (performance.now() - (timers[label] || 0)).toFixed(3);
+    lines.push({ type:'info', text: `${label}: ${elapsed}ms` });
+  };
+
+  try {
+    new Function(code)();
+  } catch(e) {
+    lines.push({ type:'err', text: '⚠ ' + e.message });
+  }
+
+  console.log = origLog;
+  console.error = origError;
+  console.warn = origWarn;
+  console.time = origTime;
+  console.timeEnd = origTimeEnd;
+
+  if (lines.length === 0) {
+    out.innerHTML = '<span style="color:var(--muted)">// No output</span>';
+    return;
+  }
+
+  out.innerHTML = lines.map(l => {
+    const cls = l.type === 'ok' ? 'output-ok' : l.type === 'err' ? 'output-err' : l.type === 'warn' ? 'output-warn' : 'output-info';
+    return `<div class="output-line ${cls}">${escapeHtml(l.text)}</div>`;
+  }).join('');
+}
+
+function clearOutput(id) {
+  document.getElementById('output-' + id).innerHTML = '<span style="color:var(--muted)">// Output cleared</span>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
