@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next.js 16 — Zero to Advanced</title>
+<meta name="description" content="Complete Next.js 16.1.6 guide from beginner to advanced with interview prep. Covers App Router, Server Components, Turbopack, React Compiler and more.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Fraunces:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080d;--s1:#0d0e16;--s2:#111220;--border:#1d1e30;--blue:#3b82f6;--blue2:#60a5fa;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;--orange:#f97316;--purple:#a78bfa;--text:#dde1f5;--muted:#3f4166;--muted2:#6b6f9a;--white:#f0f2ff}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(59,130,246,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 35% at 80% 80%,rgba(96,165,250,.05) 0%,transparent 55%);pointer-events:none;z-index:0}
+.shell{display:flex;min-height:100vh}
+aside{width:280px;background:var(--s1);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+aside::-webkit-scrollbar{width:3px}aside::-webkit-scrollbar-thumb{background:var(--border)}
+.side-top{padding:18px 20px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--s1);z-index:2}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:linear-gradient(135deg,#000,#3b82f6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;font-family:'Fraunces',serif;flex-shrink:0}
+.brand-name{font-family:'Fraunces',serif;font-size:15px;font-weight:800;color:var(--white);line-height:1.1}
+.brand-sub{font-size:9px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+.nav-section{padding:12px 0 4px}
+.nav-section-hd{font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);padding:0 20px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.nav-section-hd::after{content:'';flex:1;height:1px;background:var(--border)}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 20px;cursor:pointer;font-size:11.5px;color:var(--muted2);transition:all .15s;border-left:2px solid transparent}
+.ni:hover{color:var(--text);background:rgba(255,255,255,.02)}.ni.on{color:var(--blue2);border-left-color:var(--blue2);background:rgba(59,130,246,.06)}
+.ni-n{font-size:9px;color:var(--muted);background:var(--s2);padding:1px 6px;border-radius:3px;flex-shrink:0}
+.main{margin-left:280px;flex:1;position:relative;z-index:1}
+.topbar{background:rgba(13,14,22,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:50px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-path{font-size:10.5px;color:var(--muted2)}.tb-path em{color:var(--blue2);font-style:normal}
+.tb-badge{font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.bg-found{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.bg-inter{background:rgba(59,130,246,.1);color:var(--blue2);border:1px solid rgba(59,130,246,.2)}
+.bg-adv{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.bg-new16{background:rgba(234,179,8,.1);color:var(--yellow);border:1px solid rgba(234,179,8,.2)}
+.bg-int{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.tb-right{display:flex;align-items:center;gap:12px}
+.prog-txt{font-size:10px;color:var(--muted2)}
+.prog-bar{width:140px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3b82f6,var(--blue2));border-radius:2px;transition:width .4s}
+.content{max-width:920px;margin:0 auto;padding:40px 32px 120px}
+.sec{display:none}.sec.on{display:block;animation:rise .28s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sec-eye{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--blue2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-eye::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(59,130,246,.3),transparent)}
+.sec-title{font-family:'Fraunces',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--white);line-height:1.1;margin-bottom:10px}
+.sec-desc{font-size:12.5px;color:var(--muted2);line-height:1.8;font-weight:300;max-width:640px;margin-bottom:32px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.35),transparent)}
+.card-t{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif}
+.card-b{font-size:12px;color:#8890bb;line-height:1.8;font-weight:300}
+.code-hd{background:var(--s2);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted2)}
+.file-tag{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:var(--blue2);font-size:10px;padding:2px 8px;border-radius:4px}
+pre{background:#040508;border:1px solid var(--border);border-radius:10px;padding:18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.9}
+.code-hd+pre{border-top:none;border-radius:0 0 10px 10px}
+.kw{color:#c792ea}.str{color:#c3e88d}.num{color:#f78c6c}.fn{color:#82aaff}.cmt{color:#2e3058;font-style:italic}.var{color:#89ddff}.cls{color:#ffcb6b}.prop{color:#f07178}.tag{color:#89ddff}
+.runner{background:var(--s2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:16px 0}
+.runner-hd{background:var(--s1);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%}.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.runner-fn{font-size:10px;color:var(--muted2);margin-left:4px}
+.runner-ed{width:100%;min-height:110px;background:#020306;border:none;outline:none;color:#c3e88d;font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:14px;resize:vertical;line-height:1.85}
+.runner-ft{padding:9px 14px;display:flex;gap:8px;border-top:1px solid var(--border);background:var(--s1);align-items:center}
+.btn-run{background:var(--blue2);color:#000;border:none;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;padding:6px 18px;border-radius:6px;cursor:pointer;transition:all .2s}
+.btn-run:hover{opacity:.85;transform:translateY(-1px)}
+.btn-clr{background:transparent;color:var(--muted2);border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .2s}
+.btn-clr:hover{color:var(--text);border-color:#333}
+.runner-out{background:#020204;min-height:48px;padding:12px 14px;font-size:11px;color:var(--muted2);border-top:1px solid var(--border);white-space:pre-wrap;line-height:1.7}
+.ok{color:#22c55e}.err{color:#ef4444}.warn{color:#eab308}.inf{color:#06b6d4}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.mini{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.mini-t{font-size:11px;font-weight:700;margin-bottom:6px;font-family:'Fraunces',serif}
+.mini-b{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+.note{background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.15);border-radius:8px;padding:14px 18px;font-size:12px;color:#c49800;line-height:1.7;margin:14px 0}
+.tip{background:rgba(6,182,212,.05);border:1px solid rgba(6,182,212,.15);border-radius:8px;padding:14px 18px;font-size:12px;color:#0891b2;line-height:1.7;margin:14px 0}
+.danger{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);border-radius:8px;padding:14px 18px;font-size:12px;color:#dc2626;line-height:1.7;margin:14px 0}
+.hl{background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.15);border-radius:8px;padding:14px 18px;font-size:12px;color:#4a90d9;line-height:1.7;margin:14px 0}
+.iq{background:rgba(234,179,8,.04);border:1px solid rgba(234,179,8,.15);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.iq-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;font-weight:700}
+.iq-q{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:10px;font-family:'Fraunces',serif}
+.iq-a{font-size:12px;color:#8890bb;line-height:1.8;font-weight:300}
+.iq-a code{color:var(--blue2);background:rgba(59,130,246,.1);padding:1px 6px;border-radius:3px;font-size:11px}
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.do-c{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:10px;padding:16px}
+.dn-c{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:16px}
+.do-c .dt{color:var(--green);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.dn-c .dt{color:var(--red);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.do-c pre,.dn-c pre{background:transparent;border:none;padding:0;font-size:11px;line-height:1.85}
+.flow{display:flex;flex-direction:column;gap:0;margin:16px 0}
+.fl-step{display:flex;gap:12px}
+.fl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:40px}
+.fl-c{width:40px;height:40px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;z-index:1}
+.fl-line{width:2px;flex:1;min-height:16px;background:var(--border);margin:3px 0}
+.fl-body{padding:8px 0 22px 0;flex:1}
+.fl-body h4{font-size:12.5px;font-weight:700;margin-bottom:4px;font-family:'Fraunces',serif}
+.fl-body p{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+.flow-h{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:16px 0}
+.fb{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:11px;text-align:center;flex-shrink:0}
+.fa{color:var(--muted);font-size:14px;padding:0 6px;flex-shrink:0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
+th{background:var(--s2);padding:10px 14px;text-align:left;color:var(--blue2);font-size:11px;letter-spacing:.5px;font-weight:600;font-family:'Fraunces',serif}
+td{padding:9px 14px;border-top:1px solid var(--border);color:#8890bb}
+tr:hover td{background:rgba(255,255,255,.01)}
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.chk li{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#8890bb;line-height:1.6}
+.chk li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+.chk li.warn::before{content:'⚠';color:var(--yellow)}.chk li.bad::before{content:'✗';color:var(--red)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pro{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:10px;padding:16px}
+.con{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:16px}
+.pc-hd{font-size:11px;font-weight:700;margin-bottom:10px;font-family:'Fraunces',serif}
+.pro .pc-hd{color:var(--green)}.con .pc-hd{color:var(--red)}
+.pc-item{font-size:11.5px;color:#8890bb;margin-bottom:6px;padding-left:14px;position:relative;line-height:1.5}
+.pc-item::before{content:'•';position:absolute;left:0}
+.pro .pc-item::before{color:var(--green)}.con .pc-item::before{color:var(--red)}
+.navrow{display:flex;gap:10px;margin-top:36px;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.btn-back{background:var(--s1);border:1px solid var(--border);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 18px;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn-back:hover{border-color:var(--blue2);color:var(--blue2)}
+.btn-next{background:var(--blue2);color:#000;border:none;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn-next:hover{opacity:.88}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--blue2);margin:2px}
+.new-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.3);color:var(--yellow);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-left:6px}
+.arch{background:#020306;border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;line-height:2}
+.arch .layer{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:10px 16px;margin:5px 0;display:flex;align-items:center;gap:12px}
+.arch .l-lbl{color:var(--muted2);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;width:100px;flex-shrink:0}
+.arch .l-items{display:flex;gap:8px;flex-wrap:wrap}
+.arch .chip{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--blue2);padding:2px 10px;border-radius:4px;font-size:10.5px}
+.arch .chip.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.2);color:var(--green)}
+.arch .chip.y{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.2);color:var(--yellow)}
+.arch .chip.r{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.2);color:var(--red)}
+.arch .chip.p{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.2);color:var(--purple)}
+.arch-arrow{text-align:center;color:var(--muted);font-size:18px;margin:2px 0}
+@media(max-width:760px){.g2,.g3,.g4,.dd,.pc{grid-template-columns:1fr}.main{margin-left:0}aside{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="side-top">
+    <div class="brand">
+      <div class="brand-icon">N</div>
+      <div>
+        <div class="brand-name">Next.js Mastery</div>
+        <div class="brand-sub">v16.1.6 · Zero &#8594; Interview Ready</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Foundation</div>
+    <div class="ni on" onclick="go('intro')"><span class="ni-n">01</span> What is Next.js 16</div>
+    <div class="ni" onclick="go('setup')"><span class="ni-n">02</span> Installation &amp; Setup</div>
+    <div class="ni" onclick="go('structure')"><span class="ni-n">03</span> File &amp; Folder Structure</div>
+    <div class="ni" onclick="go('pages')"><span class="ni-n">04</span> Pages, Layouts &amp; Templates</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Core Concepts</div>
+    <div class="ni" onclick="go('routing')"><span class="ni-n">05</span> Routing &amp; Navigation</div>
+    <div class="ni" onclick="go('rsc')"><span class="ni-n">06</span> Server vs Client Components</div>
+    <div class="ni" onclick="go('datafetch')"><span class="ni-n">07</span> Data Fetching Patterns</div>
+    <div class="ni" onclick="go('actions')"><span class="ni-n">08</span> Server Actions</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Intermediate</div>
+    <div class="ni" onclick="go('apiroutes')"><span class="ni-n">09</span> API Route Handlers</div>
+    <div class="ni" onclick="go('middleware')"><span class="ni-n">10</span> Middleware</div>
+    <div class="ni" onclick="go('caching')"><span class="ni-n">11</span> Caching &amp; Revalidation</div>
+    <div class="ni" onclick="go('auth')"><span class="ni-n">12</span> Authentication Patterns</div>
+    <div class="ni" onclick="go('meta')"><span class="ni-n">13</span> Metadata &amp; SEO</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Next.js 16 New &#10022;</div>
+    <div class="ni" onclick="go('next16')"><span class="ni-n">14</span> Next.js 16 Overview</div>
+    <div class="ni" onclick="go('turbopack')"><span class="ni-n">15</span> Turbopack (Default)</div>
+    <div class="ni" onclick="go('compiler')"><span class="ni-n">16</span> React Compiler Built-in</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Advanced</div>
+    <div class="ni" onclick="go('perf')"><span class="ni-n">17</span> Performance &amp; Images</div>
+    <div class="ni" onclick="go('deploy')"><span class="ni-n">18</span> Deployment &amp; Vercel</div>
+    <div class="ni" onclick="go('testing')"><span class="ni-n">19</span> Testing</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-hd">Interview Prep</div>
+    <div class="ni" onclick="go('int1')"><span class="ni-n">20</span> Interview Q&amp;A &#8212; Core</div>
+    <div class="ni" onclick="go('int2')"><span class="ni-n">21</span> Interview Q&amp;A &#8212; Advanced</div>
+    <div class="ni" onclick="go('cheat')"><span class="ni-n">22</span> Cheat Sheet</div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-path">nextjs / <em id="curSec">intro</em></div>
+      <div class="tb-badge bg-found" id="curBadge">Foundation</div>
+    </div>
+    <div class="tb-right">
+      <div class="prog-txt" id="progTxt">1 / 22</div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:4%"></div></div>
+    </div>
+  </div>
+  <div class="content">
+<!-- SECTIONS_PLACEHOLDER -->
+  </div>
+</div>
+</div>
+<script>
+const sections=['intro','setup','structure','pages','routing','rsc','datafetch','actions','apiroutes','middleware','caching','auth','meta','next16','turbopack','compiler','perf','deploy','testing','int1','int2','cheat'];
+const badges={intro:'bg-found',setup:'bg-found',structure:'bg-found',pages:'bg-found',routing:'bg-inter',rsc:'bg-inter',datafetch:'bg-inter',actions:'bg-inter',apiroutes:'bg-inter',middleware:'bg-inter',caching:'bg-inter',auth:'bg-inter',meta:'bg-inter',next16:'bg-new16',turbopack:'bg-new16',compiler:'bg-new16',perf:'bg-adv',deploy:'bg-adv',testing:'bg-adv',int1:'bg-int',int2:'bg-int',cheat:'bg-int'};
+const labels={intro:'Foundation',setup:'Foundation',structure:'Foundation',pages:'Foundation',routing:'Core',rsc:'Core',datafetch:'Core',actions:'Core',apiroutes:'Intermediate',middleware:'Intermediate',caching:'Intermediate',auth:'Intermediate',meta:'Intermediate',next16:'Next.js 16 New',turbopack:'Next.js 16 New',compiler:'Next.js 16 New',perf:'Advanced',deploy:'Advanced',testing:'Advanced',int1:'Interview Prep',int2:'Interview Prep',cheat:'Interview Prep'};
+let cur='intro';
+function go(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const el=document.getElementById('s-'+id);
+  if(el)el.classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')===`go('${id}')`)n.classList.add('on');});
+  document.getElementById('curSec').textContent=id;
+  const b=document.getElementById('curBadge');
+  b.className='tb-badge '+(badges[id]||'bg-found');
+  b.textContent=labels[id]||'';
+  const idx=sections.indexOf(id);
+  document.getElementById('progTxt').textContent=(idx+1)+' / '+sections.length;
+  document.getElementById('progFill').style.width=((idx+1)/sections.length*100)+'%';
+  window.scrollTo(0,0);
+  cur=id;
+}
+function run(id){
+  const code=document.getElementById('ed-'+id).value;
+  const out=document.getElementById('out-'+id);
+  const logs=[];
+  const c={log:(...a)=>logs.push(a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):String(x)).join(' ')),error:(...a)=>logs.push('ERR: '+a.join(' ')),warn:(...a)=>logs.push('WARN: '+a.join(' '))};
+  try{new Function('console',code)(c);out.innerHTML=logs.map(l=>`<span class="ok">${l.replace(/</g,'&lt;')}</span>`).join('\n')||'<span class="inf">// No output</span>';}
+  catch(e){out.innerHTML=`<span class="err">${e.message.replace(/</g,'&lt;')}</span>`;}
+}
+function clr(id){document.getElementById('out-'+id).innerHTML='<span class="inf">// Output cleared</span>';}
+</script>
+</body>
+</html>

@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js Mastery — Zero to Advanced</title>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060708;--s1:#0b0d10;--s2:#0f1215;--s3:#141820;--border:#1a1e26;
+  --node:#68a063;--node2:#84c17d;--express:#f5a623;--green:#22d3ee;
+  --red:#ff6b6b;--yellow:#ffd166;--purple:#c084fc;--pink:#f472b6;
+  --orange:#fb923c;--blue:#60a5fa;--teal:#2dd4bf;
+  --text:#d4dae8;--muted:#2e3545;--muted2:#5a6478;--white:#e8eef8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Roboto Mono',monospace;overflow-x:hidden;min-height:100vh}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 55% 40% at 15% 25%,rgba(104,160,99,.07) 0%,transparent 60%),
+    radial-gradient(ellipse 45% 35% at 85% 75%,rgba(245,166,35,.05) 0%,transparent 55%);
+}
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+aside{
+  width:275px;background:var(--s1);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;
+}
+aside::-webkit-scrollbar{width:3px}
+aside::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.side-hd{
+  padding:16px 18px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--s1);z-index:2;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-ico{
+  width:36px;height:36px;background:var(--node);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;
+  color:#000;font-family:'Oxanium',sans-serif;flex-shrink:0;
+}
+.brand-nm{font-family:'Oxanium',sans-serif;font-size:15px;font-weight:800;color:var(--white)}
+.brand-sub{font-size:9px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+
+.ng{padding:10px 0 4px}
+.ng-lbl{
+  font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);padding:0 18px;margin-bottom:3px;
+  display:flex;align-items:center;gap:6px;
+}
+.ng-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.ni{
+  display:flex;align-items:center;gap:8px;padding:6px 18px;
+  cursor:pointer;font-size:11px;color:var(--muted2);
+  transition:all .14s;border-left:2px solid transparent;
+}
+.ni:hover{color:var(--text);background:rgba(255,255,255,.02)}
+.ni.on{color:var(--node2);border-left-color:var(--node2);background:rgba(104,160,99,.06);font-weight:500}
+.nn{font-size:9px;color:var(--muted);background:var(--s2);padding:1px 6px;border-radius:3px;flex-shrink:0}
+
+/* ── MAIN ── */
+.main{margin-left:275px;flex:1;position:relative;z-index:1}
+.topbar{
+  background:rgba(11,13,16,.93);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);height:50px;padding:0 30px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:99;
+}
+.tb-l{display:flex;align-items:center;gap:10px}
+.tb-path{font-size:10px;color:var(--muted2)}
+.tb-path em{color:var(--node2);font-style:normal}
+.badge{font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.b-core{background:rgba(104,160,99,.1);color:var(--node2);border:1px solid rgba(104,160,99,.2)}
+.b-express{background:rgba(245,166,35,.1);color:var(--express);border:1px solid rgba(245,166,35,.2)}
+.b-adv{background:rgba(192,132,252,.1);color:var(--purple);border:1px solid rgba(192,132,252,.2)}
+.b-int{background:rgba(255,209,102,.1);color:var(--yellow);border:1px solid rgba(255,209,102,.2)}
+.b-deep{background:rgba(34,211,238,.1);color:var(--green);border:1px solid rgba(34,211,238,.2)}
+.tb-r{display:flex;align-items:center;gap:12px}
+.pt{font-size:10px;color:var(--muted2)}
+.pb{width:150px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--node),var(--express));border-radius:2px;transition:width .4s}
+
+.content{max-width:940px;margin:0 auto;padding:38px 30px 120px}
+.sec{display:none}
+.sec.on{display:block;animation:up .28s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.eye{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--node2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.eye::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(104,160,99,.3),transparent)}
+.stitle{font-family:'Oxanium',sans-serif;font-size:clamp(1.9rem,4vw,2.9rem);font-weight:800;color:var(--white);line-height:1.1;margin-bottom:10px}
+.sdesc{font-size:12.5px;color:var(--muted2);line-height:1.8;font-weight:300;max-width:660px;margin-bottom:30px}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(104,160,99,.3),transparent)}
+.ct{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-family:'Oxanium',sans-serif}
+.cb{font-size:12px;color:#6b7a94;line-height:1.85;font-weight:300}
+
+/* ── CODE ── */
+.chd{background:var(--s2);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted2)}
+.ftag{background:rgba(104,160,99,.08);border:1px solid rgba(104,160,99,.2);color:var(--node2);font-size:10px;padding:2px 8px;border-radius:4px}
+.etag{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);color:var(--express);font-size:10px;padding:2px 8px;border-radius:4px}
+pre{background:#030407;border:1px solid var(--border);border-radius:10px;padding:18px;overflow-x:auto;font-family:'Roboto Mono',monospace;font-size:12px;line-height:1.9}
+.chd+pre{border-top:none;border-radius:0 0 10px 10px}
+
+.kw{color:#c792ea}.str{color:#c3e88d}.num{color:#f78c6c}
+.fn{color:#82aaff}.cmt{color:#2a3048;font-style:italic}
+.var{color:#89ddff}.cls{color:var(--yellow)}.prop{color:#ffcb6b}
+.bool{color:#f78c6c}.node{color:var(--node2)}.exp{color:var(--express)}
+
+/* ── RUNNER ── */
+.runner{background:var(--s2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:16px 0}
+.rhd{background:var(--s1);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.rfn{font-size:10px;color:var(--muted2);margin-left:4px}
+.red{width:100%;min-height:100px;background:#020305;border:none;outline:none;color:#c3e88d;font-family:'Roboto Mono',monospace;font-size:12px;padding:14px;resize:vertical;line-height:1.85}
+.rft{padding:9px 14px;display:flex;gap:8px;border-top:1px solid var(--border);background:var(--s1);align-items:center}
+.brun{background:var(--node2);color:#000;border:none;font-family:'Roboto Mono',monospace;font-size:11px;font-weight:700;padding:6px 18px;border-radius:6px;cursor:pointer;transition:all .2s}
+.brun:hover{opacity:.85;transform:translateY(-1px)}
+.bclr{background:transparent;color:var(--muted2);border:1px solid var(--border);font-family:'Roboto Mono',monospace;font-size:11px;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .2s}
+.bclr:hover{color:var(--text)}
+.rout{background:#020204;min-height:48px;padding:12px 14px;font-size:11px;color:var(--muted2);border-top:1px solid var(--border);white-space:pre-wrap;line-height:1.7}
+.ok{color:#22c55e}.err{color:#ff6b6b}.warn{color:var(--yellow)}.inf{color:var(--green)}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}.main{margin-left:0}aside{transform:translateX(-100%)}}
+.mini{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.mt{font-size:11px;font-weight:700;margin-bottom:5px;letter-spacing:.3px;font-family:'Oxanium',sans-serif}
+.mb{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+
+.note{background:rgba(255,209,102,.05);border:1px solid rgba(255,209,102,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#c49500;line-height:1.7;margin:13px 0}
+.tip{background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#0891b2;line-height:1.7;margin:13px 0}
+.danger{background:rgba(255,107,107,.05);border:1px solid rgba(255,107,107,.15);border-radius:8px;padding:13px 17px;font-size:12px;color:#dc2626;line-height:1.7;margin:13px 0}
+
+/* flow */
+.flw{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.fls{display:flex;gap:12px}
+.fll{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:38px}
+.flc{width:38px;height:38px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;z-index:1;font-family:'Oxanium',sans-serif}
+.flv{width:2px;flex:1;min-height:14px;background:var(--border);margin:3px 0}
+.flb{padding:7px 0 20px;flex:1}
+.flb h4{font-size:12.5px;font-weight:700;margin-bottom:4px;font-family:'Oxanium',sans-serif}
+.flb p{font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300}
+.flb p code{color:var(--node2);font-size:11px}
+
+.fh{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:14px 0}
+.fb{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:7px 13px;font-size:11px;text-align:center;flex-shrink:0}
+.fa{color:var(--muted);font-size:14px;padding:0 5px;flex-shrink:0}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
+th{background:var(--s2);padding:10px 14px;text-align:left;color:var(--node2);font-size:11px;letter-spacing:.5px;font-weight:600;font-family:'Oxanium',sans-serif}
+td{padding:9px 14px;border-top:1px solid var(--border);color:#6b7a94}
+tr:hover td{background:rgba(255,255,255,.01)}
+
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.chk li{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#6b7a94;line-height:1.6}
+.chk li::before{content:'✓';color:var(--node2);font-weight:700;flex-shrink:0;margin-top:1px}
+.chk li.w::before{content:'⚠';color:var(--yellow)}
+.chk li.x::before{content:'✗';color:var(--red)}
+
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.do{background:rgba(104,160,99,.04);border:1px solid rgba(104,160,99,.15);border-radius:10px;padding:15px}
+.dn{background:rgba(255,107,107,.04);border:1px solid rgba(255,107,107,.15);border-radius:10px;padding:15px}
+.do .dtt{color:var(--node2);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.dn .dtt{color:var(--red);font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.do pre,.dn pre{background:transparent;border:none;padding:0;font-size:11px;line-height:1.85}
+
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pro{background:rgba(104,160,99,.04);border:1px solid rgba(104,160,99,.15);border-radius:10px;padding:15px}
+.con{background:rgba(255,107,107,.04);border:1px solid rgba(255,107,107,.15);border-radius:10px;padding:15px}
+.pct{font-size:11px;font-weight:700;margin-bottom:9px;font-family:'Oxanium',sans-serif}
+.pro .pct{color:var(--node2)}.con .pct{color:var(--red)}
+.pci{font-size:11.5px;color:#6b7a94;margin-bottom:5px;padding-left:13px;position:relative;line-height:1.5}
+.pci::before{content:'•';position:absolute;left:0}
+.pro .pci::before{color:var(--node2)}.con .pci::before{color:var(--red)}
+
+.iq{background:rgba(255,209,102,.04);border:1px solid rgba(255,209,102,.15);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.iql{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;font-weight:700}
+.iqq{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:10px;font-family:'Oxanium',sans-serif}
+.iqa{font-size:12px;color:#6b7a94;line-height:1.8;font-weight:300}
+.iqa code{color:var(--node2);background:rgba(104,160,99,.1);padding:1px 6px;border-radius:3px;font-size:11px}
+
+.arch{background:#030407;border:1px solid var(--border);border-radius:12px;padding:22px;margin:14px 0}
+.alayer{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:10px 15px;margin:5px 0;display:flex;align-items:center;gap:12px}
+.albl{color:var(--muted2);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;width:110px;flex-shrink:0}
+.aitems{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:rgba(104,160,99,.1);border:1px solid rgba(104,160,99,.2);color:var(--node2);padding:2px 10px;border-radius:4px;font-size:10.5px}
+.chip.e{background:rgba(245,166,35,.1);border-color:rgba(245,166,35,.2);color:var(--express)}
+.chip.b{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.2);color:var(--blue)}
+.chip.p{background:rgba(192,132,252,.1);border-color:rgba(192,132,252,.2);color:var(--purple)}
+.chip.t{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.2);color:var(--teal)}
+.chip.r{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.2);color:var(--red)}
+.chip.y{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.2);color:var(--yellow)}
+.aarr{text-align:center;color:var(--muted);font-size:16px;margin:2px 0}
+
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(104,160,99,.1);border:1px solid rgba(104,160,99,.2);color:var(--node2);margin:2px}
+
+.navrow{display:flex;gap:10px;margin-top:34px;padding-top:22px;border-top:1px solid var(--border);flex-wrap:wrap}
+.bnav{background:var(--s1);border:1px solid var(--border);color:var(--muted2);font-family:'Roboto Mono',monospace;font-size:11px;padding:8px 17px;border-radius:8px;cursor:pointer;transition:all .2s}
+.bnav:hover{border-color:var(--node2);color:var(--node2)}
+.bpri{background:var(--node2);color:#000;border:none;font-family:'Roboto Mono',monospace;font-size:11px;font-weight:700;padding:8px 20px;border-radius:8px;cursor:pointer;transition:all .2s}
+.bpri:hover{opacity:.88}
+
+/* Cheat sheet specific */
+.cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:760px){.cheat-grid{grid-template-columns:1fr}}
+.cheat-box{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.cheat-box h4{font-family:'Oxanium',sans-serif;font-size:11px;font-weight:700;color:var(--node2);letter-spacing:1px;margin-bottom:9px;text-transform:uppercase}
+.cheat-box pre{background:transparent;border:none;padding:0;font-size:11px;line-height:1.85}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<aside>
+  <div class="side-hd">
+    <div class="brand">
+      <div class="brand-ico">N</div>
+      <div>
+        <div class="brand-nm">Node.js Mastery</div>
+        <div class="brand-sub">Zero → Interview Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Core Node.js</div>
+    <div class="ni on" onclick="go('what')"><span class="nn">01</span> What is Node.js</div>
+    <div class="ni" onclick="go('howorks')"><span class="nn">02</span> How Node Works Under Hood</div>
+    <div class="ni" onclick="go('eventloop')"><span class="nn">03</span> Event Loop Deep Dive</div>
+    <div class="ni" onclick="go('eventemitter')"><span class="nn">04</span> EventEmitter</div>
+    <div class="ni" onclick="go('streams')"><span class="nn">05</span> Streams &amp; Buffers</div>
+    <div class="ni" onclick="go('modules')"><span class="nn">06</span> Module System (CJS / ESM)</div>
+    <div class="ni" onclick="go('fs')"><span class="nn">07</span> File System &amp; Path</div>
+    <div class="ni" onclick="go('async')"><span class="nn">08</span> Async Patterns in Node</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Workers &amp; Concurrency</div>
+    <div class="ni" onclick="go('workers')"><span class="nn">09</span> Worker Threads</div>
+    <div class="ni" onclick="go('cluster')"><span class="nn">10</span> Cluster &amp; child_process</div>
+    <div class="ni" onclick="go('perf')"><span class="nn">11</span> Performance &amp; Profiling</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Express Deep Dive</div>
+    <div class="ni" onclick="go('expwhat')"><span class="nn">12</span> What is Express &amp; Why</div>
+    <div class="ni" onclick="go('exphood')"><span class="nn">13</span> Express Under the Hood</div>
+    <div class="ni" onclick="go('middleware')"><span class="nn">14</span> Middleware System</div>
+    <div class="ni" onclick="go('routing')"><span class="nn">15</span> Routing &amp; Controllers</div>
+    <div class="ni" onclick="go('error')"><span class="nn">16</span> Error Handling</div>
+    <div class="ni" onclick="go('security')"><span class="nn">17</span> Security Best Practices</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Architecture</div>
+    <div class="ni" onclick="go('architecture')"><span class="nn">18</span> Production Architecture</div>
+    <div class="ni" onclick="go('libs')"><span class="nn">19</span> Essential Libraries</div>
+  </div>
+
+  <div class="ng">
+    <div class="ng-lbl">Interview Prep</div>
+    <div class="ni" onclick="go('int1')"><span class="nn">20</span> Interview Q&amp;A — Core</div>
+    <div class="ni" onclick="go('int2')"><span class="nn">21</span> Interview Q&amp;A — Advanced</div>
+    <div class="ni" onclick="go('cheat')"><span class="nn">22</span> Cheat Sheet</div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-path">nodejs / <em id="csec">what</em></div>
+      <div class="badge b-core" id="cbadge">Core</div>
+    </div>
+    <div class="tb-r">
+      <div class="pt" id="ptxt">1 / 22</div>
+      <div class="pb"><div class="pf" id="pfill" style="width:4%"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ═══ 01 WHAT IS NODE ═══ -->
+<div id="s-what" class="sec on">
+  <div class="eye">01 · Core Node.js</div>
+  <div class="stitle">What is Node.js?</div>
+  <div class="sdesc">Node.js is a JavaScript runtime built on Chrome's V8 engine. It lets you run JavaScript outside the browser — on servers, CLIs, scripts, and more.</div>
+
+  <div class="card">
+    <div class="ct">🟢 The One-Line Definition</div>
+    <div class="cb">Node.js = <strong style="color:#fff">V8 engine</strong> + <strong style="color:var(--express)">libuv</strong> + <strong style="color:var(--blue)">built-in modules</strong> + <strong style="color:var(--purple)">npm ecosystem</strong>. It is NOT a language — it's a <em>runtime environment</em> that executes JavaScript outside browsers.</div>
+    <div class="note" style="margin-top:12px">🏭 <strong>Analogy:</strong> V8 is the engine of a car. Node.js is the entire car — it adds wheels (libuv for I/O), a dashboard (built-in modules), and a GPS (npm). You drive JavaScript wherever you want to go.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📅 Brief History &amp; Why It Matters</div>
+    <table>
+      <tr><th>Year</th><th>Event</th><th>Significance</th></tr>
+      <tr><td>2009</td><td>Ryan Dahl creates Node.js</td><td>JavaScript on the server for the first time (practical)</td></tr>
+      <tr><td>2010</td><td>npm released</td><td>Package ecosystem that changed software distribution</td></tr>
+      <tr><td>2015</td><td>Node.js Foundation formed</td><td>Corporate backing, stability, LTS releases</td></tr>
+      <tr><td>2018</td><td>N-API stable</td><td>Native addons no longer break on Node updates</td></tr>
+      <tr><td>2020</td><td>Node 14 — ESM support</td><td>Native ES modules, modern JS everywhere</td></tr>
+      <tr><td>2023</td><td>Node 20 LTS — permission model</td><td>Built-in security policies, stable test runner</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚡ Node's Key Characteristics</div>
+    <div class="g2">
+      <div class="mini"><div class="mt" style="color:var(--node2)">Single-Threaded</div><div class="mb">One main thread for JS execution. No shared memory issues. Managed concurrency via event loop.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--node2)">Non-Blocking I/O</div><div class="mb">File reads, DB queries, network calls don't block. Node delegates to OS and continues other work.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Event-Driven</div><div class="mb">All async I/O uses events. When done, callback fires. This is the entire programming model.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Fast Startup</div><div class="mb">V8 JIT compilation. Cold starts in milliseconds. Perfect for serverless, CLIs, microservices.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--blue)">NPM Ecosystem</div><div class="mb">2M+ packages. Largest software registry in the world. Everything imaginable already exists.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--purple)">Same Language</div><div class="mb">JavaScript everywhere: frontend + backend + scripts. Shared types, utils, logic between client &amp; server.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">✅ When to Use Node / When Not To</div>
+    <div class="pc">
+      <div class="pro">
+        <div class="pct">✅ Great For</div>
+        <div class="pci">REST APIs &amp; GraphQL servers</div>
+        <div class="pci">Real-time apps (chat, live data, WebSockets)</div>
+        <div class="pci">Microservices &amp; serverless functions</div>
+        <div class="pci">CLI tools &amp; build scripts</div>
+        <div class="pci">BFF (Backend for Frontend)</div>
+        <div class="pci">Streaming data (video, logs)</div>
+        <div class="pci">I/O heavy workloads</div>
+      </div>
+      <div class="con">
+        <div class="pct">❌ Avoid For</div>
+        <div class="pci">CPU-intensive tasks (video encoding, ML)</div>
+        <div class="pci">Heavy computation (use Worker Threads)</div>
+        <div class="pci">Apps needing true parallelism by default</div>
+        <div class="pci">Legacy enterprise systems (Java/C# ecosystems)</div>
+        <div class="pci">Blocking synchronous workflows</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bpri" onclick="go('howorks')">Next: How Node Works Under Hood →</button></div>
+</div>
+
+<!-- ═══ 02 HOW NODE WORKS ═══ -->
+<div id="s-howorks" class="sec">
+  <div class="eye">02 · Core Node.js</div>
+  <div class="stitle">How Node Works Under the Hood</div>
+  <div class="sdesc">The architecture that makes Node possible — V8, libuv, the event loop, and how they all fit together.</div>
+
+  <div class="card">
+    <div class="ct">🏗️ Node.js Architecture Stack</div>
+    <div class="arch">
+      <div class="alayer"><div class="albl">Your Code</div><div class="aitems"><div class="chip">app.js</div><div class="chip">modules</div><div class="chip">npm packages</div></div></div>
+      <div class="aarr">↕</div>
+      <div class="alayer"><div class="albl">Node.js APIs</div><div class="aitems"><div class="chip">fs</div><div class="chip">http</div><div class="chip">net</div><div class="chip">path</div><div class="chip">crypto</div><div class="chip">events</div><div class="chip">stream</div></div></div>
+      <div class="aarr">↕</div>
+      <div class="alayer"><div class="albl">Node Bindings</div><div class="aitems"><div class="chip b">V8 (JS engine)</div><div class="chip e">libuv (async I/O)</div><div class="chip p">c-ares (DNS)</div><div class="chip t">OpenSSL (TLS)</div></div></div>
+      <div class="aarr">↕</div>
+      <div class="alayer"><div class="albl">V8 Layer</div><div class="aitems"><div class="chip">JIT Compiler</div><div class="chip">Garbage Collector</div><div class="chip">Heap</div><div class="chip">Call Stack</div></div></div>
+      <div class="aarr">↕</div>
+      <div class="alayer"><div class="albl">libuv Layer</div><div class="aitems"><div class="chip e">Event Loop</div><div class="chip e">Thread Pool</div><div class="chip e">OS Async I/O</div><div class="chip e">Network I/O</div></div></div>
+      <div class="aarr">↕</div>
+      <div class="alayer"><div class="albl">Operating System</div><div class="aitems"><div class="chip r">Linux (epoll)</div><div class="chip r">macOS (kqueue)</div><div class="chip r">Windows (IOCP)</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚙️ libuv — The Secret Weapon</div>
+    <div class="cb">libuv is a C library that abstracts OS-level async I/O. This is what makes Node non-blocking. It provides:</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini"><div class="mt" style="color:var(--express)">Event Loop</div><div class="mb">The heart of libuv. Manages timers, I/O callbacks, polling, and close callbacks in phases.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Thread Pool</div><div class="mb">4 threads by default (UV_THREADPOOL_SIZE=8 max). Used for file I/O, DNS, crypto — anything the OS can't do async.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Network I/O</div><div class="mb">TCP, UDP via OS async calls (epoll/kqueue/IOCP). Network I/O does NOT use the thread pool.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">File I/O</div><div class="mb">File operations DO use the thread pool (OS file I/O isn't truly async). fs.readFile blocks a thread.</div></div>
+    </div>
+    <div class="tip" style="margin-top:12px">💡 <strong>Key insight:</strong> Network I/O (HTTP requests, DB queries over network) is handled by the OS async — does NOT use thread pool. File I/O and crypto DO use the thread pool. This is why heavy file I/O can block other file operations.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔄 What Happens When Node Starts</div>
+    <div class="flw">
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--node2);color:var(--node2)">1</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--node2)">Initialize V8</h4><p>V8 engine starts. Creates heap memory, garbage collector, call stack.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--express);color:var(--express)">2</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--express)">Initialize libuv</h4><p>Event loop, thread pool (4 threads), OS I/O watchers all set up.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--blue);color:var(--blue)">3</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--blue)">Load built-in modules</h4><p><code>fs</code>, <code>http</code>, <code>net</code>, <code>path</code> etc. Compiled into the Node binary.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--purple);color:var(--purple)">4</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--purple)">Execute your script</h4><p>Your JS runs synchronously top to bottom. Registers callbacks, schedules timers, starts servers.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--teal);color:var(--teal)">5</div></div><div class="flb"><h4 style="color:var(--teal)">Event Loop takes over</h4><p>After sync code finishes, event loop starts spinning. Handles callbacks as I/O completes. Never blocks.</p></div></div>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('what')">← Back</button><button class="bpri" onclick="go('eventloop')">Next: Event Loop Deep Dive →</button></div>
+</div>
+
+<!-- ═══ 03 EVENT LOOP ═══ -->
+<div id="s-eventloop" class="sec">
+  <div class="eye">03 · Core Node.js</div>
+  <div class="stitle">Event Loop Deep Dive</div>
+  <div class="sdesc">The event loop is the most important concept in Node.js. Master this and you understand everything about Node's concurrency model.</div>
+
+  <div class="card">
+    <div class="ct">🔄 The 6 Phases of the Event Loop</div>
+    <div class="arch">
+      <div class="alayer" style="border-color:rgba(104,160,99,.3)"><div class="albl" style="color:var(--node2)">① Timers</div><div class="aitems"><div class="chip">setTimeout(cb, 0+)</div><div class="chip">setInterval(cb, N)</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer" style="border-color:rgba(96,165,250,.3)"><div class="albl" style="color:var(--blue)">② Pending I/O</div><div class="aitems"><div class="chip b">Deferred I/O callbacks from previous loop</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer" style="border-color:rgba(45,212,191,.3)"><div class="albl" style="color:var(--teal)">③ Idle/Prepare</div><div class="aitems"><div class="chip t">Internal Node use only</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer" style="border-color:rgba(245,166,35,.3)"><div class="albl" style="color:var(--express)">④ Poll ⭐ </div><div class="aitems"><div class="chip e">Fetch new I/O events</div><div class="chip e">Execute I/O callbacks</div><div class="chip e">Blocks here if nothing pending</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer" style="border-color:rgba(192,132,252,.3)"><div class="albl" style="color:var(--purple)">⑤ Check</div><div class="aitems"><div class="chip p">setImmediate() callbacks</div></div></div>
+      <div class="aarr">↓</div>
+      <div class="alayer" style="border-color:rgba(255,107,107,.3)"><div class="albl" style="color:var(--red)">⑥ Close</div><div class="aitems"><div class="chip r">socket.on('close')</div><div class="chip r">Cleanup callbacks</div></div></div>
+    </div>
+    <div class="tip" style="margin-top:12px">🎯 <strong>Between every phase:</strong> Node checks the microtask queues — <code style="color:var(--node2)">process.nextTick()</code> first, then Promise <code style="color:var(--node2)">.then()</code> callbacks. These always run BEFORE moving to the next phase.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">⏱️ Execution Order — The Classic Test</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">event-loop-order.js — predict before running!</span></div>
+      <textarea class="red" id="ed-el">// CHALLENGE: Predict the output order before pressing Run!
+
+console.log("1: SYNC - start");
+
+setTimeout(() => console.log("2: setTimeout 0"), 0);
+
+Promise.resolve().then(() => console.log("3: Promise .then"));
+
+process.nextTick(() => console.log("4: process.nextTick"));
+
+setImmediate(() => console.log("5: setImmediate"));
+
+Promise.resolve()
+  .then(() => console.log("6: Promise .then #2"))
+  .then(() => console.log("7: chained .then"));
+
+process.nextTick(() => {
+  console.log("8: nextTick #2");
+  process.nextTick(() => console.log("9: nextTick inside nextTick"));
+});
+
+console.log("10: SYNC - end");
+
+// Expected: 1, 10, 4, 8, 9, 3, 6, 7, 2, 5
+// Sync → nextTick queue → microtask queue → timers → check(setImmediate)</textarea>
+      <div class="rft"><button class="brun" onclick="run('el')">▶ Run</button><button class="bclr" onclick="clr('el')">Clear</button></div>
+      <div class="rout" id="out-el">// Predict first, then run!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🚨 Blocking the Event Loop</div>
+    <div class="dd">
+      <div class="dn">
+        <div class="dtt">❌ BLOCKS EVERYTHING</div>
+        <pre><span class="cmt">// Sync CPU work blocks ALL requests!</span>
+<span class="fn">app</span>.<span class="fn">get</span>(<span class="str">'/hash'</span>, (<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="cmt">// Blocks event loop for ~2 seconds</span>
+  <span class="kw">const</span> <span class="var">hash</span> = <span class="fn">crypto</span>
+    .<span class="fn">pbkdf2Sync</span>(
+      <span class="str">'password'</span>, <span class="str">'salt'</span>, <span class="num">100000</span>, <span class="num">64</span>, <span class="str">'sha512'</span>
+    );
+  <span class="var">res</span>.<span class="fn">send</span>(<span class="var">hash</span>);
+  <span class="cmt">// All other requests wait!</span>
+});</pre>
+      </div>
+      <div class="do">
+        <div class="dtt">✅ NON-BLOCKING</div>
+        <pre><span class="cmt">// Async version — frees event loop</span>
+<span class="fn">app</span>.<span class="fn">get</span>(<span class="str">'/hash'</span>, (<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="fn">crypto</span>.<span class="fn">pbkdf2</span>(
+    <span class="str">'password'</span>, <span class="str">'salt'</span>,
+    <span class="num">100000</span>, <span class="num">64</span>, <span class="str">'sha512'</span>,
+    (<span class="var">err</span>, <span class="var">hash</span>) => {
+      <span class="kw">if</span> (<span class="var">err</span>) <span class="kw">return next</span>(<span class="var">err</span>);
+      <span class="var">res</span>.<span class="fn">send</span>(<span class="var">hash</span>);
+    }
+  );
+  <span class="cmt">// Event loop free to handle others</span>
+});</pre>
+      </div>
+    </div>
+    <div class="danger">⚠️ The #1 Node.js mistake: CPU-intensive synchronous operations in the main thread. They block ALL requests for all users. Use Worker Threads, setImmediate chunking, or async APIs.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('howorks')">← Back</button><button class="bpri" onclick="go('eventemitter')">Next: EventEmitter →</button></div>
+</div>
+
+<!-- ═══ 04 EVENT EMITTER ═══ -->
+<div id="s-eventemitter" class="sec">
+  <div class="eye">04 · Core Node.js</div>
+  <div class="stitle">EventEmitter</div>
+  <div class="sdesc">EventEmitter is the backbone of Node.js. Streams, HTTP server, fs.watch, net.Socket — everything that's async inherits from EventEmitter.</div>
+
+  <div class="card">
+    <div class="ct">📡 EventEmitter — The Observer Pattern</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">event-emitter.js</span></div>
+      <textarea class="red" id="ed-ee">const EventEmitter = require('events');
+
+class OrderService extends EventEmitter {
+  constructor() {
+    super();
+    this.orders = [];
+  }
+  placeOrder(order) {
+    this.orders.push(order);
+    this.emit('order:placed', order);
+    if (order.total > 1000) this.emit('order:highValue', order);
+  }
+  cancelOrder(orderId) {
+    const idx = this.orders.findIndex(o => o.id === orderId);
+    if (idx === -1) { this.emit('error', new Error(`Order ${orderId} not found`)); return; }
+    const [order] = this.orders.splice(idx, 1);
+    this.emit('order:cancelled', order);
+  }
+}
+
+const service = new OrderService();
+
+service.on('order:placed', (order) => console.log(`📦 Order placed: #${order.id} — $${order.total}`));
+service.on('order:highValue', (order) => console.log(`💎 VIP order! #${order.id} worth $${order.total}`));
+service.once('order:placed', (order) => console.log(`🎉 First order ever: #${order.id}`));
+service.on('order:cancelled', (order) => console.log(`❌ Cancelled: #${order.id}`));
+service.on('error', (err) => console.error('Error:', err.message));
+
+service.placeOrder({ id: 1, item: 'Laptop', total: 1500 });
+service.placeOrder({ id: 2, item: 'Book', total: 25 });
+service.cancelOrder(2);
+service.cancelOrder(99);
+
+console.log('\nListeners on order:placed:', service.listenerCount('order:placed'));
+service.removeAllListeners('order:highValue');
+console.log('After removing highValue listeners:', service.listenerCount('order:highValue'));</textarea>
+      <div class="rft"><button class="brun" onclick="run('ee')">▶ Run</button><button class="bclr" onclick="clr('ee')">Clear</button></div>
+      <div class="rout" id="out-ee">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔧 EventEmitter — All Methods</div>
+    <table>
+      <tr><th>Method</th><th>Description</th><th>Notes</th></tr>
+      <tr><td><code style="color:var(--node2)">.on(event, fn)</code></td><td>Add persistent listener</td><td>Alias: .addListener()</td></tr>
+      <tr><td><code style="color:var(--node2)">.once(event, fn)</code></td><td>Add one-time listener</td><td>Auto-removed after first call</td></tr>
+      <tr><td><code style="color:var(--node2)">.emit(event, ...args)</code></td><td>Fire an event</td><td>Synchronous — all listeners run immediately</td></tr>
+      <tr><td><code style="color:var(--node2)">.off(event, fn)</code></td><td>Remove specific listener</td><td>Alias: .removeListener()</td></tr>
+      <tr><td><code style="color:var(--node2)">.removeAllListeners()</code></td><td>Remove all listeners</td><td>Optional: pass event name</td></tr>
+      <tr><td><code style="color:var(--node2)">.listenerCount(event)</code></td><td>Count listeners</td><td>Useful for debugging memory leaks</td></tr>
+      <tr><td><code style="color:var(--node2)">.prependListener()</code></td><td>Add to front of queue</td><td>Runs before other listeners</td></tr>
+      <tr><td><code style="color:var(--node2)">.eventNames()</code></td><td>List all event names</td><td>Returns array of strings/Symbols</td></tr>
+    </table>
+    <div class="danger" style="margin-top:12px">⚠️ <strong>Memory Leak Warning:</strong> Default max listeners is 10. If you see "MaxListenersExceededWarning", you're likely adding listeners in a loop without removing them. Use <code style="color:var(--node2)">emitter.setMaxListeners(n)</code> or fix the leak.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('eventloop')">← Back</button><button class="bpri" onclick="go('streams')">Next: Streams &amp; Buffers →</button></div>
+</div>
+
+<!-- ═══ 05 STREAMS ═══ -->
+<div id="s-streams" class="sec">
+  <div class="eye">05 · Core Node.js</div>
+  <div class="stitle">Streams &amp; Buffers</div>
+  <div class="sdesc">Streams are Node's most powerful primitive. They let you process data chunk by chunk instead of loading everything into memory. Critical for large files, video, logs.</div>
+
+  <div class="card">
+    <div class="ct">💧 The 4 Stream Types</div>
+    <div class="g4">
+      <div class="mini"><div class="mt" style="color:var(--node2)">Readable</div><div class="mb">Source of data. fs.createReadStream, http.IncomingMessage, process.stdin</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Writable</div><div class="mb">Destination. fs.createWriteStream, http.ServerResponse, process.stdout</div></div>
+      <div class="mini"><div class="mt" style="color:var(--blue)">Duplex</div><div class="mb">Both readable AND writable. net.Socket, TLS socket</div></div>
+      <div class="mini"><div class="mt" style="color:var(--purple)">Transform</div><div class="mb">Duplex that transforms data. zlib.createGzip(), crypto.createCipheriv()</div></div>
+    </div>
+    <div class="note" style="margin-top:12px">🌊 <strong>Analogy:</strong> Reading a 10GB file with fs.readFile loads all 10GB into RAM. With streams, you process 64KB chunks at a time. Memory usage stays constant regardless of file size.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📦 Real-World Stream Patterns</div>
+    <div class="chd"><span>Production stream usage</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> { <span class="fn">pipeline</span> } = <span class="fn">require</span>(<span class="str">'stream/promises'</span>);
+<span class="kw">const</span> <span class="fn">zlib</span>           = <span class="fn">require</span>(<span class="str">'zlib'</span>);
+<span class="kw">const</span> <span class="fn">fs</span>             = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="cmt">// 1. File compression pipeline</span>
+<span class="kw">await</span> <span class="fn">pipeline</span>(
+  <span class="fn">fs</span>.<span class="fn">createReadStream</span>(<span class="str">'big-file.txt'</span>),
+  <span class="fn">zlib</span>.<span class="fn">createGzip</span>(),
+  <span class="fn">fs</span>.<span class="fn">createWriteStream</span>(<span class="str">'big-file.txt.gz'</span>)
+);
+
+<span class="cmt">// 2. HTTP response streaming</span>
+<span class="fn">app</span>.<span class="fn">get</span>(<span class="str">'/download'</span>, (<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="var">res</span>.<span class="fn">setHeader</span>(<span class="str">'Content-Type'</span>, <span class="str">'application/octet-stream'</span>);
+  <span class="kw">const</span> <span class="var">fileStream</span> = <span class="fn">fs</span>.<span class="fn">createReadStream</span>(<span class="str">'./large-video.mp4'</span>);
+  <span class="var">fileStream</span>.<span class="fn">pipe</span>(<span class="var">res</span>);
+});
+
+<span class="cmt">// 3. Transform stream — custom processing</span>
+<span class="kw">const</span> { <span class="fn">Transform</span> } = <span class="fn">require</span>(<span class="str">'stream'</span>);
+<span class="kw">const</span> <span class="var">uppercaser</span> = <span class="kw">new</span> <span class="fn">Transform</span>({
+  <span class="fn">transform</span>(<span class="var">chunk</span>, <span class="var">encoding</span>, <span class="fn">callback</span>) {
+    <span class="kw">this</span>.<span class="fn">push</span>(<span class="var">chunk</span>.<span class="fn">toString</span>().<span class="fn">toUpperCase</span>());
+    <span class="fn">callback</span>();
+  }
+});</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('eventemitter')">← Back</button><button class="bpri" onclick="go('modules')">Next: Module System →</button></div>
+</div>
+
+<!-- ═══ 06 MODULES ═══ -->
+<div id="s-modules" class="sec">
+  <div class="eye">06 · Core Node.js</div>
+  <div class="stitle">Module System — CJS vs ESM</div>
+  <div class="sdesc">Node supports both CommonJS (the original) and ES Modules (the modern standard). Know both — interviewers love this topic.</div>
+
+  <div class="card">
+    <div class="ct">📦 CommonJS vs ES Modules</div>
+    <div class="dd">
+      <div class="dn" style="border-color:rgba(245,166,35,.2)">
+        <div class="dtt" style="color:var(--express)">CommonJS (CJS) — Classic</div>
+        <pre><span class="cmt">// Synchronous, dynamic loading</span>
+<span class="kw">const</span> <span class="fn">fs</span>   = <span class="fn">require</span>(<span class="str">'fs'</span>);
+<span class="kw">const</span> <span class="var">util</span> = <span class="fn">require</span>(<span class="str">'./utils'</span>);
+<span class="kw">const</span> <span class="var">dep</span>  = <span class="fn">require</span>(<span class="str">'express'</span>);
+
+<span class="cmt">// Conditional require (dynamic)</span>
+<span class="kw">if</span> (<span class="var">dev</span>) <span class="kw">const</span> <span class="var">debug</span> = <span class="fn">require</span>(<span class="str">'debug'</span>);
+
+<span class="cmt">// Export</span>
+<span class="var">module</span>.<span class="prop">exports</span> = { <span class="fn">add</span>, <span class="fn">subtract</span> };
+<span class="var">module</span>.<span class="prop">exports</span>.<span class="fn">add</span> = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>;</pre>
+      </div>
+      <div class="do">
+        <div class="dtt">ES Modules (ESM) — Modern</div>
+        <pre><span class="cmt">// Static analysis, tree-shakeable</span>
+<span class="kw">import</span> <span class="fn">fs</span>        <span class="kw">from</span> <span class="str">'fs'</span>;
+<span class="kw">import</span> { <span class="fn">readFile</span> } <span class="kw">from</span> <span class="str">'fs/promises'</span>;
+<span class="kw">import</span> <span class="var">express</span>   <span class="kw">from</span> <span class="str">'express'</span>;
+
+<span class="cmt">// Dynamic import (async)</span>
+<span class="kw">const</span> { <span class="fn">add</span> } = <span class="kw">await</span> <span class="kw">import</span>(<span class="str">'./math.js'</span>);
+
+<span class="cmt">// Export</span>
+<span class="kw">export const</span> <span class="fn">add</span> = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>;
+<span class="kw">export default</span> <span class="kw">function</span> <span class="fn">main</span>() {};</pre>
+      </div>
+    </div>
+    <div class="tip">💡 Enable ESM: set <code style="color:var(--node2)">"type": "module"</code> in package.json, or use <code style="color:var(--node2)">.mjs</code> extension. CJS uses <code style="color:var(--node2)">.cjs</code> when type is module.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔍 How require() Actually Works</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">module-resolution.js</span></div>
+      <textarea class="red" id="ed-mod">function require(id) {
+  if (require._cache[id]) {
+    console.log(`  [CACHE] ${id}`);
+    return require._cache[id].exports;
+  }
+  let resolvedPath;
+  if (id.startsWith('./') || id.startsWith('/')) {
+    resolvedPath = id + '.js';
+    console.log(`  [LOCAL] resolved: ${resolvedPath}`);
+  } else if (['fs', 'path', 'http', 'events'].includes(id)) {
+    resolvedPath = `[built-in:${id}]`;
+    console.log(`  [BUILTIN] ${id}`);
+  } else {
+    resolvedPath = `node_modules/${id}/index.js`;
+    console.log(`  [NPM] node_modules/${id}/`);
+  }
+  const mod = { exports: {}, id: resolvedPath, loaded: false };
+  require._cache[id] = mod;
+  const mockModules = {
+    './utils': () => { mod.exports = { add: (a,b) => a+b }; },
+    'express': () => { mod.exports = function express() { return {}; }; },
+    'fs':      () => { mod.exports = { readFile: () => {} }; },
+  };
+  if (mockModules[id]) mockModules[id]();
+  mod.loaded = true;
+  return mod.exports;
+}
+require._cache = {};
+
+console.log('=== require() Resolution ===');
+require('fs');
+require('./utils');
+require('express');
+
+console.log('\n=== Cache test ===');
+const utils1 = require('./utils');
+const utils2 = require('./utils');
+console.log('Same object?', utils1 === utils2); // true — singleton!</textarea>
+      <div class="rft"><button class="brun" onclick="run('mod')">▶ Run</button><button class="bclr" onclick="clr('mod')">Clear</button></div>
+      <div class="rout" id="out-mod">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('streams')">← Back</button><button class="bpri" onclick="go('fs')">Next: File System →</button></div>
+</div>
+
+<!-- ═══ 07 FILE SYSTEM ═══ -->
+<div id="s-fs" class="sec">
+  <div class="eye">07 · Core Node.js</div>
+  <div class="stitle">File System &amp; Path</div>
+  <div class="sdesc">The fs module is one of Node's most-used modules. Know the async vs sync APIs, promises API, and path manipulation.</div>
+
+  <div class="card">
+    <div class="ct">📁 File System — All Patterns</div>
+    <div class="chd"><span>fs patterns</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> <span class="fn">fs</span>   = <span class="fn">require</span>(<span class="str">'fs'</span>);
+<span class="kw">const</span> <span class="fn">fsp</span>  = <span class="fn">require</span>(<span class="str">'fs/promises'</span>);
+<span class="kw">const</span> <span class="fn">path</span> = <span class="fn">require</span>(<span class="str">'path'</span>);
+
+<span class="cmt">// ❌ SYNC — blocks event loop!</span>
+<span class="kw">const</span> <span class="var">data</span> = <span class="fn">fs</span>.<span class="fn">readFileSync</span>(<span class="str">'file.txt'</span>, <span class="str">'utf8'</span>);
+
+<span class="cmt">// ✅ CALLBACK style</span>
+<span class="fn">fs</span>.<span class="fn">readFile</span>(<span class="str">'file.txt'</span>, <span class="str">'utf8'</span>, (<span class="var">err</span>, <span class="var">data</span>) => {
+  <span class="kw">if</span> (<span class="var">err</span>) <span class="kw">throw</span> <span class="var">err</span>;
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">data</span>);
+});
+
+<span class="cmt">// ✅ PROMISE style (recommended)</span>
+<span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">readFile</span>(<span class="str">'file.txt'</span>, <span class="str">'utf8'</span>);
+<span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">writeFile</span>(<span class="str">'out.txt'</span>, <span class="var">data</span>);
+<span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">appendFile</span>(<span class="str">'log.txt'</span>, <span class="str">'new line\n'</span>);
+<span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">mkdir</span>(<span class="str">'./new-dir'</span>, { <span class="prop">recursive</span>: <span class="bool">true</span> });
+<span class="kw">const</span> <span class="var">files</span> = <span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">readdir</span>(<span class="str">'./src'</span>);
+<span class="kw">const</span> <span class="var">stat</span>  = <span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">stat</span>(<span class="str">'file.txt'</span>);
+<span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">unlink</span>(<span class="str">'temp.txt'</span>);
+<span class="kw">await</span> <span class="fn">fsp</span>.<span class="fn">rename</span>(<span class="str">'old.txt'</span>, <span class="str">'new.txt'</span>);
+
+<span class="cmt">// PATH utilities</span>
+<span class="fn">path</span>.<span class="fn">join</span>(<span class="var">__dirname</span>, <span class="str">'config'</span>, <span class="str">'db.json'</span>);
+<span class="fn">path</span>.<span class="fn">resolve</span>(<span class="str">'./src'</span>);
+<span class="fn">path</span>.<span class="fn">basename</span>(<span class="str">'/usr/local/bin/node'</span>);  <span class="cmt">// 'node'</span>
+<span class="fn">path</span>.<span class="fn">extname</span>(<span class="str">'index.html'</span>);            <span class="cmt">// '.html'</span>
+<span class="fn">path</span>.<span class="fn">dirname</span>(<span class="str">'/foo/bar/baz.js'</span>);      <span class="cmt">// '/foo/bar'</span>
+
+<span class="cmt">// File watching</span>
+<span class="fn">fs</span>.<span class="fn">watch</span>(<span class="str">'./src'</span>, { <span class="prop">recursive</span>: <span class="bool">true</span> }, (<span class="var">event</span>, <span class="var">filename</span>) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">event</span>, <span class="var">filename</span>);
+});</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('modules')">← Back</button><button class="bpri" onclick="go('async')">Next: Async Patterns →</button></div>
+</div>
+
+<!-- ═══ 08 ASYNC ═══ -->
+<div id="s-async" class="sec">
+  <div class="eye">08 · Core Node.js</div>
+  <div class="stitle">Async Patterns in Node.js</div>
+  <div class="sdesc">From callbacks to Promises to async/await. Understanding ALL patterns is essential — legacy code uses callbacks, modern code uses async/await.</div>
+
+  <div class="card">
+    <div class="ct">🔄 The Evolution of Async</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">async-patterns.js</span></div>
+      <textarea class="red" id="ed-as">function fetchUserP(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (id <= 0) return reject(new Error('Invalid ID'));
+      resolve({ id, name: `User_${id}` });
+    }, 10);
+  });
+}
+
+async function main() {
+  try {
+    // Sequential
+    const u1 = await fetchUserP(1);
+    const u2 = await fetchUserP(2);
+    console.log('Sequential:', u1.name, '+', u2.name);
+
+    // Parallel (much faster!)
+    const [u3, u4, u5] = await Promise.all([
+      fetchUserP(3), fetchUserP(4), fetchUserP(5)
+    ]);
+    console.log('Parallel:', u3.name, u4.name, u5.name);
+
+    // First to resolve
+    const fastest = await Promise.race([fetchUserP(6), fetchUserP(7)]);
+    console.log('Fastest:', fastest.name);
+
+    // All settled (even if some fail)
+    const results = await Promise.allSettled([
+      fetchUserP(8), fetchUserP(-1), fetchUserP(9)
+    ]);
+    results.forEach(r => {
+      if (r.status === 'fulfilled') console.log('OK:', r.value.name);
+      else console.log('Failed:', r.reason.message);
+    });
+  } catch (err) {
+    console.error('Error:', err.message);
+  }
+}
+main();</textarea>
+      <div class="rft"><button class="brun" onclick="run('as')">▶ Run</button><button class="bclr" onclick="clr('as')">Clear</button></div>
+      <div class="rout" id="out-as">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📊 Promise Methods Comparison</div>
+    <table>
+      <tr><th>Method</th><th>Behavior</th><th>Use When</th></tr>
+      <tr><td><code style="color:var(--node2)">Promise.all()</code></td><td>Resolves when ALL resolve. Rejects on first failure.</td><td>Need all results, any fail = abort</td></tr>
+      <tr><td><code style="color:var(--node2)">Promise.allSettled()</code></td><td>Waits for all. Returns fulfilled/rejected status.</td><td>Need all results regardless of failures</td></tr>
+      <tr><td><code style="color:var(--node2)">Promise.race()</code></td><td>Resolves/rejects with first settled promise.</td><td>Timeout patterns, fastest response wins</td></tr>
+      <tr><td><code style="color:var(--node2)">Promise.any()</code></td><td>Resolves with first fulfilled. AggregateError if all fail.</td><td>Multiple fallback sources</td></tr>
+    </table>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('fs')">← Back</button><button class="bpri" onclick="go('workers')">Next: Worker Threads →</button></div>
+</div>
+
+<!-- ═══ 09 WORKERS ═══ -->
+<div id="s-workers" class="sec">
+  <div class="eye">09 · Workers &amp; Concurrency</div>
+  <div class="stitle">Worker Threads</div>
+  <div class="sdesc">Node is single-threaded but Worker Threads give you real multi-threading for CPU-intensive tasks without blocking the event loop.</div>
+
+  <div class="card">
+    <div class="ct">🧵 Workers vs Event Loop</div>
+    <div class="g2">
+      <div class="mini"><div class="mt" style="color:var(--node2)">Main Thread</div><div class="mb">Event loop lives here. Handles all I/O, network, timers. Must stay fast. Heavy CPU work blocks ALL requests.</div></div>
+      <div class="mini"><div class="mt" style="color:var(--express)">Worker Thread</div><div class="mb">Separate V8 instance + separate event loop. Runs in parallel. Communicate via message passing. No shared memory (except SharedArrayBuffer).</div></div>
+    </div>
+    <div class="note">🏭 <strong>Use Workers for:</strong> Image processing, video encoding, large data transforms, cryptography, machine learning inference — anything that takes &gt;10ms of pure CPU time.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📋 Real Worker Thread Code</div>
+    <div class="chd"><span>worker.js + main.js</span><span class="ftag">node.js</span></div>
+    <pre><span class="cmt">// worker.js</span>
+<span class="kw">const</span> { <span class="var">parentPort</span>, <span class="var">workerData</span> } = <span class="fn">require</span>(<span class="str">'worker_threads'</span>);
+
+<span class="fn">parentPort</span>.<span class="fn">on</span>(<span class="str">'message'</span>, (<span class="var">data</span>) => {
+  <span class="kw">const</span> <span class="var">result</span> = heavyCPUWork(<span class="var">data</span>);
+  <span class="fn">parentPort</span>.<span class="fn">postMessage</span>({ <span class="prop">result</span>, <span class="prop">workerData</span> });
+});
+
+<span class="cmt">// main.js</span>
+<span class="kw">const</span> { <span class="cls">Worker</span> } = <span class="fn">require</span>(<span class="str">'worker_threads'</span>);
+
+<span class="kw">function</span> <span class="fn">runWorker</span>(<span class="var">data</span>) {
+  <span class="kw">return new</span> <span class="fn">Promise</span>((<span class="var">resolve</span>, <span class="var">reject</span>) => {
+    <span class="kw">const</span> <span class="var">worker</span> = <span class="kw">new</span> <span class="cls">Worker</span>(<span class="str">'./worker.js'</span>, {
+      <span class="prop">workerData</span>: { <span class="prop">config</span>: <span class="str">'value'</span> }
+    });
+    <span class="var">worker</span>.<span class="fn">postMessage</span>(<span class="var">data</span>);
+    <span class="var">worker</span>.<span class="fn">on</span>(<span class="str">'message'</span>, <span class="var">resolve</span>);
+    <span class="var">worker</span>.<span class="fn">on</span>(<span class="str">'error'</span>, <span class="var">reject</span>);
+    <span class="var">worker</span>.<span class="fn">on</span>(<span class="str">'exit'</span>, (<span class="var">code</span>) => {
+      <span class="kw">if</span> (<span class="var">code</span> !== <span class="num">0</span>) <span class="var">reject</span>(<span class="kw">new</span> <span class="fn">Error</span>(<span class="str">`Worker exit: ${code}`</span>));
+    });
+  });
+}
+
+<span class="cmt">// SharedArrayBuffer — zero-copy shared memory</span>
+<span class="kw">const</span> <span class="var">shared</span> = <span class="kw">new</span> <span class="cls">SharedArrayBuffer</span>(<span class="num">4</span>);
+<span class="kw">const</span> <span class="var">arr</span>    = <span class="kw">new</span> <span class="cls">Int32Array</span>(<span class="var">shared</span>);
+<span class="cls">Atomics</span>.<span class="fn">add</span>(<span class="var">arr</span>, <span class="num">0</span>, <span class="num">1</span>); <span class="cmt">// atomic increment — thread-safe</span></pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('async')">← Back</button><button class="bpri" onclick="go('cluster')">Next: Cluster →</button></div>
+</div>
+
+<!-- ═══ 10 CLUSTER ═══ -->
+<div id="s-cluster" class="sec">
+  <div class="eye">10 · Workers &amp; Concurrency</div>
+  <div class="stitle">Cluster &amp; child_process</div>
+  <div class="sdesc">Use all CPU cores in production. Cluster spawns multiple Node processes sharing one port. child_process runs external commands.</div>
+
+  <div class="card">
+    <div class="ct">🖥️ Cluster Module — Use All Cores</div>
+    <div class="chd"><span>cluster.js — production pattern</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> <span class="fn">cluster</span> = <span class="fn">require</span>(<span class="str">'cluster'</span>);
+<span class="kw">const</span> <span class="fn">os</span>      = <span class="fn">require</span>(<span class="str">'os'</span>);
+<span class="kw">const</span> <span class="var">numCPUs</span> = <span class="fn">os</span>.<span class="fn">cpus</span>().<span class="prop">length</span>;
+
+<span class="kw">if</span> (<span class="fn">cluster</span>.<span class="prop">isPrimary</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`Master ${process.pid} running`</span>);
+  <span class="kw">for</span> (<span class="kw">let</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">numCPUs</span>; <span class="var">i</span>++) <span class="fn">cluster</span>.<span class="fn">fork</span>();
+
+  <span class="fn">cluster</span>.<span class="fn">on</span>(<span class="str">'exit'</span>, (<span class="var">worker</span>, <span class="var">code</span>) => {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`Worker ${worker.process.pid} died. Restarting...`</span>);
+    <span class="fn">cluster</span>.<span class="fn">fork</span>();
+  });
+} <span class="kw">else</span> {
+  <span class="kw">const</span> <span class="fn">http</span> = <span class="fn">require</span>(<span class="str">'http'</span>);
+  <span class="fn">http</span>.<span class="fn">createServer</span>((<span class="var">req</span>, <span class="var">res</span>) => {
+    <span class="var">res</span>.<span class="fn">end</span>(<span class="str">`Worker ${process.pid}: Hello!\n`</span>);
+  }).<span class="fn">listen</span>(<span class="num">3000</span>);
+}
+
+<span class="cmt">// In production, use PM2:
+// pm2 start app.js -i max   (auto cluster all CPUs)</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔧 child_process — Run External Commands</div>
+    <div class="chd"><span>child_process patterns</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> { <span class="fn">exec</span>, <span class="fn">spawn</span>, <span class="fn">fork</span> } = <span class="fn">require</span>(<span class="str">'child_process'</span>);
+<span class="kw">const</span> { <span class="fn">promisify</span> } = <span class="fn">require</span>(<span class="str">'util'</span>);
+<span class="kw">const</span> <span class="var">execP</span> = <span class="fn">promisify</span>(<span class="fn">exec</span>);
+
+<span class="cmt">// exec — run shell command, buffer all output</span>
+<span class="kw">const</span> { <span class="var">stdout</span> } = <span class="kw">await</span> <span class="var">execP</span>(<span class="str">'ls -la'</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">stdout</span>);
+
+<span class="cmt">// spawn — streaming output, long-running processes</span>
+<span class="kw">const</span> <span class="var">ls</span> = <span class="fn">spawn</span>(<span class="str">'ls'</span>, [<span class="str">'-la'</span>]);
+<span class="var">ls</span>.<span class="prop">stdout</span>.<span class="fn">pipe</span>(<span class="var">process</span>.<span class="prop">stdout</span>);
+<span class="var">ls</span>.<span class="fn">on</span>(<span class="str">'close'</span>, (<span class="var">code</span>) => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`exit: ${code}`</span>));
+
+<span class="cmt">// fork — another Node.js process with IPC channel</span>
+<span class="kw">const</span> <span class="var">child</span> = <span class="fn">fork</span>(<span class="str">'./worker.js'</span>);
+<span class="var">child</span>.<span class="fn">send</span>({ <span class="prop">task</span>: <span class="str">'process-data'</span> });
+<span class="var">child</span>.<span class="fn">on</span>(<span class="str">'message'</span>, (<span class="var">result</span>) => <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">result</span>));</pre>
+    <div class="tip">💡 <strong>spawn vs exec:</strong> Use <code style="color:var(--node2)">exec</code> for short commands. Use <code style="color:var(--node2)">spawn</code> for long-running processes or large output. Use <code style="color:var(--node2)">fork</code> for another Node.js module with IPC.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('workers')">← Back</button><button class="bpri" onclick="go('perf')">Next: Performance →</button></div>
+</div>
+
+<!-- ═══ 11 PERFORMANCE ═══ -->
+<div id="s-perf" class="sec">
+  <div class="eye">11 · Workers &amp; Concurrency</div>
+  <div class="stitle">Performance &amp; Profiling</div>
+  <div class="sdesc">How to find and fix Node.js performance bottlenecks in production.</div>
+
+  <div class="card">
+    <div class="ct">🔥 Performance Checklist</div>
+    <div class="chk">
+      <li><strong style="color:#fff">Never block the event loop</strong> — any sync operation &gt;1ms is a problem under load</li>
+      <li><strong style="color:#fff">Use clustering</strong> — multiple processes to use all CPU cores (or PM2)</li>
+      <li><strong style="color:#fff">Stream large data</strong> — never load multi-MB files fully into memory</li>
+      <li><strong style="color:#fff">Connection pooling</strong> — reuse DB connections (pg Pool, mongoose connection pool)</li>
+      <li><strong style="color:#fff">Caching</strong> — Redis for hot data, in-memory for static lookups</li>
+      <li><strong style="color:#fff">Gzip responses</strong> — compression middleware saves 70%+ bandwidth</li>
+      <li><strong style="color:#fff">Avoid synchronous JSON.parse on large payloads</strong> — blocks event loop</li>
+      <li class="w"><strong style="color:#fff">Thread pool size</strong> — <code style="color:var(--node2)">UV_THREADPOOL_SIZE=8</code> for heavy file/crypto workloads</li>
+      <li class="x"><strong style="color:#fff">Don't use sync fs methods in request handlers</strong> — ever</li>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🛠️ Profiling Tools</div>
+    <div class="chd"><span>Node profiling commands</span><span class="ftag">cli</span></div>
+    <pre><span class="cmt"># Built-in V8 profiler</span>
+$ node --prof app.js
+$ node --prof-process isolate-*.log > profile.txt
+
+<span class="cmt"># Chrome DevTools</span>
+$ node --inspect app.js
+$ node --inspect-brk app.js
+
+<span class="cmt"># Performance hooks (built-in)</span>
+<span class="kw">const</span> { <span class="fn">performance</span> } = <span class="fn">require</span>(<span class="str">'perf_hooks'</span>);
+<span class="fn">performance</span>.<span class="fn">mark</span>(<span class="str">'start'</span>);
+<span class="cmt">/* ... work ... */</span>
+<span class="fn">performance</span>.<span class="fn">mark</span>(<span class="str">'end'</span>);
+<span class="fn">performance</span>.<span class="fn">measure</span>(<span class="str">'operation'</span>, <span class="str">'start'</span>, <span class="str">'end'</span>);
+
+<span class="cmt"># Load testing</span>
+$ npx autocannon -c 100 -d 10 http://localhost:3000
+$ npx clinic doctor -- node app.js</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('cluster')">← Back</button><button class="bpri" onclick="go('expwhat')">Next: Express Deep Dive →</button></div>
+</div>
+
+<!-- ═══ 12 EXPRESS WHAT ═══ -->
+<div id="s-expwhat" class="sec">
+  <div class="eye">12 · Express Deep Dive</div>
+  <div class="stitle">What is Express &amp; Why Use It</div>
+  <div class="sdesc">Express is a minimal, unopinionated web framework for Node.js. It wraps Node's http module to make building HTTP servers dramatically simpler.</div>
+
+  <div class="card">
+    <div class="ct">🤔 Node's http module vs Express</div>
+    <div class="dd">
+      <div class="dn" style="border-color:rgba(96,165,250,.2)">
+        <div class="dtt" style="color:var(--blue)">Raw http module</div>
+        <pre><span class="kw">const</span> <span class="fn">http</span> = <span class="fn">require</span>(<span class="str">'http'</span>);
+<span class="fn">http</span>.<span class="fn">createServer</span>((<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="kw">const</span> <span class="var">url</span> = <span class="kw">new</span> <span class="fn">URL</span>(<span class="var">req</span>.<span class="prop">url</span>, <span class="str">'http://x'</span>);
+  <span class="kw">if</span> (<span class="var">req</span>.<span class="prop">method</span>==='GET' && <span class="var">url</span>.<span class="prop">pathname</span>==='/') {
+    <span class="var">res</span>.<span class="fn">writeHead</span>(<span class="num">200</span>,{'Content-Type':'application/json'});
+    <span class="var">res</span>.<span class="fn">end</span>(<span class="fn">JSON</span>.<span class="fn">stringify</span>({<span class="prop">ok</span>:<span class="bool">true</span>}));
+  } <span class="kw">else</span> {
+    <span class="var">res</span>.<span class="fn">writeHead</span>(<span class="num">404</span>);
+    <span class="var">res</span>.<span class="fn">end</span>(<span class="str">'Not Found'</span>);
+  }
+}).<span class="fn">listen</span>(<span class="num">3000</span>);</pre>
+      </div>
+      <div class="do">
+        <div class="dtt">Express — same thing</div>
+        <pre><span class="kw">const</span> <span class="fn">express</span> = <span class="fn">require</span>(<span class="str">'express'</span>);
+<span class="kw">const</span> <span class="var">app</span> = <span class="fn">express</span>();
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">express</span>.<span class="fn">json</span>());
+
+<span class="var">app</span>.<span class="fn">get</span>(<span class="str">'/'</span>, (<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="var">res</span>.<span class="fn">json</span>({ <span class="prop">ok</span>: <span class="bool">true</span> });
+});
+
+<span class="var">app</span>.<span class="fn">listen</span>(<span class="num">3000</span>);
+<span class="cmt">// Routing, body parsing, JSON
+// responses, error handling all
+// built in or one line to add.</span></pre>
+      </div>
+    </div>
+    <div class="note">💡 Express adds routing, middleware pipeline, request helpers (req.params, req.query, req.body), response helpers (res.json, res.send, res.status), and an error handling system — all on top of Node's http module.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🚀 Express App Structure</div>
+    <div class="chd"><span>app.js — production setup</span><span class="etag">express</span></div>
+    <pre><span class="kw">const</span> <span class="fn">express</span>     = <span class="fn">require</span>(<span class="str">'express'</span>);
+<span class="kw">const</span> <span class="fn">helmet</span>      = <span class="fn">require</span>(<span class="str">'helmet'</span>);
+<span class="kw">const</span> <span class="fn">compression</span> = <span class="fn">require</span>(<span class="str">'compression'</span>);
+<span class="kw">const</span> <span class="fn">morgan</span>      = <span class="fn">require</span>(<span class="str">'morgan'</span>);
+<span class="kw">const</span> <span class="fn">cors</span>        = <span class="fn">require</span>(<span class="str">'cors'</span>);
+
+<span class="kw">const</span> <span class="var">app</span> = <span class="fn">express</span>();
+
+<span class="cmt">// Security &amp; utility middleware</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">helmet</span>());
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">compression</span>());
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">morgan</span>(<span class="str">'combined'</span>));
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">cors</span>({ <span class="prop">origin</span>: <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">ALLOWED_ORIGIN</span> }));
+
+<span class="cmt">// Body parsing</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">express</span>.<span class="fn">json</span>({ <span class="prop">limit</span>: <span class="str">'10mb'</span> }));
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">express</span>.<span class="fn">urlencoded</span>({ <span class="prop">extended</span>: <span class="bool">true</span> }));
+
+<span class="cmt">// Routes</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="str">'/api/v1/users'</span>,   <span class="fn">require</span>(<span class="str">'./routes/users'</span>));
+<span class="var">app</span>.<span class="fn">use</span>(<span class="str">'/api/v1/products'</span>, <span class="fn">require</span>(<span class="str">'./routes/products'</span>));
+
+<span class="cmt">// 404 handler</span>
+<span class="var">app</span>.<span class="fn">use</span>((<span class="var">req</span>, <span class="var">res</span>) => <span class="var">res</span>.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ <span class="prop">error</span>: <span class="str">'Not Found'</span> }));
+
+<span class="cmt">// Global error handler (4 params!)</span>
+<span class="var">app</span>.<span class="fn">use</span>((<span class="var">err</span>, <span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+  <span class="fn">console</span>.<span class="fn">error</span>(<span class="var">err</span>.<span class="prop">stack</span>);
+  <span class="var">res</span>.<span class="fn">status</span>(<span class="var">err</span>.<span class="prop">status</span> || <span class="num">500</span>).<span class="fn">json</span>({ <span class="prop">error</span>: <span class="var">err</span>.<span class="prop">message</span> });
+});
+
+<span class="var">app</span>.<span class="fn">listen</span>(<span class="num">3000</span>, () => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Server ready'</span>));</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('perf')">← Back</button><button class="bpri" onclick="go('exphood')">Next: Express Under the Hood →</button></div>
+</div>
+
+<!-- ═══ 13 EXPRESS UNDER HOOD ═══ -->
+<div id="s-exphood" class="sec">
+  <div class="eye">13 · Express Deep Dive</div>
+  <div class="stitle">Express Under the Hood</div>
+  <div class="sdesc">How Express works internally — the application object, req/res enhancement, and the router stack.</div>
+
+  <div class="card">
+    <div class="ct">🔍 What express() Returns</div>
+    <div class="cb">When you call <code style="color:var(--node2)">express()</code> you get an <strong style="color:#fff">application function</strong> that is also an EventEmitter with methods added. Internally it holds a <strong style="color:#fff">Router</strong> with a stack of Layer objects.</div>
+    <div class="arch" style="margin-top:14px">
+      <div class="alayer"><div class="albl">express()</div><div class="aitems"><div class="chip">app function</div><div class="chip">EventEmitter</div><div class="chip">http.Server wrapper</div></div></div>
+      <div class="aarr">↓ contains</div>
+      <div class="alayer"><div class="albl">Router</div><div class="aitems"><div class="chip e">Layer stack []</div><div class="chip e">process(req, res)</div><div class="chip e">params handling</div></div></div>
+      <div class="aarr">↓ each layer has</div>
+      <div class="alayer"><div class="albl">Layer</div><div class="aitems"><div class="chip b">regexp path</div><div class="chip b">handle fn</div><div class="chip b">Route (if route layer)</div></div></div>
+      <div class="aarr">↓ route has</div>
+      <div class="alayer"><div class="albl">Route</div><div class="aitems"><div class="chip p">path string</div><div class="chip p">methods map</div><div class="chip p">stack of handler layers</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔗 req and res Enhancement</div>
+    <div class="cb">Express enhances Node's raw <code style="color:var(--node2)">IncomingMessage</code> and <code style="color:var(--node2)">ServerResponse</code> objects by setting their prototypes to Express's own req/res objects, which add helper methods.</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="mini">
+        <div class="mt" style="color:var(--node2)">req extras</div>
+        <div class="mb">req.params, req.query, req.body, req.cookies, req.ip, req.path, req.hostname, req.get(header), req.is(type)</div>
+      </div>
+      <div class="mini">
+        <div class="mt" style="color:var(--express)">res extras</div>
+        <div class="mb">res.json(), res.send(), res.status(), res.redirect(), res.render(), res.cookie(), res.clearCookie(), res.download()</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏃 Request Processing Flow</div>
+    <div class="flw">
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--node2);color:var(--node2)">1</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--node2)">HTTP Request arrives</h4><p>Node's http server fires the 'request' event, passing IncomingMessage + ServerResponse.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--express);color:var(--express)">2</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--express)">Express enhances req/res</h4><p>Sets prototype chain. Parses URL, path, query. Attaches app reference.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--blue);color:var(--blue)">3</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--blue)">Router processes stack</h4><p>Iterates through Layer stack. Each layer checks if its regexp matches req.path.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--purple);color:var(--purple)">4</div><div class="flv"></div></div><div class="flb"><h4 style="color:var(--purple)">Middleware executes</h4><p>Matching middleware runs. Calls next() to continue, next(err) to jump to error handler.</p></div></div>
+      <div class="fls"><div class="fll"><div class="flc" style="border-color:var(--teal);color:var(--teal)">5</div></div><div class="flb"><h4 style="color:var(--teal)">Response sent</h4><p>Route handler calls res.json() / res.send() / res.end(). HTTP response goes back to client.</p></div></div>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('expwhat')">← Back</button><button class="bpri" onclick="go('middleware')">Next: Middleware System →</button></div>
+</div>
+
+<!-- ═══ 14 MIDDLEWARE ═══ -->
+<div id="s-middleware" class="sec">
+  <div class="eye">14 · Express Deep Dive</div>
+  <div class="stitle">Middleware System</div>
+  <div class="sdesc">Middleware is the heart of Express. Every app.use(), router.use(), and route handler is middleware. Master this pattern and you master Express.</div>
+
+  <div class="card">
+    <div class="ct">🔗 The Middleware Pipeline</div>
+    <div class="runner">
+      <div class="rhd"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="rfn">middleware-demo.js</span></div>
+      <textarea class="red" id="ed-mw">// Simulate Express middleware pipeline
+function createApp() {
+  const stack = [];
+  const app = {
+    use(fn) { stack.push({ path: null, fn }); },
+    get(path, ...fns) { fns.forEach(fn => stack.push({ path, fn, method: 'GET' })); },
+    _handle(req, res) {
+      let idx = 0;
+      function next(err) {
+        if (idx >= stack.length) { res.body = '404 Not Found'; return; }
+        const layer = stack[idx++];
+        const pathMatch = !layer.path || req.path === layer.path;
+        const methodMatch = !layer.method || layer.method === req.method;
+        if (!pathMatch || !methodMatch) return next();
+        if (err && layer.fn.length < 4) return next(err); // skip non-error middleware
+        if (!err && layer.fn.length === 4) return next();  // skip error-only middleware
+        try {
+          if (err) layer.fn(err, req, res, next);
+          else layer.fn(req, res, next);
+        } catch(e) { next(e); }
+      }
+      next();
+    }
+  };
+  return app;
+}
+
+const app = createApp();
+
+// ─── MIDDLEWARE TYPES ─────────────────────────────
+// 1. Application-level (runs on ALL routes)
+app.use((req, res, next) => {
+  req.startTime = Date.now();
+  console.log(`→ [Logger] ${req.method} ${req.path}`);
+  next(); // MUST call next() or request hangs!
+});
+
+// 2. Auth middleware
+app.use((req, res, next) => {
+  req.user = { id: 1, role: 'admin' }; // mock auth
+  console.log('→ [Auth] User attached');
+  next();
+});
+
+// 3. Route-specific
+function requireAdmin(req, res, next) {
+  if (req.user?.role !== 'admin') {
+    return next({ status: 403, message: 'Forbidden' });
+  }
+  next();
+}
+
+app.get('/admin', requireAdmin, (req, res, next) => {
+  console.log('→ [Route] /admin handler');
+  res.body = `Admin page — user ${req.user.id}`;
+});
+
+app.get('/public', (req, res, next) => {
+  console.log('→ [Route] /public handler');
+  res.body = 'Public page';
+});
+
+// 4. Error handler (4 params — CRITICAL!)
+app.use((err, req, res, next) => {
+  console.log(`✗ [Error] ${err.message || err.status}`);
+  res.body = `Error ${err.status}: ${err.message}`;
+});
+
+// ─── TEST ─────────────────────────────────────────
+const res1 = {};
+app._handle({ method: 'GET', path: '/public' }, res1);
+setTimeout(() => console.log('Public result:', res1.body), 0);
+
+const res2 = {};
+app._handle({ method: 'GET', path: '/admin' }, res2);
+setTimeout(() => console.log('Admin result:', res2.body), 0);</textarea>
+      <div class="rft"><button class="brun" onclick="run('mw')">▶ Run</button><button class="bclr" onclick="clr('mw')">Clear</button></div>
+      <div class="rout" id="out-mw">// Output here...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📋 Middleware Patterns Reference</div>
+    <table>
+      <tr><th>Type</th><th>Signature</th><th>Purpose</th></tr>
+      <tr><td>Regular</td><td><code style="color:var(--node2)">(req, res, next)</code></td><td>Most middleware — logging, auth, parsing</td></tr>
+      <tr><td>Error Handler</td><td><code style="color:var(--red)">(err, req, res, next)</code></td><td>Must have 4 params. Only called via next(err)</td></tr>
+      <tr><td>Router-level</td><td><code style="color:var(--node2)">router.use(fn)</code></td><td>Scoped to a router/prefix</td></tr>
+      <tr><td>Built-in</td><td><code style="color:var(--node2)">express.json()</code></td><td>Body parsing, static files</td></tr>
+      <tr><td>Third-party</td><td><code style="color:var(--node2)">helmet(), cors()</code></td><td>npm packages mounted as middleware</td></tr>
+    </table>
+    <div class="danger" style="margin-top:12px">⚠️ Common mistake: forgetting <code style="color:var(--node2)">next()</code> in middleware. The request will hang forever. If you respond with res.json(), do NOT call next() after.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('exphood')">← Back</button><button class="bpri" onclick="go('routing')">Next: Routing &amp; Controllers →</button></div>
+</div>
+
+<!-- ═══ 15 ROUTING ═══ -->
+<div id="s-routing" class="sec">
+  <div class="eye">15 · Express Deep Dive</div>
+  <div class="stitle">Routing &amp; Controllers</div>
+  <div class="sdesc">Professional routing architecture — Router instances, controllers, parameter handling, and RESTful design patterns.</div>
+
+  <div class="card">
+    <div class="ct">🗺️ Express Router — Modular Routing</div>
+    <div class="chd"><span>routes/users.js</span><span class="etag">express</span></div>
+    <pre><span class="kw">const</span> { <span class="fn">Router</span> } = <span class="fn">require</span>(<span class="str">'express'</span>);
+<span class="kw">const</span> <span class="var">router</span>       = <span class="fn">Router</span>();
+<span class="kw">const</span> <span class="var">UserCtrl</span>     = <span class="fn">require</span>(<span class="str">'../controllers/UserController'</span>);
+<span class="kw">const</span> { <span class="fn">auth</span>, <span class="fn">validate</span> } = <span class="fn">require</span>(<span class="str">'../middleware'</span>);
+
+<span class="cmt">// ─── RESTFUL ROUTES ───────────────────────────────</span>
+<span class="var">router</span>.<span class="fn">get</span>(<span class="str">'/'</span>,          <span class="fn">auth</span>, <span class="var">UserCtrl</span>.<span class="fn">list</span>);
+<span class="var">router</span>.<span class="fn">post</span>(<span class="str">'/'</span>,         <span class="fn">auth</span>, <span class="fn">validate</span>(<span class="str">'createUser'</span>), <span class="var">UserCtrl</span>.<span class="fn">create</span>);
+<span class="var">router</span>.<span class="fn">get</span>(<span class="str">'/:id'</span>,       <span class="fn">auth</span>, <span class="var">UserCtrl</span>.<span class="fn">getOne</span>);
+<span class="var">router</span>.<span class="fn">put</span>(<span class="str">'/:id'</span>,       <span class="fn">auth</span>, <span class="fn">validate</span>(<span class="str">'updateUser'</span>), <span class="var">UserCtrl</span>.<span class="fn">update</span>);
+<span class="var">router</span>.<span class="fn">delete</span>(<span class="str">'/:id'</span>,    <span class="fn">auth</span>, <span class="var">UserCtrl</span>.<span class="fn">remove</span>);
+
+<span class="cmt">// Router-level param middleware</span>
+<span class="var">router</span>.<span class="fn">param</span>(<span class="str">'id'</span>, <span class="kw">async</span> (<span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>, <span class="var">id</span>) => {
+  <span class="kw">const</span> <span class="var">user</span> = <span class="kw">await</span> <span class="fn">User</span>.<span class="fn">findById</span>(<span class="var">id</span>);
+  <span class="kw">if</span> (!<span class="var">user</span>) <span class="kw">return</span> <span class="var">res</span>.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ <span class="prop">error</span>: <span class="str">'User not found'</span> });
+  <span class="var">req</span>.<span class="prop">user</span> = <span class="var">user</span>; <span class="cmt">// attach to req for handlers below</span>
+  <span class="fn">next</span>();
+});
+
+<span class="var">module</span>.<span class="prop">exports</span> = <span class="var">router</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🎮 Controller Pattern</div>
+    <div class="chd"><span>controllers/UserController.js</span><span class="etag">express</span></div>
+    <pre><span class="kw">class</span> <span class="cls">UserController</span> {
+  <span class="fn">list</span> = <span class="kw">async</span> (<span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> { <span class="var">page</span> = <span class="num">1</span>, <span class="var">limit</span> = <span class="num">20</span> } = <span class="var">req</span>.<span class="prop">query</span>;
+      <span class="kw">const</span> <span class="var">users</span> = <span class="kw">await</span> <span class="fn">User</span>.<span class="fn">findAll</span>({
+        <span class="prop">offset</span>: (<span class="var">page</span> - <span class="num">1</span>) * <span class="var">limit</span>, <span class="prop">limit</span>: +<span class="var">limit</span>
+      });
+      <span class="var">res</span>.<span class="fn">json</span>({ <span class="prop">data</span>: <span class="var">users</span>, <span class="prop">page</span>: +<span class="var">page</span>, <span class="prop">limit</span>: +<span class="var">limit</span> });
+    } <span class="kw">catch</span> (<span class="var">err</span>) { <span class="fn">next</span>(<span class="var">err</span>); } <span class="cmt">// always pass errors to next!</span>
+  }
+
+  <span class="fn">create</span> = <span class="kw">async</span> (<span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> <span class="var">user</span> = <span class="kw">await</span> <span class="fn">User</span>.<span class="fn">create</span>(<span class="var">req</span>.<span class="prop">body</span>);
+      <span class="var">res</span>.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>(<span class="var">user</span>);
+    } <span class="kw">catch</span> (<span class="var">err</span>) { <span class="fn">next</span>(<span class="var">err</span>); }
+  }
+}
+
+<span class="var">module</span>.<span class="prop">exports</span> = <span class="kw">new</span> <span class="cls">UserController</span>();</pre>
+    <div class="tip" style="margin-top:12px">💡 <strong>asyncHandler wrapper:</strong> Wrap async route handlers to auto-catch errors: <code style="color:var(--node2)">const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);</code></div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('middleware')">← Back</button><button class="bpri" onclick="go('error')">Next: Error Handling →</button></div>
+</div>
+
+<!-- ═══ 16 ERROR HANDLING ═══ -->
+<div id="s-error" class="sec">
+  <div class="eye">16 · Express Deep Dive</div>
+  <div class="stitle">Error Handling</div>
+  <div class="sdesc">Production-grade error handling — custom error classes, centralized handlers, async error catching, and operational vs programmer errors.</div>
+
+  <div class="card">
+    <div class="ct">🚨 Custom AppError Class</div>
+    <div class="chd"><span>errors/AppError.js</span><span class="etag">express</span></div>
+    <pre><span class="kw">class</span> <span class="cls">AppError</span> <span class="kw">extends</span> <span class="fn">Error</span> {
+  <span class="fn">constructor</span>(<span class="var">message</span>, <span class="var">statusCode</span> = <span class="num">500</span>, <span class="var">code</span> = <span class="str">'INTERNAL_ERROR'</span>) {
+    <span class="fn">super</span>(<span class="var">message</span>);
+    <span class="kw">this</span>.<span class="prop">statusCode</span>  = <span class="var">statusCode</span>;
+    <span class="kw">this</span>.<span class="prop">code</span>        = <span class="var">code</span>;
+    <span class="kw">this</span>.<span class="prop">isOperational</span> = <span class="bool">true</span>; <span class="cmt">// vs programmer errors (bugs)</span>
+    <span class="fn">Error</span>.<span class="fn">captureStackTrace</span>(<span class="kw">this</span>, <span class="kw">this</span>.<span class="prop">constructor</span>);
+  }
+}
+
+<span class="cmt">// Named error subclasses</span>
+<span class="kw">class</span> <span class="cls">NotFoundError</span>       <span class="kw">extends</span> <span class="cls">AppError</span> { <span class="fn">constructor</span>(<span class="var">m</span>) { <span class="fn">super</span>(<span class="var">m</span>, <span class="num">404</span>, <span class="str">'NOT_FOUND'</span>); } }
+<span class="kw">class</span> <span class="cls">UnauthorizedError</span>   <span class="kw">extends</span> <span class="cls">AppError</span> { <span class="fn">constructor</span>(<span class="var">m</span>) { <span class="fn">super</span>(<span class="var">m</span>, <span class="num">401</span>, <span class="str">'UNAUTHORIZED'</span>); } }
+<span class="kw">class</span> <span class="cls">ValidationError</span>     <span class="kw">extends</span> <span class="cls">AppError</span> { <span class="fn">constructor</span>(<span class="var">m</span>, <span class="var">d</span>) { <span class="fn">super</span>(<span class="var">m</span>, <span class="num">422</span>, <span class="str">'VALIDATION_ERROR'</span>); <span class="kw">this</span>.<span class="prop">details</span>=<span class="var">d</span>; } }
+
+<span class="var">module</span>.<span class="prop">exports</span> = { <span class="cls">AppError</span>, <span class="cls">NotFoundError</span>, <span class="cls">UnauthorizedError</span>, <span class="cls">ValidationError</span> };</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🛡️ Global Error Handler Middleware</div>
+    <div class="chd"><span>middleware/errorHandler.js</span><span class="etag">express</span></div>
+    <pre><span class="kw">const</span> { <span class="cls">AppError</span> } = <span class="fn">require</span>(<span class="str">'../errors/AppError'</span>);
+
+<span class="cmt">// Must be registered LAST with app.use()</span>
+<span class="kw">const</span> <span class="fn">errorHandler</span> = (<span class="var">err</span>, <span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+  <span class="cmt">// Log everything</span>
+  <span class="fn">console</span>.<span class="fn">error</span>({
+    <span class="prop">message</span>: <span class="var">err</span>.<span class="prop">message</span>, <span class="prop">stack</span>: <span class="var">err</span>.<span class="prop">stack</span>,
+    <span class="prop">url</span>: <span class="var">req</span>.<span class="prop">url</span>, <span class="prop">method</span>: <span class="var">req</span>.<span class="prop">method</span>
+  });
+
+  <span class="cmt">// Operational errors — safe to expose to client</span>
+  <span class="kw">if</span> (<span class="var">err</span>.<span class="prop">isOperational</span>) {
+    <span class="kw">return</span> <span class="var">res</span>.<span class="fn">status</span>(<span class="var">err</span>.<span class="prop">statusCode</span>).<span class="fn">json</span>({
+      <span class="prop">error</span>: { <span class="prop">message</span>: <span class="var">err</span>.<span class="prop">message</span>, <span class="prop">code</span>: <span class="var">err</span>.<span class="prop">code</span> }
+    });
+  }
+
+  <span class="cmt">// Programmer errors — don't leak internals</span>
+  <span class="kw">const</span> <span class="var">isDev</span> = <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">NODE_ENV</span> === <span class="str">'development'</span>;
+  <span class="var">res</span>.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({
+    <span class="prop">error</span>: { <span class="prop">message</span>: <span class="var">isDev</span> ? <span class="var">err</span>.<span class="prop">message</span> : <span class="str">'Internal Server Error'</span> }
+  });
+};
+
+<span class="cmt">// Catch unhandled promise rejections globally</span>
+<span class="var">process</span>.<span class="fn">on</span>(<span class="str">'unhandledRejection'</span>, (<span class="var">err</span>) => {
+  <span class="fn">console</span>.<span class="fn">error</span>(<span class="str">'Unhandled Rejection:'</span>, <span class="var">err</span>);
+  <span class="var">process</span>.<span class="fn">exit</span>(<span class="num">1</span>); <span class="cmt">// let PM2/k8s restart</span>
+});
+
+<span class="var">module</span>.<span class="prop">exports</span> = <span class="fn">errorHandler</span>;</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('routing')">← Back</button><button class="bpri" onclick="go('security')">Next: Security →</button></div>
+</div>
+
+<!-- ═══ 17 SECURITY ═══ -->
+<div id="s-security" class="sec">
+  <div class="eye">17 · Express Deep Dive</div>
+  <div class="stitle">Security Best Practices</div>
+  <div class="sdesc">Essential security measures every Node.js/Express app must have. These are not optional.</div>
+
+  <div class="card">
+    <div class="ct">🔐 Security Middleware Stack</div>
+    <div class="chd"><span>security setup</span><span class="etag">express</span></div>
+    <pre><span class="kw">const</span> <span class="fn">helmet</span>      = <span class="fn">require</span>(<span class="str">'helmet'</span>);
+<span class="kw">const</span> <span class="fn">rateLimit</span>   = <span class="fn">require</span>(<span class="str">'express-rate-limit'</span>);
+<span class="kw">const</span> <span class="fn">mongoSanitize</span> = <span class="fn">require</span>(<span class="str">'express-mongo-sanitize'</span>);
+<span class="kw">const</span> <span class="fn">hpp</span>         = <span class="fn">require</span>(<span class="str">'hpp'</span>); <span class="cmt">// HTTP Parameter Pollution</span>
+
+<span class="cmt">// 1. HTTP security headers (XSS, clickjacking, MIME sniffing)</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">helmet</span>());
+
+<span class="cmt">// 2. Rate limiting</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="str">'/api'</span>, <span class="fn">rateLimit</span>({
+  <span class="prop">windowMs</span>: <span class="num">15</span> * <span class="num">60</span> * <span class="num">1000</span>, <span class="cmt">// 15 min</span>
+  <span class="prop">max</span>: <span class="num">100</span>, <span class="cmt">// 100 reqs per window per IP</span>
+  <span class="prop">message</span>: { <span class="prop">error</span>: <span class="str">'Too many requests'</span> }
+}));
+
+<span class="cmt">// 3. NoSQL injection prevention (strips $ and . from input)</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">mongoSanitize</span>());
+
+<span class="cmt">// 4. Prevent HTTP Parameter Pollution</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">hpp</span>());
+
+<span class="cmt">// 5. Body size limit (prevent DoS via large payloads)</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">express</span>.<span class="fn">json</span>({ <span class="prop">limit</span>: <span class="str">'10kb'</span> }));
+
+<span class="cmt">// 6. CORS — explicit allowed origins only</span>
+<span class="var">app</span>.<span class="fn">use</span>(<span class="fn">cors</span>({
+  <span class="prop">origin</span>: [<span class="str">'https://yourapp.com'</span>],
+  <span class="prop">credentials</span>: <span class="bool">true</span>,
+  <span class="prop">methods</span>: [<span class="str">'GET'</span>, <span class="str">'POST'</span>, <span class="str">'PUT'</span>, <span class="str">'DELETE'</span>]
+}));</pre>
+  </div>
+
+  <div class="card">
+    <div class="ct">🔑 Authentication — JWT Pattern</div>
+    <div class="chd"><span>JWT auth middleware</span><span class="etag">express</span></div>
+    <pre><span class="kw">const</span> <span class="fn">jwt</span> = <span class="fn">require</span>(<span class="str">'jsonwebtoken'</span>);
+
+<span class="kw">const</span> <span class="fn">authenticate</span> = <span class="kw">async</span> (<span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> <span class="var">token</span> = <span class="var">req</span>.<span class="fn">headers</span>.<span class="prop">authorization</span>?.<span class="fn">split</span>(<span class="str">' '</span>)[<span class="num">1</span>];
+    <span class="kw">if</span> (!<span class="var">token</span>) <span class="kw">throw new</span> <span class="cls">UnauthorizedError</span>(<span class="str">'No token provided'</span>);
+
+    <span class="kw">const</span> <span class="var">payload</span> = <span class="fn">jwt</span>.<span class="fn">verify</span>(<span class="var">token</span>, <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">JWT_SECRET</span>);
+    <span class="var">req</span>.<span class="prop">user</span> = <span class="kw">await</span> <span class="fn">User</span>.<span class="fn">findById</span>(<span class="var">payload</span>.<span class="prop">sub</span>);
+    <span class="kw">if</span> (!<span class="var">req</span>.<span class="prop">user</span>) <span class="kw">throw new</span> <span class="cls">UnauthorizedError</span>(<span class="str">'User not found'</span>);
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> (<span class="var">err</span>) {
+    <span class="kw">if</span> (<span class="var">err</span>.<span class="prop">name</span> === <span class="str">'JsonWebTokenError'</span>) <span class="kw">return next</span>(<span class="kw">new</span> <span class="cls">UnauthorizedError</span>(<span class="str">'Invalid token'</span>));
+    <span class="kw">if</span> (<span class="var">err</span>.<span class="prop">name</span> === <span class="str">'TokenExpiredError'</span>)  <span class="kw">return next</span>(<span class="kw">new</span> <span class="cls">UnauthorizedError</span>(<span class="str">'Token expired'</span>));
+    <span class="fn">next</span>(<span class="var">err</span>);
+  }
+};</pre>
+    <div class="danger">⚠️ Never store JWT secrets in code. Use <code style="color:var(--node2)">process.env.JWT_SECRET</code>. Never use HS256 with weak secrets. Store refresh tokens in httpOnly cookies, not localStorage.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📋 Security Checklist</div>
+    <div class="chk">
+      <li>Use <strong style="color:#fff">helmet</strong> — sets 11 security headers automatically</li>
+      <li>Validate &amp; sanitize ALL user input — use Joi, Zod, or express-validator</li>
+      <li>Never trust req.body shape — attacker can send anything</li>
+      <li>Store passwords with <strong style="color:#fff">bcrypt</strong> (cost factor 12+), never MD5/SHA1</li>
+      <li>Use <strong style="color:#fff">HTTPS only</strong> in production — TLS at load balancer</li>
+      <li>Implement rate limiting on auth endpoints (prevent brute force)</li>
+      <li>Keep dependencies updated — run <code style="color:var(--node2)">npm audit</code> in CI</li>
+      <li class="w">Avoid <code style="color:var(--node2)">eval()</code>, <code style="color:var(--node2)">Function()</code>, <code style="color:var(--node2)">vm.runInNewContext()</code> with user input</li>
+      <li class="x">Never log sensitive data (passwords, tokens, credit cards)</li>
+      <li class="x">Never use <code style="color:var(--node2)">*</code> for CORS origin in production</li>
+    </div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('error')">← Back</button><button class="bpri" onclick="go('architecture')">Next: Production Architecture →</button></div>
+</div>
+
+<!-- ═══ 18 ARCHITECTURE ═══ -->
+<div id="s-architecture" class="sec">
+  <div class="eye">18 · Architecture</div>
+  <div class="stitle">Production Architecture</div>
+  <div class="sdesc">How to structure a real-world Node.js application — folder structure, layered architecture, environment config, and deployment patterns.</div>
+
+  <div class="card">
+    <div class="ct">📁 Scalable Folder Structure</div>
+    <div class="chd"><span>project structure</span><span class="ftag">node.js</span></div>
+    <pre><span class="node">src/</span>
+├── <span class="exp">config/</span>
+│   ├── index.js         <span class="cmt"># env vars, validated with joi/zod</span>
+│   ├── database.js      <span class="cmt"># DB connection setup</span>
+│   └── redis.js         <span class="cmt"># Cache connection</span>
+├── <span class="exp">routes/</span>
+│   ├── index.js         <span class="cmt"># mounts all routers</span>
+│   ├── users.js
+│   └── products.js
+├── <span class="exp">controllers/</span>       <span class="cmt"># req/res only — thin layer</span>
+│   ├── UserController.js
+│   └── ProductController.js
+├── <span class="exp">services/</span>          <span class="cmt"># business logic — no req/res</span>
+│   ├── UserService.js
+│   └── EmailService.js
+├── <span class="exp">models/</span>            <span class="cmt"># DB schema / ORM models</span>
+│   ├── User.js
+│   └── Product.js
+├── <span class="exp">middleware/</span>
+│   ├── auth.js
+│   ├── validate.js
+│   ├── rateLimit.js
+│   └── errorHandler.js
+├── <span class="exp">utils/</span>             <span class="cmt"># pure helper functions</span>
+│   ├── logger.js        <span class="cmt"># winston/pino</span>
+│   ├── asyncHandler.js
+│   └── pagination.js
+├── <span class="exp">errors/</span>
+│   └── AppError.js
+├── app.js               <span class="cmt"># express setup, no listen()</span>
+└── server.js            <span class="cmt"># listen() — separate from app</span></pre>
+    <div class="tip">💡 <strong>Why separate app.js from server.js?</strong> app.js exports the Express app so you can import it in tests without starting the server. server.js calls app.listen() for production.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏗️ Layered Architecture</div>
+    <div class="arch">
+      <div class="alayer" style="border-color:rgba(245,166,35,.3)"><div class="albl" style="color:var(--express)">Routes / Controllers</div><div class="aitems"><div class="chip e">HTTP concern only</div><div class="chip e">req/res/next</div><div class="chip e">calls Services</div></div></div>
+      <div class="aarr">↓ calls</div>
+      <div class="alayer" style="border-color:rgba(192,132,252,.3)"><div class="albl" style="color:var(--purple)">Service Layer</div><div class="aitems"><div class="chip p">Business logic</div><div class="chip p">No HTTP/req/res</div><div class="chip p">Testable in isolation</div></div></div>
+      <div class="aarr">↓ calls</div>
+      <div class="alayer" style="border-color:rgba(96,165,250,.3)"><div class="albl" style="color:var(--blue)">Data Layer</div><div class="aitems"><div class="chip b">Models/Repositories</div><div class="chip b">DB queries only</div><div class="chip b">No business logic</div></div></div>
+      <div class="aarr">↓ talks to</div>
+      <div class="alayer" style="border-color:rgba(45,212,191,.3)"><div class="albl" style="color:var(--teal)">Infrastructure</div><div class="aitems"><div class="chip t">PostgreSQL / MongoDB</div><div class="chip t">Redis</div><div class="chip t">External APIs</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">⚙️ Environment Config Pattern</div>
+    <div class="chd"><span>config/index.js</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> <span class="fn">Joi</span> = <span class="fn">require</span>(<span class="str">'joi'</span>);
+
+<span class="kw">const</span> <span class="var">envSchema</span> = <span class="fn">Joi</span>.<span class="fn">object</span>({
+  <span class="prop">NODE_ENV</span>:   <span class="fn">Joi</span>.<span class="fn">string</span>().<span class="fn">valid</span>(<span class="str">'development'</span>, <span class="str">'production'</span>, <span class="str">'test'</span>).<span class="fn">required</span>(),
+  <span class="prop">PORT</span>:       <span class="fn">Joi</span>.<span class="fn">number</span>().<span class="fn">default</span>(<span class="num">3000</span>),
+  <span class="prop">DB_URL</span>:     <span class="fn">Joi</span>.<span class="fn">string</span>().<span class="fn">uri</span>().<span class="fn">required</span>(),
+  <span class="prop">JWT_SECRET</span>: <span class="fn">Joi</span>.<span class="fn">string</span>().<span class="fn">min</span>(<span class="num">32</span>).<span class="fn">required</span>(),
+  <span class="prop">REDIS_URL</span>:  <span class="fn">Joi</span>.<span class="fn">string</span>().<span class="fn">uri</span>().<span class="fn">required</span>(),
+}).<span class="fn">unknown</span>();
+
+<span class="kw">const</span> { <span class="var">error</span>, <span class="var">value</span> } = <span class="var">envSchema</span>.<span class="fn">validate</span>(<span class="var">process</span>.<span class="prop">env</span>);
+<span class="kw">if</span> (<span class="var">error</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`Config error: ${error.message}`</span>);
+
+<span class="var">module</span>.<span class="prop">exports</span> = {
+  <span class="prop">env</span>:    <span class="var">value</span>.<span class="prop">NODE_ENV</span>,
+  <span class="prop">port</span>:   <span class="var">value</span>.<span class="prop">PORT</span>,
+  <span class="prop">dbUrl</span>:  <span class="var">value</span>.<span class="prop">DB_URL</span>,
+  <span class="prop">jwtSecret</span>: <span class="var">value</span>.<span class="prop">JWT_SECRET</span>,
+};</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('security')">← Back</button><button class="bpri" onclick="go('libs')">Next: Essential Libraries →</button></div>
+</div>
+
+<!-- ═══ 19 LIBS ═══ -->
+<div id="s-libs" class="sec">
+  <div class="eye">19 · Architecture</div>
+  <div class="stitle">Essential Libraries</div>
+  <div class="sdesc">The most important npm packages every Node.js developer should know. These are the building blocks of production apps.</div>
+
+  <div class="card">
+    <div class="ct">📦 Must-Know Packages</div>
+    <table>
+      <tr><th>Package</th><th>Category</th><th>What it does</th></tr>
+      <tr><td><code style="color:var(--node2)">express</code></td><td>Framework</td><td>Web framework, routing, middleware</td></tr>
+      <tr><td><code style="color:var(--node2)">helmet</code></td><td>Security</td><td>Sets HTTP security headers</td></tr>
+      <tr><td><code style="color:var(--node2)">express-rate-limit</code></td><td>Security</td><td>Rate limiting middleware</td></tr>
+      <tr><td><code style="color:var(--node2)">jsonwebtoken</code></td><td>Auth</td><td>JWT sign/verify</td></tr>
+      <tr><td><code style="color:var(--node2)">bcryptjs</code></td><td>Auth</td><td>Password hashing</td></tr>
+      <tr><td><code style="color:var(--node2)">dotenv</code></td><td>Config</td><td>Load .env file into process.env</td></tr>
+      <tr><td><code style="color:var(--node2)">joi / zod</code></td><td>Validation</td><td>Schema validation for req.body</td></tr>
+      <tr><td><code style="color:var(--node2)">prisma / drizzle</code></td><td>ORM</td><td>Type-safe SQL ORM/query builder</td></tr>
+      <tr><td><code style="color:var(--node2)">mongoose</code></td><td>ODM</td><td>MongoDB object modeling</td></tr>
+      <tr><td><code style="color:var(--node2)">ioredis</code></td><td>Cache</td><td>Redis client (better than redis pkg)</td></tr>
+      <tr><td><code style="color:var(--node2)">pino / winston</code></td><td>Logging</td><td>Structured JSON logging</td></tr>
+      <tr><td><code style="color:var(--node2)">axios / got</code></td><td>HTTP</td><td>HTTP client for external APIs</td></tr>
+      <tr><td><code style="color:var(--node2)">bull / bullmq</code></td><td>Queues</td><td>Redis-backed job queues</td></tr>
+      <tr><td><code style="color:var(--node2)">jest / vitest</code></td><td>Testing</td><td>Test runner + assertions</td></tr>
+      <tr><td><code style="color:var(--node2)">supertest</code></td><td>Testing</td><td>HTTP integration testing</td></tr>
+      <tr><td><code style="color:var(--node2)">socket.io</code></td><td>Realtime</td><td>WebSocket abstraction</td></tr>
+      <tr><td><code style="color:var(--node2)">multer</code></td><td>Files</td><td>Multipart file upload handling</td></tr>
+      <tr><td><code style="color:var(--node2)">nodemailer</code></td><td>Email</td><td>Send email from Node</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct">🪵 Structured Logging with Pino</div>
+    <div class="chd"><span>utils/logger.js</span><span class="ftag">node.js</span></div>
+    <pre><span class="kw">const</span> <span class="fn">pino</span> = <span class="fn">require</span>(<span class="str">'pino'</span>);
+
+<span class="kw">const</span> <span class="var">logger</span> = <span class="fn">pino</span>({
+  <span class="prop">level</span>: <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">LOG_LEVEL</span> || <span class="str">'info'</span>,
+  <span class="prop">transport</span>: <span class="var">process</span>.<span class="prop">env</span>.<span class="prop">NODE_ENV</span> !== <span class="str">'production'</span>
+    ? { <span class="prop">target</span>: <span class="str">'pino-pretty'</span> }  <span class="cmt">// pretty in dev</span>
+    : <span class="kw">undefined</span>,                    <span class="cmt">// JSON in prod</span>
+  <span class="prop">redact</span>: [<span class="str">'password'</span>, <span class="str">'token'</span>, <span class="str">'creditCard'</span>], <span class="cmt">// never log these</span>
+});
+
+<span class="var">logger</span>.<span class="fn">info</span>({ <span class="prop">userId</span>: <span class="num">123</span>, <span class="prop">action</span>: <span class="str">'login'</span> }, <span class="str">'User logged in'</span>);
+<span class="var">logger</span>.<span class="fn">error</span>({ <span class="var">err</span> }, <span class="str">'Database connection failed'</span>);</pre>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('architecture')">← Back</button><button class="bpri" onclick="go('int1')">Next: Interview Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 20 INTERVIEW 1 ═══ -->
+<div id="s-int1" class="sec">
+  <div class="eye">20 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — Core</div>
+  <div class="sdesc">The most common Node.js interview questions with model answers. Study these until you can answer them without thinking.</div>
+
+  <div class="iq">
+    <div class="iql">Question 01</div>
+    <div class="iqq">What is the event loop? How does Node.js achieve concurrency with a single thread?</div>
+    <div class="iqa">Node.js runs JavaScript on a single thread but handles concurrent I/O through the <code>event loop</code> and <code>libuv</code>. When an async operation (file read, HTTP request) starts, Node offloads it to the OS or thread pool, then continues executing other code. When the operation completes, its callback is placed in the event loop queue and executed. This means Node can handle thousands of concurrent connections without threads — as long as you don't block the event loop with heavy CPU work.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Question 02</div>
+    <div class="iqq">What is the difference between process.nextTick() and setImmediate()?</div>
+    <div class="iqa"><code>process.nextTick()</code> fires before the event loop continues to its next phase — it drains the nextTick queue completely between every phase. <code>setImmediate()</code> fires in the <strong>Check phase</strong> (after Poll phase). So nextTick runs before ANY I/O callbacks, while setImmediate runs after I/O. Use nextTick to defer something until current operation completes; use setImmediate to defer to next iteration.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Question 03</div>
+    <div class="iqq">How does require() work? Are modules cached?</div>
+    <div class="iqa">When you call <code>require('module')</code>, Node: (1) checks the module cache — if found, returns cached exports immediately; (2) resolves the file path; (3) creates a Module object and caches it <em>before executing</em>; (4) wraps the file in a function wrapper; (5) executes the module. The pre-execution caching prevents circular dependency infinite loops. Modules are <strong>singletons</strong> — the same object is returned on every require() call.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Question 04</div>
+    <div class="iqq">What are streams and why are they important?</div>
+    <div class="iqa">Streams process data in chunks rather than loading everything into memory. A 10GB file with fs.readFile would require 10GB of RAM; with createReadStream, you use only a few KB (the buffer size) regardless of file size. Streams are EventEmitter instances with <code>data</code>, <code>end</code>, and <code>error</code> events. The <code>pipe()</code> method automatically handles backpressure — pausing the readable when the writable is full to prevent memory overflow.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Question 05</div>
+    <div class="iqq">What is the difference between setTimeout(fn, 0) and setImmediate()?</div>
+    <div class="iqa">Both execute asynchronously, but the order depends on context. Outside an I/O callback, the order is non-deterministic (depends on OS scheduler). Inside an I/O callback, <code>setImmediate()</code> always runs first. This is because once inside Poll phase, the next phase is Check (setImmediate), and Timers phase comes after. Use setImmediate in I/O callbacks to guarantee it runs before timers.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Question 06</div>
+    <div class="iqq">How do you handle errors in async/await Express routes?</div>
+    <div class="iqa">You need either try/catch in every async handler, or a wrapper utility. The <strong>asyncHandler</strong> pattern: <code>const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)</code>. This wraps any async route so rejected promises are automatically passed to Express's error handler via next(err). Express 5 handles this natively without a wrapper.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('libs')">← Back</button><button class="bpri" onclick="go('int2')">Next: Advanced Q&amp;A →</button></div>
+</div>
+
+<!-- ═══ 21 INTERVIEW 2 ═══ -->
+<div id="s-int2" class="sec">
+  <div class="eye">21 · Interview Prep</div>
+  <div class="stitle">Interview Q&amp;A — Advanced</div>
+  <div class="sdesc">Senior-level questions about Node.js internals, architecture decisions, and performance.</div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 01</div>
+    <div class="iqq">What is backpressure in Node.js streams and how do you handle it?</div>
+    <div class="iqa">Backpressure occurs when a writable stream can't consume data as fast as a readable produces it — memory fills up. <code>writable.write()</code> returns <code>false</code> when its internal buffer exceeds the high water mark. The readable should pause (<code>readable.pause()</code>) and resume when the writable emits <code>'drain'</code>. Using <code>pipe()</code> or <code>pipeline()</code> handles this automatically. Never skip backpressure handling with large data — it causes OOM crashes.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 02</div>
+    <div class="iqq">When would you use Worker Threads vs cluster vs child_process?</div>
+    <div class="iqa"><strong>Worker Threads:</strong> CPU-intensive work within the same app (image processing, crypto, data transforms). Shares memory via SharedArrayBuffer. <strong>Cluster:</strong> Scales an HTTP server across all CPU cores — each worker is an identical Node process sharing the same port. Best for maximizing request throughput. <strong>child_process:</strong> Run external programs (shell commands, Python scripts, etc.) or spawn independent Node.js apps with IPC. Use fork() for inter-process communication.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 03</div>
+    <div class="iqq">How would you prevent memory leaks in a Node.js application?</div>
+    <div class="iqa">Common causes: (1) EventEmitter listeners added in a loop without removal — monitor with <code>listenerCount()</code>; (2) closures holding references to large objects; (3) global caches growing unboundedly — use LRU caches with size limits; (4) setInterval without clearInterval; (5) database connections not released back to pool. Detect with: heap snapshots in Chrome DevTools, <code>--inspect</code> flag + memory profiler, or <code>clinic.js</code> flamegraph tool.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 04</div>
+    <div class="iqq">What is the difference between CommonJS and ES Modules in Node.js?</div>
+    <div class="iqa">CJS uses <code>require()</code> / <code>module.exports</code>, loads synchronously, allows dynamic requires anywhere in code. ESM uses <code>import</code> / <code>export</code>, is statically analyzed (enables tree-shaking), loads asynchronously, supports top-level await. Key interop gotcha: CJS can require() an ESM file only via dynamic import(). ESM can import CJS, but gets only the default export (the module.exports object). Use <code>"type":"module"</code> in package.json or <code>.mjs</code> extension for ESM.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 05</div>
+    <div class="iqq">How do you design a Node.js app for high availability and zero-downtime deploys?</div>
+    <div class="iqa">Use <strong>PM2 cluster mode</strong> or Kubernetes to run multiple instances. For zero-downtime deploys, PM2 offers <code>pm2 reload</code> which sends SIGINT to workers one by one and starts replacements before killing old ones. Handle <code>process.on('SIGTERM')</code> gracefully — stop accepting new connections, drain existing ones, close DB connections, then exit. Use a load balancer (nginx/ALB) with health checks. Always version your APIs so old clients keep working during transition.</div>
+  </div>
+
+  <div class="iq">
+    <div class="iql">Advanced Question 06</div>
+    <div class="iqq">What is the V8 garbage collector and how does it affect Node.js performance?</div>
+    <div class="iqa">V8 uses a <strong>generational garbage collector</strong>. The heap is split into Young generation (new objects, collected frequently — Minor GC, fast) and Old generation (long-lived objects, collected less — Major GC, stop-the-world). During Major GC, JavaScript execution pauses — this causes latency spikes. To minimize: avoid allocating large objects frequently, reuse buffers, use object pools for high-throughput code. Monitor with <code>--trace-gc</code> flag or clinic.js.</div>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int1')">← Back</button><button class="bpri" onclick="go('cheat')">Next: Cheat Sheet →</button></div>
+</div>
+
+<!-- ═══ 22 CHEAT SHEET ═══ -->
+<div id="s-cheat" class="sec">
+  <div class="eye">22 · Interview Prep</div>
+  <div class="stitle">Cheat Sheet</div>
+  <div class="sdesc">Everything you need to know, condensed onto one page. Bookmark this before your interview.</div>
+
+  <div class="cheat-grid">
+    <div class="cheat-box">
+      <h4>Event Loop Order</h4>
+      <pre><span class="cmt">// Execution order:</span>
+<span class="num">1</span>. Sync code
+<span class="num">2</span>. process.nextTick()
+<span class="num">3</span>. Promise.then()
+<span class="num">4</span>. setTimeout(fn, 0)
+<span class="num">5</span>. setImmediate()
+<span class="cmt">// nextTick > microtasks
+// > timers > check</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Stream Types</h4>
+      <pre><span class="cmt">// Readable  — source</span>
+<span class="cmt">// Writable  — destination</span>
+<span class="cmt">// Duplex    — read + write</span>
+<span class="cmt">// Transform — duplex + modify</span>
+
+<span class="fn">src</span>.<span class="fn">pipe</span>(<span class="fn">transform</span>).<span class="fn">pipe</span>(<span class="fn">dest</span>);
+<span class="cmt">// prefer pipeline() in prod</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Promise Combinators</h4>
+      <pre><span class="fn">Promise</span>.<span class="fn">all</span>([<span class="fn">p1</span>,<span class="fn">p2</span>])
+<span class="cmt">// fail-fast, all results</span>
+<span class="fn">Promise</span>.<span class="fn">allSettled</span>([<span class="fn">p1</span>,<span class="fn">p2</span>])
+<span class="cmt">// all results + status</span>
+<span class="fn">Promise</span>.<span class="fn">race</span>([<span class="fn">p1</span>,<span class="fn">p2</span>])
+<span class="cmt">// first to settle</span>
+<span class="fn">Promise</span>.<span class="fn">any</span>([<span class="fn">p1</span>,<span class="fn">p2</span>])
+<span class="cmt">// first to fulfill</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Module System</h4>
+      <pre><span class="cmt">// CJS — synchronous</span>
+<span class="kw">const</span> x = <span class="fn">require</span>(<span class="str">'mod'</span>);
+<span class="var">module</span>.<span class="prop">exports</span> = x;
+
+<span class="cmt">// ESM — async, static</span>
+<span class="kw">import</span> x <span class="kw">from</span> <span class="str">'mod'</span>;
+<span class="kw">export</span> { x };
+<span class="cmt">// "type":"module" in pkg</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Express Middleware Order</h4>
+      <pre><span class="fn">app</span>.<span class="fn">use</span>(<span class="fn">helmet</span>());
+<span class="fn">app</span>.<span class="fn">use</span>(<span class="fn">cors</span>());
+<span class="fn">app</span>.<span class="fn">use</span>(<span class="fn">compression</span>());
+<span class="fn">app</span>.<span class="fn">use</span>(<span class="fn">express</span>.<span class="fn">json</span>());
+<span class="fn">app</span>.<span class="fn">use</span>(<span class="str">'/api'</span>, <span class="fn">routes</span>);
+<span class="fn">app</span>.<span class="fn">use</span>(<span class="fn">errorHandler</span>); <span class="cmt">// last!</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Error Handler Signature</h4>
+      <pre><span class="cmt">// Must have 4 params!</span>
+<span class="var">app</span>.<span class="fn">use</span>((<span class="var">err</span>, <span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) => {
+  <span class="var">res</span>.<span class="fn">status</span>(<span class="var">err</span>.<span class="prop">status</span>||<span class="num">500</span>)
+     .<span class="fn">json</span>({ <span class="prop">error</span>: <span class="var">err</span>.<span class="prop">message</span> });
+});
+<span class="cmt">// Call: next(err) from routes</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Worker Threads vs Cluster</h4>
+      <pre><span class="cmt">// Worker Threads</span>
+<span class="cmt">// → CPU-bound tasks</span>
+<span class="cmt">// → same process, diff thread</span>
+<span class="cmt">// → SharedArrayBuffer</span>
+
+<span class="cmt">// Cluster</span>
+<span class="cmt">// → Scale HTTP server</span>
+<span class="cmt">// → separate processes</span>
+<span class="cmt">// → one port, multiple procs</span></pre>
+    </div>
+    <div class="cheat-box">
+      <h4>Async Error Wrapper</h4>
+      <pre><span class="kw">const</span> <span class="fn">wrap</span> = <span class="var">fn</span> =>
+  (<span class="var">req</span>, <span class="var">res</span>, <span class="var">next</span>) =>
+    <span class="fn">Promise</span>.<span class="fn">resolve</span>(<span class="fn">fn</span>(<span class="var">req</span>,<span class="var">res</span>,<span class="var">next</span>))
+      .<span class="fn">catch</span>(<span class="var">next</span>);
+
+<span class="var">router</span>.<span class="fn">get</span>(<span class="str">'/'</span>, <span class="fn">wrap</span>(<span class="kw">async</span> (<span class="var">req</span>,<span class="var">res</span>) => {
+  <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">db</span>.<span class="fn">query</span>();
+  <span class="var">res</span>.<span class="fn">json</span>(<span class="var">data</span>); <span class="cmt">// errors auto → next</span>
+}));</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📌 Quick Facts — Say These Cold</div>
+    <div class="g2">
+      <div>
+        <div class="chk">
+          <li>Node.js is <strong style="color:#fff">single-threaded</strong> for JS, multi-threaded for I/O</li>
+          <li>libuv thread pool has <strong style="color:#fff">4 threads</strong> by default</li>
+          <li>Network I/O does <strong style="color:#fff">NOT</strong> use the thread pool</li>
+          <li>File I/O <strong style="color:#fff">DOES</strong> use the thread pool</li>
+          <li>EventEmitter <code style="color:var(--node2)">.emit()</code> is <strong style="color:#fff">synchronous</strong></li>
+          <li><code style="color:var(--node2)">require()</code> is <strong style="color:#fff">synchronous</strong>, modules are <strong style="color:#fff">cached singletons</strong></li>
+        </div>
+      </div>
+      <div>
+        <div class="chk">
+          <li>Express error handlers need <strong style="color:#fff">exactly 4 params</strong></li>
+          <li>nextTick runs <strong style="color:#fff">before</strong> Promise microtasks</li>
+          <li>setImmediate runs in <strong style="color:#fff">Check phase</strong> (after Poll)</li>
+          <li>Cluster workers share a <strong style="color:#fff">port but not memory</strong></li>
+          <li>Worker threads <strong style="color:#fff">can share memory</strong> via SharedArrayBuffer</li>
+          <li>V8 heap: <strong style="color:#fff">Young gen</strong> (fast) + <strong style="color:#fff">Old gen</strong> (stop-the-world)</li>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">🏆 HTTP Status Codes to Know</div>
+    <table>
+      <tr><th>Code</th><th>Meaning</th><th>When to use</th></tr>
+      <tr><td><span style="color:var(--node2)">200</span></td><td>OK</td><td>GET, PUT, PATCH success</td></tr>
+      <tr><td><span style="color:var(--node2)">201</span></td><td>Created</td><td>POST success (resource created)</td></tr>
+      <tr><td><span style="color:var(--node2)">204</span></td><td>No Content</td><td>DELETE success, no body</td></tr>
+      <tr><td><span style="color:var(--yellow)">400</span></td><td>Bad Request</td><td>Validation errors</td></tr>
+      <tr><td><span style="color:var(--yellow)">401</span></td><td>Unauthorized</td><td>Not authenticated</td></tr>
+      <tr><td><span style="color:var(--yellow)">403</span></td><td>Forbidden</td><td>Authenticated but no permission</td></tr>
+      <tr><td><span style="color:var(--yellow)">404</span></td><td>Not Found</td><td>Resource doesn't exist</td></tr>
+      <tr><td><span style="color:var(--yellow)">409</span></td><td>Conflict</td><td>Duplicate (email already exists)</td></tr>
+      <tr><td><span style="color:var(--yellow)">422</span></td><td>Unprocessable Entity</td><td>Semantic validation errors</td></tr>
+      <tr><td><span style="color:var(--yellow)">429</span></td><td>Too Many Requests</td><td>Rate limit exceeded</td></tr>
+      <tr><td><span style="color:var(--red)">500</span></td><td>Internal Server Error</td><td>Unexpected server error</td></tr>
+      <tr><td><span style="color:var(--red)">503</span></td><td>Service Unavailable</td><td>Server overloaded, DB down</td></tr>
+    </table>
+  </div>
+
+  <div class="navrow"><button class="bnav" onclick="go('int2')">← Back</button><button class="bpri" onclick="go('what')">↩ Back to Start</button></div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ── SECTION MAP ──────────────────────────────────────────────
+const secs = ['what','howorks','eventloop','eventemitter','streams','modules','fs','async','workers','cluster','perf','expwhat','exphood','middleware','routing','error','security','architecture','libs','int1','int2','cheat'];
+const badges = {
+  what:'b-core',howorks:'b-core',eventloop:'b-core',eventemitter:'b-core',streams:'b-core',modules:'b-core',fs:'b-core',async:'b-core',
+  workers:'b-deep',cluster:'b-deep',perf:'b-deep',
+  expwhat:'b-express',exphood:'b-express',middleware:'b-express',routing:'b-express',error:'b-express',security:'b-express',
+  architecture:'b-adv',libs:'b-adv',
+  int1:'b-int',int2:'b-int',cheat:'b-int'
+};
+const badgeLabels = {'b-core':'Core','b-deep':'Concurrency','b-express':'Express','b-adv':'Architecture','b-int':'Interview'};
+
+function go(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  const sec = document.getElementById('s-' + id);
+  if (sec) sec.classList.add('on');
+  const nav = document.querySelector(`.ni[onclick="go('${id}')"]`);
+  if (nav) { nav.classList.add('on'); nav.scrollIntoView({ block: 'nearest' }); }
+  const idx = secs.indexOf(id) + 1;
+  document.getElementById('csec').textContent = id;
+  const b = badges[id] || 'b-core';
+  const badge = document.getElementById('cbadge');
+  badge.className = 'badge ' + b;
+  badge.textContent = badgeLabels[b] || 'Core';
+  document.getElementById('ptxt').textContent = idx + ' / ' + secs.length;
+  document.getElementById('pfill').style.width = Math.round(idx / secs.length * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── RUNNER ───────────────────────────────────────────────────
+function run(id) {
+  const code = document.getElementById('ed-' + id).value;
+  const out  = document.getElementById('out-' + id);
+  const logs = [];
+  const origConsole = { log: console.log, error: console.error, warn: console.warn };
+  console.log   = (...a) => { logs.push({ t: 'ok',   v: a.map(fmt).join(' ') }); origConsole.log(...a); };
+  console.error = (...a) => { logs.push({ t: 'err',  v: a.map(fmt).join(' ') }); origConsole.error(...a); };
+  console.warn  = (...a) => { logs.push({ t: 'warn', v: a.map(fmt).join(' ') }); origConsole.warn(...a); };
+  try {
+    // Polyfill some Node-specific globals for the sandbox
+    const process = { nextTick: (fn) => setTimeout(fn, 0), env: {} };
+    const require = (m) => {
+      const mocks = {
+        'events': class EventEmitter {
+          constructor() { this._e = {}; }
+          on(e,fn){ (this._e[e]=this._e[e]||[]).push(fn); return this; }
+          once(e,fn){ const w=(...a)=>{ this.off(e,w); fn(...a); }; this.on(e,w); return this; }
+          off(e,fn){ this._e[e]=(this._e[e]||[]).filter(f=>f!==fn); return this; }
+          emit(e,...a){ [...(this._e[e]||[])].forEach(f=>f(...a)); }
+          removeAllListeners(e){ if(e) delete this._e[e]; else this._e={}; return this; }
+          listenerCount(e){ return (this._e[e]||[]).length; }
+          setMaxListeners(){}
+        },
+        'util': { promisify: (fn) => (...a) => new Promise((res, rej) => fn(...a, (e, v) => e ? rej(e) : res(v))) }
+      };
+      return mocks[m] || {};
+    };
+    eval(`(function(process, require, setImmediate) { ${code} })`)(process, require, (fn) => setTimeout(fn, 0));
+    setTimeout(() => {
+      console.log = origConsole.log; console.error = origConsole.error; console.warn = origConsole.warn;
+      if (logs.length === 0) { out.innerHTML = '<span class="ok">✓ No output</span>'; return; }
+      out.innerHTML = logs.map(l => `<span class="${l.t}">${escH(l.v)}</span>`).join('\n');
+    }, 100);
+  } catch (e) {
+    console.log = origConsole.log; console.error = origConsole.error; console.warn = origConsole.warn;
+    out.innerHTML = `<span class="err">✗ ${escH(e.message)}</span>`;
+  }
+}
+
+function fmt(v) {
+  if (v === null) return 'null';
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'object') { try { return JSON.stringify(v); } catch(e) { return String(v); } }
+  return String(v);
+}
+function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function clr(id) { document.getElementById('out-' + id).textContent = '// Cleared'; }
+</script>
+</body>
+</html>
